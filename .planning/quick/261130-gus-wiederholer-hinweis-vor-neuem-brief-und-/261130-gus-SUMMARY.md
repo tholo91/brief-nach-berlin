@@ -1,8 +1,8 @@
 ---
 phase: quick-261130-gus
 plan: 01
-subsystem: wizard, email, brief-verbessern
-tags: [repeat-hint, localStorage, dialog, email-cta, brief-anpassen]
+subsystem: wizard, brief-verbessern
+tags: [repeat-hint, localStorage, dialog, brief-anpassen]
 status: complete
 requirements: [QUICK-261130-gus]
 key-files:
@@ -14,9 +14,6 @@ key-files:
   modified:
     - web/src/components/wizard/WizardShell.tsx
     - web/src/components/wizard/Step3Success.tsx
-    - web/src/lib/email/buildEmailHtml.ts
-    - web/src/__tests__/emailVariantCta.test.ts
-    - web/src/__tests__/__snapshots__/letterEmailAdultSnapshot.test.ts.snap
     - web/src/app/(site)/brief-verbessern/page.tsx
     - web/src/lib/improve/feedbackHints.ts
 decisions:
@@ -26,32 +23,35 @@ actuals:
   tasks: 3
   commits: 3
 plan_head_before: f879d7d64d3552763117acb86bf406aab1b45e56
-plan_head_after: c95c005
+plan_head_after: 4d5f9f0
 ---
 
 # Quick 261130-gus: Wiederholer-Hinweis vor neuem Brief und Verbessern-Seite
 
-Repeat writers within 48 hours get offered /brief/anpassen once per tab before a second letter is generated; the letter mail has an outlined "Brief anpassen" button and /brief-verbessern leads with the in-app path.
+Repeat writers within 48 hours get offered /brief/anpassen once per tab before a second letter is generated; /brief-verbessern leads with the in-app path. The email CTA was added and then reverted; no mail CTA change ships in the current net diff.
 
 ## Commits
-- 391bf8a feat(wizard): Hinweis auf Brief anpassen für Wiederholer:innen
-- fb89205 feat(email): Brief-anpassen-Button statt Textlink in der Brief-Mail
-- c95c005 fix(brief-verbessern): Anpassen-Weg zuerst, Prompt-Regeln und Hinweise ohne Widerspruch
+- e3009b7 docs(261130-gus): pre-dispatch artifacts for Wiederholer-Hinweis vor neuem Brief und Verbessern-Wege
+- 455f11d feat(wizard): Hinweis auf Brief anpassen für Wiederholer:innen
+- c692569 feat(email): Brief-anpassen-Button statt Textlink in der Brief-Mail (später zurückgenommen)
+- 53ff0d8 fix(brief-verbessern): Anpassen-Weg zuerst, Prompt-Regeln und Hinweise ohne Widerspruch
+- e04be48 docs(quick-261130-gus): Summary und Stand für Wiederholer-Hinweis
+- 4d5f9f0 Revert "feat(email): Brief-anpassen-Button statt Textlink in der Brief-Mail"
 
 ## Verification
-- 11 targeted Jest suites: 116 tests, 30 snapshots passed (Mistral never called)
-- `npx tsc --noEmit`: clean
-- `npm run lint`: 0 errors, 9 pre-existing warnings (none in touched files)
-- Letter snapshot diff: exactly 3 hunks, all CTA rows
+- Historical before the email CTA revert: 11 targeted Jest suites, 116 tests and 30 snapshots passed; Mistral was not called.
+- Historical `npx tsc --noEmit`: clean; `npm run lint`: 0 errors, 9 pre-existing warnings.
+- The historical email snapshot diff had three CTA hunks. The later revert removes them from the net diff.
+- Final net diff: repeat-hint and brief-improvement code; no email template, email test or email snapshot changes.
 - Manual browser smoke: not run
 
 ## Deviations from Plan
-None. Task 2 test and template edit were made in one pass, so the red state of the new email assertions was not observed separately.
+The email CTA was added in one commit and reverted in a later commit. Its final email-template effect is zero; the repeat-hint and /brief-verbessern changes remain.
 
 ## Known Stubs
 None.
 
 ## Threat Flags
-None. Marker holds a timestamp only; track events carry no properties.
+The marker stores a timestamp only; analytics events carry no additional properties. The §25 TDDDG status for browser storage remains unresolved; Thomas chose a provisional release and captured a minor review follow-up.
 
 ## Self-Check: PASSED

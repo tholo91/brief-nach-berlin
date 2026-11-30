@@ -3,7 +3,7 @@
 **Verantwortlicher:** Thomas Lorenz, Zur Plangemühle 5, 47198 Duisburg, Deutschland
 **Kontakt:** Brief-nach-Berlin@posteo.de
 **Dienst:** Brief-nach-Berlin (brief-nach-berlin.de)
-**Stand:** 2026-10-09
+**Stand:** 2026-12-01
 
 Es ist kein Datenschutzbeauftragter bestellt (keine Pflicht nach § 38 BDSG, da unter 20 Personen mit der automatisierten Verarbeitung beschäftigt; keine Kerntätigkeit i.S.v. Art. 37 DSGVO).
 
@@ -116,6 +116,20 @@ Es ist kein Datenschutzbeauftragter bestellt (keine Pflicht nach § 38 BDSG, da 
 | Speicherung | Keine neue. Der Link trägt einen zustandslosen HMAC-Token (90 Tage gültig), es wird nichts gespeichert. |
 | Technische Sicherheit | GET liest nur; gelöscht wird ausschließlich über den Button (POST), damit Mail-Scanner, die Links vorab öffnen, nichts löschen. `noindex` und `no-referrer`, kein Sitemap-Eintrag. Die gelöschte Adresse stammt immer aus dem verifizierten Token, nie aus Nutzereingaben. Rate-Limits im Arbeitsspeicher auf den IP-Hash und den E-Mail-Hash. Keine Logs mit E-Mail-Adressen. |
 | Abgrenzung | `campaigns.creator_email` ist nicht abgedeckt; Kampagnen werden über /kampagne/verwalten verwaltet. |
+
+---
+
+## VT-8 - Wiederholer-Hinweis und Reichweitenmessung
+
+| Punkt | Inhalt |
+|---|---|
+| Zweck | Nutzer:innen nach einem normalen Brief einmalig den Weg zum Anpassen anbieten; Nutzung des Hinweises für die Produktverbesserung messen. |
+| Betroffene Personen | Personen mit einem kürzlich erstellten normalen Brief, die den deutschen Wizard innerhalb von 48 Stunden erneut nutzen. Jugend- und Kampagnenbriefe sind ausgeschlossen. |
+| Datenkategorien | Im Browser: Erstellungszeitpunkt als Millisekunden-Zeitstempel in `localStorage`; Abfrage-Flag in `sessionStorage`. Der Zeitstempel wird nur für ein 48-Stunden-Fenster ausgewertet, bleibt jedoch bis zum Überschreiben oder Löschen des Browserspeichers erhalten. Das Tab-Flag gilt bis zum Schließen des Tabs. Es werden darüber keine E-Mail-Adresse, PLZ, Anliegen oder Brieftexte gespeichert. An Vercel Web Analytics gehen die Ereignisnamen `repeat_hint_shown`, `repeat_hint_anpassen` und `repeat_hint_weiter`, ohne zusätzliche Ereigniseigenschaften. |
+| Rechtsgrundlage | Offen: Einordnung des Zugriffs auf Endeinrichtungen nach § 25 TDDDG und der DSGVO-Verarbeitung vor einem Push ausdrücklich klären. Keine Einwilligung oder Ausnahmegrundlage ist für diesen Zweck dokumentiert. |
+| Empfänger / Auftragsverarbeiter | Browser-Speicherung erfolgt lokal. Vercel Inc. erhält die drei Analytics-Ereignisse; siehe VT-3 für Hosting, Analytics und Drittlandtransfer. |
+| Speicherung | Kein Briefinhalt und keine Kontaktdaten in den Browserwerten. Der Zeitstempel bleibt bis zum Überschreiben oder Löschen des Browserspeichers; die Entscheidungslogik berücksichtigt ihn höchstens 48 Stunden. Das Tab-Flag bleibt bis zum Ende der Tab-Sitzung. |
+| Release-Hinweis | Thomas hat sich vorläufig für die Veröffentlichung entschieden. Die Einordnung nach § 25 TDDDG und die DSGVO-Rechtsgrundlage bleiben offen; dies ist keine rechtliche Freigabe. Die aktualisierte Datenschutzerklärung allein löst diese Frage nicht. |
 
 ---
 

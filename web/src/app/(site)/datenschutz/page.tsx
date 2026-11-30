@@ -470,6 +470,21 @@ export default function Datenschutz() {
               verwendet und nie mit Werbenetzwerken geteilt. Sobald die
               Plattform stabil läuft, wird die Reichweitenmessung deaktiviert.
             </p>
+            <p className="mt-2">
+              Für einen Hinweis auf das Anpassen eines kürzlich erstellten
+              normalen Briefs speichert Ihr Browser dessen Zeitpunkt als
+              Zeitstempel in Millisekunden. Er wird nur für die Prüfung
+              innerhalb von 48 Stunden verwendet, bleibt aber in localStorage,
+              bis er überschrieben oder Ihr Browserspeicher gelöscht wird. In
+              sessionStorage merkt sich der aktuelle Tab, ob der Hinweis schon
+              gezeigt wurde; dieser Eintrag gilt bis zum Schließen des Tabs.
+              Beide Werte enthalten keine E-Mail-Adresse, Postleitzahl, kein
+              Anliegen und keinen Brieftext. Vercel Web Analytics erhält dazu
+              die Ereignisse <code>repeat_hint_shown</code>,{" "}
+              <code>repeat_hint_anpassen</code> und{" "}
+              <code>repeat_hint_weiter</code>, jeweils ohne zusätzliche
+              Ereigniseigenschaften.
+            </p>
           </div>
 
           <div>
@@ -1024,7 +1039,7 @@ export default function Datenschutz() {
             </p>
           </div>
 
-          <p className="text-sm text-warmgrau/50">Stand: 17. November 2026</p>
+          <p className="text-sm text-warmgrau/50">Stand: 1. Dezember 2026</p>
         </div>
       </div>
     </div>

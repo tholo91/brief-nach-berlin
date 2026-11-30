@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
+import { track } from "@vercel/analytics";
 import type {
   WizardStep,
   WizardData,
@@ -25,12 +26,19 @@ import {
 } from "@/lib/wizard-handoff";
 import { readClassLink } from "@/lib/schule/classLinkStorage";
 import { clearLandingDraft } from "@/lib/landing-draft";
+import {
+  browserStorage,
+  hintAlreadyAsked,
+  markHintAsked,
+  shouldShowHint,
+} from "@/lib/repeatLetterHint";
 import { bundRecipientsForCampaign } from "@/lib/campaign-recipient-picker";
 import { Step1Form } from "./Step1Form";
 import { StepPreferences, type StepPreferencesData } from "./StepPreferences";
 import { Step2Issue } from "./Step2Issue";
 import { StepLevelSelect } from "./StepLevelSelect";
 import { Step3Success } from "./Step3Success";
+import { RepeatLetterHintDialog } from "./RepeatLetterHintDialog";
 import { isYouthWizard } from "./youthMode";
 import FadeFooterImage from "../FadeFooterImage";
 import { useLocale, useUiCopy } from "@/components/i18n/LocaleProvider";
@@ -162,6 +170,8 @@ export function WizardShell() {
   // Kampagne mit fester Bundesland-Bindung, aber Besucher-PLZ liegt woanders:
   // freundliches Panel statt hartem Fehler, mit Angebot für einen freien Brief.
   const [campaignMismatch, setCampaignMismatch] = useState<{ message: string } | null>(null);
+  // Wiederholer-Hinweis: hält die eingegebenen Kontaktdaten, solange der Dialog offen ist.
+  const [repeatHintData, setRepeatHintData] = useState<Step1Data | null>(null);
   const hasMountedRef = useRef(false);
   // 999.6 Ebenen-Routing: Kontext aus submitWizardAction, gewählte Ebene und
   // der signierte Prefetch-Token (LOCK-10). Der Prefetch läuft spätestens
@@ -329,7 +339,7 @@ export function WizardShell() {
 
   // Step 2: start routing while the visitor chooses tone and length. This also
   // covers landing/campaign entries that intentionally skipped the issue step.
-  const handleStep2Complete = useCallback(
+  const continueFromContact = useCallback(
     (data: Step1Data) => {
       setWizardData((prev) => ({ ...prev, ...data }));
       ensureRoutingPrefetch(wizardData.issueText ?? "");
@@ -337,6 +347,29 @@ export function WizardShell() {
       navigateToStep("2b");
     },
     [ensureRoutingPrefetch, navigateToStep, wizardData.issueText]
+  );
+
+  // Wiederholer:innen, die gerade einen normalen Brief geschrieben haben, bekommen
+  // einmal pro Tab den Weg zu /brief/anpassen angeboten, bevor ein zweiter Brief
+  // entsteht. /brief/anpassen ist nur deutsch. Storage wird nur hier im Klick
+  // gelesen, nie beim Rendern (kein Hydration-Mismatch).
+  const handleStep2Complete = useCallback(
+    (data: Step1Data) => {
+      if (
+        locale === "de" &&
+        !wizardData.campaign &&
+        !isYouthWizard(wizardData) &&
+        !hintAlreadyAsked(browserStorage("session")) &&
+        shouldShowHint(browserStorage("local"), Date.now())
+      ) {
+        markHintAsked(browserStorage("session"));
+        track("repeat_hint_shown");
+        setRepeatHintData(data);
+        return;
+      }
+      continueFromContact(data);
+    },
+    [continueFromContact, locale, wizardData]
   );
 
   const handlePreferencesChange = useCallback((data: StepPreferencesData) => {
@@ -839,6 +872,18 @@ export function WizardShell() {
         )}
         </div>
       </div>
+      {repeatHintData && (
+        <RepeatLetterHintDialog
+          onAdapt={() => track("repeat_hint_anpassen")}
+          onContinue={() => {
+            const data = repeatHintData;
+            track("repeat_hint_weiter");
+            setRepeatHintData(null);
+            continueFromContact(data);
+          }}
+          onDismiss={() => setRepeatHintData(null)}
+        />
+      )}
       </div>
       <FadeFooterImage
         variant={step === "level" ? "level" : step === 3 ? "success" : "wizard"}

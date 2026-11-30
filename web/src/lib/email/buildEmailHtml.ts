@@ -775,7 +775,14 @@ export function buildEmailHtml(data: SendLetterEmailParams): string {
                 ${variantUrl ? `<!-- Brief anpassen CTA: only for German, because the target flow is German-only. -->
                 <tr>
                   <td colspan="7" class="bnb-pad" style="padding:8px 32px 8px;background-color:#ffffff;text-align:center;">
-                    <p style="margin:0;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#4A4A4A;line-height:1.6;text-align:center;">Nicht ganz dein Ton? <span class="bnb-desk">Hier deinen &rarr; <a href="${variantUrl}" target="_blank" rel="noopener noreferrer" style="color:#2D5016;text-decoration:underline;">Briefentwurf schnell anpassen</a></span><span class="bnb-mob" style="display:none;">&rarr; Hier <a href="${variantUrl}" target="_blank" rel="noopener noreferrer" style="color:#2D5016;text-decoration:underline;">schnell anpassen</a></span></p>
+                    <p style="margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#4A4A4A;line-height:1.6;text-align:center;">Klingt nicht nach dir?</p>
+                    <table role="presentation" align="center" cellpadding="0" cellspacing="0" border="0" style="margin:0 auto;border-collapse:separate;">
+                      <tr>
+                        <td align="center" bgcolor="#ffffff" style="border:2px solid #2D5016;border-radius:6px;background-color:#ffffff;mso-padding-alt:8px 18px;">
+                          <a href="${variantUrl}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:8px 18px;font-family:Georgia,'Times New Roman',serif;font-size:14px;font-weight:bold;line-height:1.4;color:#2D5016;text-decoration:none;border-radius:6px;">&#9999;&#65039; Brief anpassen</a>
+                        </td>
+                      </tr>
+                    </table>
                   </td>
                 </tr>` : ""}
 

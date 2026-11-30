@@ -40,7 +40,11 @@ import {
   visibleLocalCampaignRecipients,
 } from "@/lib/campaign-recipient-picker";
 import { track } from "@vercel/analytics";
-import { browserStorage, setMarker } from "@/lib/repeatLetterHint";
+import {
+  browserStorage,
+  setMarker,
+  shouldRecordRepeatLetterMarker,
+} from "@/lib/repeatLetterHint";
 import { isYouthWizard, showYouthDraft, youthBriefEvent } from "./youthMode";
 import { YouthLetterDraft } from "./YouthLetterDraft";
 import { WizardForwardIcon } from "./WizardForwardIcon";
@@ -789,7 +793,13 @@ export function Step3Success({
           setLetterText(data.letterText);
           setLetterReady(true);
           // Nur ein Zeitstempel, nie Inhalt: Basis für den Wiederholer-Hinweis im Wizard.
-          if (!isYouthWizard(wizardData) && !wizardData.campaign && !pdfDelivery) {
+          if (
+            shouldRecordRepeatLetterMarker({
+              isYouth: isYouthWizard(wizardData),
+              hasCampaign: Boolean(wizardData.campaign),
+              isPdfDelivery: pdfDelivery,
+            })
+          ) {
             setMarker(browserStorage("local"), Date.now());
           }
           const youthEvent = youthBriefEvent(wizardData);

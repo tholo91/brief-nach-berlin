@@ -28,6 +28,7 @@ import { readClassLink } from "@/lib/schule/classLinkStorage";
 import { clearLandingDraft } from "@/lib/landing-draft";
 import {
   browserStorage,
+  canShowRepeatLetterHint,
   hintAlreadyAsked,
   markHintAsked,
   shouldShowHint,
@@ -355,13 +356,14 @@ export function WizardShell() {
   // gelesen, nie beim Rendern (kein Hydration-Mismatch).
   const handleStep2Complete = useCallback(
     (data: Step1Data) => {
-      if (
-        locale === "de" &&
-        !wizardData.campaign &&
-        !isYouthWizard(wizardData) &&
-        !hintAlreadyAsked(browserStorage("session")) &&
-        shouldShowHint(browserStorage("local"), Date.now())
-      ) {
+      const shouldAsk = canShowRepeatLetterHint({
+        locale,
+        hasCampaign: Boolean(wizardData.campaign),
+        isYouth: isYouthWizard(wizardData),
+        wasAlreadyAsked: hintAlreadyAsked(browserStorage("session")),
+        hasRecentLetter: shouldShowHint(browserStorage("local"), Date.now()),
+      });
+      if (shouldAsk) {
         markHintAsked(browserStorage("session"));
         track("repeat_hint_shown");
         setRepeatHintData(data);

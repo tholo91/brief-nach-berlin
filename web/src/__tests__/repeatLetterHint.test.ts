@@ -10,9 +10,11 @@ jest.mock("next/link", () => ({
 import {
   REPEAT_HINT_WINDOW_MS,
   browserStorage,
+  canShowRepeatLetterHint,
   hintAlreadyAsked,
   markHintAsked,
   setMarker,
+  shouldRecordRepeatLetterMarker,
   shouldShowHint,
   type StorageLike,
 } from "@/lib/repeatLetterHint";
@@ -40,6 +42,58 @@ const throwingStorage: StorageLike = {
 
 const HOUR = 60 * 60 * 1000;
 const NOW = 1_800_000_000_000;
+
+describe("canShowRepeatLetterHint", () => {
+  const eligible = {
+    locale: "de",
+    hasCampaign: false,
+    isYouth: false,
+    wasAlreadyAsked: false,
+    hasRecentLetter: true,
+  };
+
+  it("allows only a German adult in the normal flow with a recent letter", () => {
+    expect(canShowRepeatLetterHint(eligible)).toBe(true);
+  });
+
+  it.each([
+    ["English", { locale: "en" }],
+    ["Turkish", { locale: "tr" }],
+    ["campaign", { hasCampaign: true }],
+    ["youth", { isYouth: true }],
+    ["already asked in this tab", { wasAlreadyAsked: true }],
+    ["no recent letter", { hasRecentLetter: false }],
+  ])("rejects %s visitors", (_reason, override) => {
+    expect(canShowRepeatLetterHint({ ...eligible, ...override })).toBe(false);
+  });
+});
+
+describe("shouldRecordRepeatLetterMarker", () => {
+  it("allows a normal adult letter", () => {
+    expect(
+      shouldRecordRepeatLetterMarker({
+        isYouth: false,
+        hasCampaign: false,
+        isPdfDelivery: false,
+      }),
+    ).toBe(true);
+  });
+
+  it.each([
+    ["youth", { isYouth: true }],
+    ["campaign", { hasCampaign: true }],
+    ["PDF delivery", { isPdfDelivery: true }],
+  ])("does not mark %s letters", (_reason, override) => {
+    expect(
+      shouldRecordRepeatLetterMarker({
+        isYouth: false,
+        hasCampaign: false,
+        isPdfDelivery: false,
+        ...override,
+      }),
+    ).toBe(false);
+  });
+});
 
 describe("setMarker", () => {
   it("writes exactly one key with a digits-only timestamp value", () => {

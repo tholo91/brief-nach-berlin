@@ -3,10 +3,10 @@
 // innerhalb von 48 Stunden wieder, bietet der Wizard einmal pro Tab den Weg
 // zu /brief/anpassen an, statt direkt einen zweiten Brief zu erzeugen.
 //
-// Gespeichert wird nie Brieftext, E-Mail, PLZ oder sonst etwas. Jeder Zugriff
-// ist in try/catch gekapselt, weil Storage im Safari-Private-Mode oder bei
-// gesperrten Cookies wirft. Der Hinweis ist nur eine Verbesserung und darf den
-// Wizard nie blockieren.
+// Im Browser liegen nur ein Zeitstempel und ein Tab-Flag. Brieftext, E-Mail,
+// PLZ und Anliegen werden nicht gespeichert. Jeder Zugriff ist in try/catch
+// gekapselt, weil Storage im Safari-Private-Mode oder bei gesperrten Cookies
+// wirft. Der Hinweis darf den Wizard nie blockieren.
 
 export const REPEAT_HINT_WINDOW_MS = 48 * 60 * 60 * 1000;
 
@@ -14,6 +14,30 @@ const MARKER_KEY = "bnb-last-letter-at";
 const ASKED_KEY = "bnb-repeat-hint-asked";
 
 export type StorageLike = Pick<Storage, "getItem" | "setItem">;
+
+export function canShowRepeatLetterHint(input: {
+  locale: string;
+  hasCampaign: boolean;
+  isYouth: boolean;
+  wasAlreadyAsked: boolean;
+  hasRecentLetter: boolean;
+}): boolean {
+  return (
+    input.locale === "de" &&
+    !input.hasCampaign &&
+    !input.isYouth &&
+    !input.wasAlreadyAsked &&
+    input.hasRecentLetter
+  );
+}
+
+export function shouldRecordRepeatLetterMarker(input: {
+  isYouth: boolean;
+  hasCampaign: boolean;
+  isPdfDelivery: boolean;
+}): boolean {
+  return !input.isYouth && !input.hasCampaign && !input.isPdfDelivery;
+}
 
 export function browserStorage(kind: "local" | "session"): StorageLike | null {
   if (typeof window === "undefined") return null;

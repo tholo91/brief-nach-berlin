@@ -4,10 +4,10 @@ milestone: v1.0
 current_phase: 05
 status: verifying
 stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-11-26T10:35:25.020Z"
+last_updated: "2026-11-30T11:31:09.831Z"
 last_activity: 2026-11-23
 last_activity_desc: Quick 261013-wuq lokal implementiert und geprüft; manueller Release offen
-state_head: 3db172d63f83113c967c0b0f074848695d50cba8
+state_head: 53ff0d819ca2d02d89effa5bc304512100993058
 progress:
   total_phases: 33
   completed_phases: 4
@@ -49,7 +49,7 @@ Der level-aware E-Mail-Betreff ist dagegen bereits implementiert und getestet; d
 Phase: 05 — EXECUTING
 Plan: 4 of 4
 Status: Phase complete — ready for verification
-Last activity: 2026-11-23 - Completed quick task 261123-ps6: Restliche Wizard-Texte auf Englisch und Tuerkisch
+Last activity: 2026-11-30 - Completed quick task 261130-gus: Wiederholer-Hinweis vor neuem Brief und Verbessern-Wege
 
 Progress: [███████░░░] 68%
 
@@ -266,6 +266,7 @@ Recent decisions affecting current work:
 | 261117-r86 | Kampagnen-Kasten "Bist du selbst betroffen?" mit Aufhängern, Prompt-Block und Messung | 2026-11-18 | 0e6b9f7 | [261117-r86-kampagnen-kasten-bist-du-selbst-betroffe](./quick/261117-r86-kampagnen-kasten-bist-du-selbst-betroffe/) |
 | 261125-dc2 | schreib-merz nach schule-Muster, jugendlicher Ton | 2026-11-25 | b65bcba | [261125-dc2-schreib-merz-nach-schule-muster-jugendli](./quick/261125-dc2-schreib-merz-nach-schule-muster-jugendli/) |
 | 261126-fit | Kampagnen: Partei-Regel und Ersatz-Empfänger (Prien-Backup) | 2026-11-26 | 3db172d | [261126-fit-kampagnen-partei-regel-und-ersatz-empf-n](./quick/261126-fit-kampagnen-partei-regel-und-ersatz-empf-n/) |
+| 261130-gus | Wiederholer-Hinweis vor neuem Brief und Verbessern-Wege | 2026-11-30 | 53ff0d8 | [261130-gus-wiederholer-hinweis-vor-neuem-brief-und-](./quick/261130-gus-wiederholer-hinweis-vor-neuem-brief-und-/) |
 
 ## Session Continuity
 

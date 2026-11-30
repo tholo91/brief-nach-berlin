@@ -16,9 +16,9 @@ export const FEEDBACK_HINT_BY_TAG: Record<string, string> = {
   zu_generisch:
     "Mach den Brief konkreter, mit Bezug zu meiner Lage statt allgemeinen Aussagen.",
   klingt_nicht_nach_mir:
-    "Streiche Sätze, die generisch klingen. Schreib so, wie ich klinge: alltagsnah, nicht förmlich.",
+    "Streiche Sätze, die generisch klingen. Schreib so, wie ich klinge: persönlicher und alltagsnäher, aber weiter höflich in Sie-Form.",
   mdb_passt_nicht:
-    "Lass den direkten Bezug zur konkreten Abgeordneten weg, formulier es so, dass es zum Thema passt, ohne sie persönlich zu adressieren.",
+    "Lass im Brieftext den direkten Bezug zur angeschriebenen Person weg und bleib beim Thema. Anrede und Grußformel bleiben, wie sie sind.",
   details_erfunden:
     "Sei zurückhaltend mit konkreten Zahlen, Namen und Daten. Streiche das, was nicht klar belegt ist. Konkrete Angaben ergänze ich lieber selbst.",
   anliegen_verfehlt:

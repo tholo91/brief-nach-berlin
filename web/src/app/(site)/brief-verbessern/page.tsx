@@ -60,10 +60,13 @@ Ich habe einen KI-generierten Entwurf für einen Brief an meinen Abgeordneten er
 
 Bitte halte dich beim Überarbeiten an folgende Regeln:
 - Formaler Briefstil, durchgehend Sie-Form
-- Verändere die Länge des Briefes möglichst wenig
+- Ziel sind etwa 200 bis 280 Wörter, also eine handgeschriebene Seite
+- Anrede und Grußformel mit Namen bleiben genau so, wie sie im Entwurf stehen
+- Erfinde nichts dazu: keine neuen Zahlen, Fakten, Ausschüsse oder Positionen, die weder im Entwurf noch in meinen Anmerkungen stehen
 - Kein KI-Jargon, keine Floskeln, keine leeren Phrasen
 - Wenn ich eine konkrete Änderung nenne, setze sie direkt um
-- Was ich nicht erwähne, behalte so wie es ist`;
+- Was ich nicht erwähne, behalte so wie es ist
+- Gib nur den fertigen Brief aus, ohne Erklärungen und ohne Varianten`;
 
 const PROMPT_FOOTER = `Hier ist der Entwurf, den du überarbeiten sollst:
 [Hier deinen Brief-Entwurf aus der Mail einfügen]`;
@@ -132,6 +135,24 @@ export default async function BriefVerbessernPage({
           anhört.
         </p>
 
+        <div className="mb-10 rounded-lg border-2 border-waldgruen/40 bg-waldgruen/10 px-5 py-5">
+          <p className="font-typewriter text-xs font-bold uppercase tracking-widest text-waldgruen/70">
+            Am schnellsten
+          </p>
+          <p className="mt-2 font-body text-base leading-relaxed text-waldgruen-dark">
+            Du kannst deinen Brief direkt bei Brief-nach-Berlin anpassen. Du fügst den Entwurf aus deiner Mail ein, wählst einen Ton und bekommst eine umformulierte Fassung.
+          </p>
+          <Link
+            href="/brief/anpassen"
+            className="mt-4 inline-flex min-h-11 items-center rounded-lg bg-waldgruen px-5 font-body text-base font-semibold text-creme transition-colors hover:bg-waldgruen-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen"
+          >
+            Brief hier anpassen
+          </Link>
+          <p className="mt-3 font-body text-sm text-warmgrau/75">
+            Du nutzt lieber Mistral, ChatGPT oder eine andere KI? Dann nimm den Prompt weiter unten.
+          </p>
+        </div>
+
         {hasFeedback ? (
           <div className="mb-12 lg:hidden rounded-lg border-2 border-waldgruen/40 bg-waldgruen/10 px-5 py-4">
             <p className="font-body text-base text-waldgruen-dark leading-relaxed">
@@ -142,7 +163,7 @@ export default async function BriefVerbessernPage({
 
         <Prose>
           <h2 className="font-body text-2xl font-bold text-waldgruen-dark pt-4">
-            So funktioniert es
+            Oder mit deiner eigenen KI
           </h2>
           <p>
             Öffne{" "}
@@ -237,8 +258,7 @@ export default async function BriefVerbessernPage({
                 Hat es geholfen?
               </span>{" "}
               Wenn der überarbeitete Brief jetzt besser passt, klick gern in
-              deiner ursprünglichen E-Mail noch einmal auf einen Stern. So sehen
-              ich, ob der Verbesserungs-Prompt funktioniert hat.
+              deiner ursprünglichen E-Mail noch einmal auf einen Stern. So sehe ich, ob der Verbesserungs-Prompt funktioniert hat.
             </p>
           </div>
         ) : null}

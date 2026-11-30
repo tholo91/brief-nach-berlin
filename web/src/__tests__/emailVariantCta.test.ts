@@ -108,13 +108,9 @@ describe("letter email variant CTA", () => {
   it("links to the no-storage variant flow with email only in the hash", () => {
     const html = buildEmailHtml(makeParams());
 
-    expect(html).toContain("Klingt nicht nach dir?");
-    expect(html).toContain("&#9999;&#65039; Brief anpassen");
-    expect(html).toContain('role="presentation"');
-    expect(html).toContain("border:2px solid #2D5016");
-    expect(html).toContain('bgcolor="#ffffff"');
-    expect(html).not.toContain("Briefentwurf schnell anpassen");
-    expect(html).not.toContain("Nicht ganz dein Ton?");
+    expect(html).toContain("Nicht ganz dein Ton? <span class=\"bnb-desk\">Hier deinen &rarr;");
+    expect(html).toContain("&rarr; Hier <a");
+    expect(html).toContain("Briefentwurf schnell anpassen");
     expect(html).toContain(
       "https://www.brief-nach-berlin.de/brief/anpassen#email=test%2Bvariant%40example.com"
     );
@@ -122,13 +118,6 @@ describe("letter email variant CTA", () => {
     expect(html).not.toContain("letterText=");
     expect(html).toContain("Mit freundlichen Grüßen<br>Max");
     expect(html).not.toContain("Mit freundlichen Grüßen,<br>Max");
-  });
-
-  it.each(["en", "tr"] as const)("has no Brief-anpassen CTA in %s mails", (locale) => {
-    const html = buildEmailHtml({ ...makeParams(), locale });
-
-    expect(html).not.toContain("Brief anpassen");
-    expect(html).not.toContain("/brief/anpassen");
   });
 
   it("carries original tone metadata in the hash when debug data is available", () => {

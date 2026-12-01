@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 };
 
 const causes = [
-  { name: "UNHCR", logo: "unhcr.svg", tag: "Ukraine", description: "Humanitäre Hilfe für Menschen, die vom Krieg betroffen sind.", href: "https://giving.unhcr.org/en/ukraine/" },
+  { name: "UNHCR", logo: "unhcr.svg", tag: "Ukraine", description: "Humanitäre Hilfe für Menschen, die vom Krieg betroffen sind.", href: "https://www.uno-fluechtlingshilfe.de/spenden/ukraine" },
   { name: "UNICEF", logo: "unicef.svg", tag: "Kinder weltweit", description: "Hilfe für Kinder in Not weltweit.", href: "https://www.unicef.de/spenden/einmalig-spenden" },
   { name: "Greenpeace", logo: "greenpeace.svg", tag: "Umwelt & Klima", description: "Für Umwelt- und Klimaschutz.", href: "https://www.greenpeace.de/spenden" },
   { name: "Brief-nach-Berlin", logo: null, tag: "Mein Projekt", description: "Wenn du auch mein Projekt unterstützen möchtest.", href: DONATION_PROVIDER_URL },

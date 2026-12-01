@@ -4,10 +4,10 @@ milestone: v1.0
 current_phase: 05
 status: verifying
 stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-12-01T14:04:34.746Z"
-last_activity: 2026-11-30
+last_updated: "2026-12-01T14:43:26.877Z"
+last_activity: 2026-12-01
 last_activity_desc: Quick 261013-wuq lokal implementiert und geprüft; manueller Release offen
-state_head: 8d24deed702dde40d3c55cbafa151dab84175d11
+state_head: a3ab7e1ddc4e3a6186b457b72d420af82657d4fa
 progress:
   total_phases: 33
   completed_phases: 4
@@ -49,7 +49,7 @@ Der level-aware E-Mail-Betreff ist dagegen bereits implementiert und getestet; d
 Phase: 05 — EXECUTING
 Plan: 4 of 4
 Status: Phase complete — ready for verification
-Last activity: 2026-12-01 - Completed quick task 261201-kop: Dritte Rückmelde-Welle lastcall_2026_12
+Last activity: 2026-12-01 - Completed quick task 261201-lai: Rückmeldungen nach Ebene
 
 Progress: [███████░░░] 68%
 
@@ -268,6 +268,7 @@ Recent decisions affecting current work:
 | 261126-fit | Kampagnen: Partei-Regel und Ersatz-Empfänger (Prien-Backup) | 2026-11-26 | 3db172d | [261126-fit-kampagnen-partei-regel-und-ersatz-empf-n](./quick/261126-fit-kampagnen-partei-regel-und-ersatz-empf-n/) |
 | 261130-gus | Wiederholer-Hinweis vor neuem Brief und Verbessern-Wege | 2026-11-30 | 53ff0d8 | [261130-gus-wiederholer-hinweis-vor-neuem-brief-und-](./quick/261130-gus-wiederholer-hinweis-vor-neuem-brief-und-/) |
 | 261201-kop | Dritte Rückmelde-Welle lastcall_2026_12 (Briefe Oktober), Migration 046, November-Runde auf /stats | 2026-12-01 | 8d24dee | [261201-kop-dritte-rueckmelde-welle-lastcall-2026-12](./quick/261201-kop-dritte-rueckmelde-welle-lastcall-2026-12/) |
+| 261201-lai | Rückmeldungen nach Ebene (Bund/Land/Kommune) aus eigenen Reviews, Migration 047, Tabelle auf /stats/intern | 2026-12-01 | a3ab7e1 | [261201-lai-ebene-in-rueckmelde-auswertung](./quick/261201-lai-ebene-in-rueckmelde-auswertung/) |
 
 ## Session Continuity
 

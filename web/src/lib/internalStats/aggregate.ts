@@ -575,7 +575,8 @@ function readPoliticalLevel(payload: unknown): PoliticalLevel | null {
   if (!payload || typeof payload !== "object") return null;
 
   const record = payload as Record<string, unknown>;
-  const candidates = [record.selectedLevel, record.politicalLevel];
+  // Tatsächlicher Empfänger zuerst; politicalLevel war früher nur die Schätzung des Klassifikators.
+  const candidates = [record.representativeLevel, record.selectedLevel, record.politicalLevel];
   return (
     candidates.find(
       (value): value is PoliticalLevel =>

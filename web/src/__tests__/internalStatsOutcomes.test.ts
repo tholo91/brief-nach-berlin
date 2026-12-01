@@ -579,8 +579,8 @@ describe("Briefweg", () => {
     );
     const markup = renderToStaticMarkup(createElement(Briefweg, { round: stats }));
     expect(markup).toContain("<ol");
-    expect(markup).toContain("322");
-    expect(markup).toContain(formatShare(3, 322));
+    expect(markup).toContain("330");
+    expect(markup).toContain(formatShare(3, 330));
     expect(markup).toContain(formatShare(3, 3));
     expect(markup).toContain("davon konkret eingegangen");
     expect(markup).toContain("1 von Hand");
@@ -609,7 +609,7 @@ describe("Briefweg", () => {
   it("does not divide by zero without respondents", () => {
     const stats = aggregateOutcomes([], [], round, FETCHED_AT);
     const markup = renderToStaticMarkup(createElement(Briefweg, { round: stats }));
-    expect(markup).toContain("0,0 % (n = 322)");
+    expect(markup).toContain("0,0 % (n = 330)");
     expect(markup).toContain("0 von 0");
     expect(markup).not.toContain("NaN");
   });

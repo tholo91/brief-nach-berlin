@@ -84,6 +84,15 @@ describe("aggregateInternalStats", () => {
     expect(stats.unknownLevelCount).toBe(2);
   });
 
+  it("prefers the actual recipient level over the classifier guess", () => {
+    const stats = aggregateInternalStats([
+      row({ debug_payload: { representativeLevel: "Bund", politicalLevel: "Kommune" }, rating: 4 }),
+      row({ debug_payload: { representativeLevel: "Fixed", selectedLevel: "Land", politicalLevel: "Kommune" }, rating: 4 }),
+    ], 0);
+
+    expect(stats.levelCounts).toEqual({ Bund: 1, Land: 1, Kommune: 0 });
+  });
+
   it("returns safe zero values for an empty dataset", () => {
     const stats = aggregateInternalStats([], 12);
 

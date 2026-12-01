@@ -20,8 +20,8 @@ export const LASTCALL_TEST_EMAILS = new Set([
 // Last-Call-Mail vom 14.10.2026, 09:07 Europe/Berlin (07:07 UTC).
 export const LASTCALL_SENT_AT = "2026-10-14T07:07:00.000Z";
 export const LASTCALL_SENT_COUNT = 335;
-// Fester Wert aus dem Brevo-Bericht, nicht aus der Datenbank gelesen.
-export const LASTCALL_DELIVERED_COUNT = 322;
+// Aus dem Brevo-Bericht (scripts/brevo-lastcall-stats.ts, Stand 01.12.2026), nicht aus der Datenbank gelesen.
+export const LASTCALL_DELIVERED_COUNT = 330;
 export const LASTCALL_LETTER_WINDOW_LABEL = "April bis 12.08.2026";
 
 export type OutcomeRound = {

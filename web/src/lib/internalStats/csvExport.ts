@@ -1,5 +1,14 @@
 import { formatDecimal } from "@/lib/formatNumber";
 import { CREATOR_STATS_MIN_RESPONSES } from "@/lib/campaigns/creatorStatsView";
+import { AGE_GROUP_LABELS, AGE_GROUP_VALUES } from "@/lib/feedback/ageGroup";
+import { LETTER_HISTORY_LABELS, LETTER_HISTORY_VALUES } from "@/lib/feedback/letterHistory";
+import {
+  POLITICAL_POWERLESSNESS_FREQUENCY_LABELS,
+  POLITICAL_POWERLESSNESS_FREQUENCY_VALUES,
+  POLITICAL_SELF_EFFICACY_LABELS,
+  POLITICAL_SELF_EFFICACY_VALUES,
+} from "@/lib/feedback/politicalActivation";
+import { WRITE_AGAIN_VALUES } from "@/lib/rueckmeldung/schema";
 import {
   topicCategoryLabel,
   type InternalStats,
@@ -7,15 +16,19 @@ import {
 } from "@/lib/internalStats/aggregate";
 import type { WeeklyDraftsResult } from "@/lib/internalStats/getWeeklyDrafts";
 import type { KeyFigures } from "@/lib/internalStats/keyFigures";
-import type { OutcomeRoundStats } from "@/lib/internalStats/outcomes";
+import { OUTCOME_LABELS, type OutcomeRoundStats } from "@/lib/internalStats/outcomes";
 import { SEND_SIGNAL_LABEL } from "@/lib/internalStats/pressCopy";
 import {
   activeFilterChips,
+  bucketCounterTimeline,
   buildStatsHref,
   bundeslandName,
+  daySpan,
+  granularityForTimeRange,
   SHARE_PERCENT_MIN_BASE,
   shareParts,
   statsQueryFromFilter,
+  timeRangeFromDay,
   type StatsQuery,
 } from "@/lib/internalStats/view";
 
@@ -334,6 +347,187 @@ export function buildPressStatsCsv({
     filterLine: filterText(filter, {}, "/stats"),
     rows,
     notes: ["Kernzahlen gelten immer für alle Briefe. Nachbefragungen gelten bundesweit und unabhängig vom Filter."],
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Inhaber-Export (/stats/intern)
+
+export const INTERNAL_EXPORT_PARTS = ["briefe", "bewertungen", "rueckmeldungen", "themen"] as const;
+export type InternalExportPart = (typeof INTERNAL_EXPORT_PARTS)[number];
+
+export function isInternalExportPart(value: unknown): value is InternalExportPart {
+  return typeof value === "string" && (INTERNAL_EXPORT_PARTS as readonly string[]).includes(value);
+}
+
+function briefeRows(stats: InternalStats, filter: StatsFilter): CsvRow[] {
+  const bereich = "Briefe";
+  const granularity = granularityForTimeRange(
+    filter.timeRange,
+    daySpan(stats.oldestReviewAt, stats.newestReviewAt),
+  );
+  const points = bucketCounterTimeline(
+    stats.letterCounterDayRange,
+    granularity,
+    timeRangeFromDay(stats.fetchedAt, filter.timeRange),
+  );
+  return [
+    csvRow({ bereich, kennzahl: "Briefe insgesamt (Zähler, ungefiltert)", anzahl: stats.letterCount }),
+    ...points.map((point) =>
+      csvRow({
+        bereich,
+        kennzahl: "Briefe je Zeitabschnitt (Zähler, alle Quellen, bundesweit)",
+        gruppe: point.partial ? `${point.label} (unvollständig)` : point.label,
+        anzahl: point.count,
+      }),
+    ),
+  ];
+}
+
+function orderedEntries<T extends string>(
+  values: readonly T[],
+  labels: Record<T, string>,
+  counts: Partial<Record<T, number>>,
+): Array<[string, number]> {
+  return values.map((value): [string, number] => [labels[value], counts[value] ?? 0]);
+}
+
+function bewertungenRows(stats: InternalStats): CsvRow[] {
+  const bereich = "Bewertungen";
+  const { politicalActivation, ageGroups, letterHistory, ratingDistribution } = stats;
+  return [
+    csvRow({ bereich, kennzahl: "Bewertungen insgesamt", anzahl: stats.reviewCount }),
+    csvRow({
+      bereich,
+      kennzahl: "Durchschnittliche Sterne",
+      basis: stats.reviewCount,
+      wert: stats.reviewCount > 0 ? formatDecimal(stats.averageRating) : "",
+    }),
+    ...distributionRows(
+      bereich,
+      "Sterne",
+      ([5, 4, 3, 2, 1] as const).map((stars): [string, number] => [
+        stars === 1 ? "1 Stern" : `${stars} Sterne`,
+        ratingDistribution[stars] ?? 0,
+      ]),
+      stats.reviewCount,
+    ),
+    ...distributionRows(
+      bereich,
+      "Brief verschickt (Selbstauskunft)",
+      [
+        ["Ja", stats.sentCount],
+        ["Nein", stats.notSentCount],
+      ],
+      stats.knownSendCount,
+    ),
+    ...distributionRows(
+      bereich,
+      "Politische Handlungsfähigkeit nach dem Brief",
+      orderedEntries(
+        POLITICAL_SELF_EFFICACY_VALUES,
+        POLITICAL_SELF_EFFICACY_LABELS,
+        politicalActivation.selfEfficacyDistribution,
+      ),
+      politicalActivation.selfEfficacyAnswerCount,
+    ),
+    ...distributionRows(
+      bereich,
+      "Erlebte politische Ohnmacht",
+      orderedEntries(
+        POLITICAL_POWERLESSNESS_FREQUENCY_VALUES,
+        POLITICAL_POWERLESSNESS_FREQUENCY_LABELS,
+        politicalActivation.powerlessnessDistribution,
+      ),
+      politicalActivation.powerlessnessAnswerCount,
+    ),
+    ...distributionRows(
+      bereich,
+      "Altersgruppe",
+      orderedEntries(AGE_GROUP_VALUES, AGE_GROUP_LABELS, ageGroups.distribution),
+      ageGroups.answerCount,
+    ),
+    ...distributionRows(
+      bereich,
+      "Schreiberfahrung vor dem Brief",
+      orderedEntries(LETTER_HISTORY_VALUES, LETTER_HISTORY_LABELS, letterHistory.distribution),
+      letterHistory.answerCount,
+    ),
+  ];
+}
+
+function rueckmeldungenRows(outcomes: OutcomeRoundStats[]): CsvRow[] {
+  const rows: CsvRow[] = [];
+  for (const round of [...outcomes].reverse()) {
+    const bereich = `Rückmeldungen: ${round.label}`;
+    const { path } = round;
+    const step = (kennzahl: string, count: number, base: number) =>
+      csvRow({ bereich, kennzahl, anzahl: count, basis: base, anteil: shareText(count, base) });
+    rows.push(
+      csvRow({ bereich, kennzahl: "Zugestellte Mails", anzahl: path.delivered }),
+      step("Haben geantwortet", path.responded, path.delivered),
+      step("Brief abgeschickt", path.sent, path.responded),
+      step("Reaktion aus der Politik erhalten", path.replied, path.responded),
+      ...distributionRows(
+        bereich,
+        "Würde wieder schreiben",
+        orderedEntries(WRITE_AGAIN_VALUES, OUTCOME_LABELS.writeAgain, round.writeAgainCounts),
+        round.writeAgainBase,
+      ),
+      ...efficacyByReplyRows(bereich, round),
+    );
+  }
+  return rows;
+}
+
+function themenRows(stats: InternalStats): CsvRow[] {
+  const bereich = "Themensignale";
+  const { letterSignals } = stats;
+  const sources: Array<[string, number]> = [
+    ["Freie Anliegen", letterSignals.sourceCounts.free],
+    ...sortedByCount(letterSignals.sourceCounts.campaign, (slug) => stats.campaignLabels[slug] ?? slug),
+  ];
+  return [
+    csvRow({ bereich, kennzahl: "Freiwillige Themenfreigaben", anzahl: letterSignals.signalCount }),
+    ...categoryRows(bereich, stats, letterSignals.signalCount),
+    ...distributionRows(
+      bereich,
+      "Bundesland",
+      sortedByCount(letterSignals.bundeslandCounts, bundeslandName),
+      letterSignals.signalCount,
+    ),
+    ...distributionRows(bereich, "Quelle der Themensignale", sources, letterSignals.signalCount),
+  ];
+}
+
+/** part null = alle vier Blöcke in der Reihenfolge der Seite. */
+export function buildInternalStatsCsv({
+  stats,
+  outcomes,
+  filter,
+  part,
+}: {
+  stats: InternalStats;
+  outcomes: OutcomeRoundStats[];
+  filter: StatsFilter;
+  part: InternalExportPart | null;
+}): string {
+  const include = (name: InternalExportPart) => part === null || part === name;
+  const rows: CsvRow[] = [
+    ...(include("briefe") ? briefeRows(stats, filter) : []),
+    ...(include("bewertungen") ? bewertungenRows(stats) : []),
+    ...(include("rueckmeldungen") ? rueckmeldungenRows(outcomes) : []),
+    ...(include("themen") ? themenRows(stats) : []),
+  ];
+  const notes: string[] = [];
+  if (include("rueckmeldungen")) notes.push("Rückmeldungen gelten bundesweit und unabhängig vom Filter.");
+  if (include("themen")) notes.push("Oberkategorien: mehrere je Brief möglich.");
+  return serialize({
+    title: "Brief-nach-Berlin, interne Auswertung",
+    fetchedAt: stats.fetchedAt,
+    filterLine: filterText(filter, stats.campaignLabels, "/stats/intern"),
+    rows,
+    notes,
   });
 }
 

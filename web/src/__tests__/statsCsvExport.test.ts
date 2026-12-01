@@ -2,6 +2,7 @@ import { NextRequest } from "next/server";
 import {
   createInternalStatsCookieValue,
   INTERNAL_STATS_COOKIE,
+  INTERNAL_STATS_OWNER_COOKIE,
 } from "@/lib/internalStats/access";
 import {
   aggregateInternalStats,
@@ -12,11 +13,12 @@ import {
 } from "@/lib/internalStats/aggregate";
 import { aggregateOutcomes, type InternalOutcomeRow } from "@/lib/internalStats/outcomes";
 import { buildKeyFigures } from "@/lib/internalStats/keyFigures";
-import { getPressStats } from "@/lib/internalStats/getInternalStats";
+import { getInternalStatsWithBaseline, getPressStats } from "@/lib/internalStats/getInternalStats";
 import { getWeeklyDrafts, type WeeklyDraftsResult } from "@/lib/internalStats/getWeeklyDrafts";
 import { LASTCALL_COHORT, LASTCALL_COHORT_2026_11, sentOutcomeRounds } from "@/lib/rueckmeldung/cohort";
 import { shareParts } from "@/lib/internalStats/view";
 import {
+  buildInternalStatsCsv,
   buildPressStatsCsv,
   CSV_COLUMNS,
   csvExportHref,
@@ -409,5 +411,200 @@ describe("GET /stats/export", () => {
     const response = await GET(pressRequest("", pressCookie()));
     spy.mockRestore();
     expect(response.status).toBe(503);
+  });
+});
+
+function internalFixture(
+  options: {
+    reviews?: InternalReviewRow[];
+    signals?: InternalLetterSignalRow[];
+    labels?: Record<string, string>;
+    filter?: StatsFilter;
+  } = {},
+) {
+  const reviews = options.reviews ?? ratingReviews([[5, 40], [4, 12], [2, 6], [1, 5], [3, 3]]);
+  const signals =
+    options.signals ??
+    signalRows(
+      [["demokratie_staat", 40], ["bildung", 6], ["wohnen_bauen", 5]],
+      [["HB", 28], ["BY", 12], ["NI", 6], ["HH", 5]],
+      12,
+    );
+  const labels = options.labels ?? { [CAMPAIGN_SLUG]: CAMPAIGN_TITLE };
+  const filter = options.filter ?? DEFAULT_STATS_FILTER;
+  const stats = aggregateInternalStats(reviews, 5000, FETCHED_AT, signals, filter, labels);
+  const rows = outcomeRows();
+  const outcomes = sentOutcomeRounds().map((round) => aggregateOutcomes(rows, reviews, round, FETCHED_AT));
+  return { stats, outcomes, filter };
+}
+
+function bereiche(rows: string[][]): string[] {
+  return [...new Set(rows.map((row) => row[0].replace(/:.*$/, "")))];
+}
+
+describe("internal CSV builder", () => {
+  it("exports only the requested part and all four parts in page order", () => {
+    const { stats, outcomes, filter } = internalFixture();
+    const themen = dataRows(buildInternalStatsCsv({ stats, outcomes, filter, part: "themen" }));
+    expect(bereiche(themen)).toEqual(["Themensignale"]);
+    const alle = dataRows(buildInternalStatsCsv({ stats, outcomes, filter, part: null }));
+    expect(bereiche(alle)).toEqual(["Briefe", "Bewertungen", "Rückmeldungen", "Themensignale"]);
+    const briefe = dataRows(buildInternalStatsCsv({ stats, outcomes, filter, part: "briefe" }));
+    expect(bereiche(briefe)).toEqual(["Briefe"]);
+    expect(briefe[0][3]).toBe("5000");
+  });
+
+  it("merges small star groups into Weitere and keeps the total equal to the page", () => {
+    const { stats, outcomes, filter } = internalFixture();
+    const rows = dataRows(buildInternalStatsCsv({ stats, outcomes, filter, part: "bewertungen" }));
+    const stars = rows.filter((row) => row[1] === "Sterne");
+    expect(stars.map((row) => [row[2], row[3]])).toEqual([
+      ["5 Sterne", "40"],
+      ["4 Sterne", "12"],
+      ["Weitere (zusammengefasst)", "14"],
+    ]);
+    const total = rows.find((row) => row[1] === "Bewertungen insgesamt");
+    expect(total?.[3]).toBe(String(stats.reviewCount));
+    expect(stats.reviewCount).toBe(66);
+    const average = rows.find((row) => row[1] === "Durchschnittliche Sterne");
+    expect(average?.[6]).toMatch(/^\d,\d$/);
+  });
+
+  it("writes no Altersgruppe rows below 10 answers and rows from 10", () => {
+    const base = ratingReviews([[5, 40], [4, 12], [2, 6], [1, 5], [3, 3]]);
+    const few = base.map((row, index) => (index < 7 ? { ...row, age_group: "30_44" } : row));
+    const small = internalFixture({ reviews: few });
+    const smallRows = dataRows(
+      buildInternalStatsCsv({ stats: small.stats, outcomes: small.outcomes, filter: small.filter, part: "bewertungen" }),
+    );
+    expect(smallRows.filter((row) => row[1] === "Altersgruppe")).toHaveLength(0);
+
+    const many = base.map((row, index) => (index < 12 ? { ...row, age_group: "30_44" } : row));
+    const large = internalFixture({ reviews: many });
+    const largeRows = dataRows(
+      buildInternalStatsCsv({ stats: large.stats, outcomes: large.outcomes, filter: large.filter, part: "bewertungen" }),
+    );
+    expect(largeRows.filter((row) => row[1] === "Altersgruppe").map((row) => row[3])).toEqual(["12"]);
+  });
+
+  it("lists campaigns from 10 signals by title and escapes spreadsheet formulas and delimiters", () => {
+    const signals = [
+      ...Array.from({ length: 12 }, (_, index) => signal(index, { campaign_slug: "kampagne-a" })),
+      ...Array.from({ length: 11 }, (_, index) => signal(100 + index, { campaign_slug: "kampagne-b" })),
+      ...Array.from({ length: 6 }, (_, index) => signal(200 + index, { campaign_slug: "kampagne-c" })),
+      ...Array.from({ length: 20 }, (_, index) => signal(300 + index)),
+    ];
+    const { stats, outcomes, filter } = internalFixture({
+      signals,
+      labels: {
+        "kampagne-a": '=HYPERLINK("x")',
+        "kampagne-b": "Titel; mit Semikolon",
+        "kampagne-c": "Kleine Kampagne",
+      },
+    });
+    const csv = buildInternalStatsCsv({ stats, outcomes, filter, part: "themen" });
+    expect(csv).toContain(`"'=HYPERLINK(""x"")"`);
+    expect(csv).toContain('"Titel; mit Semikolon"');
+    expect(csv).not.toContain("Kleine Kampagne");
+    expect(csv).toContain("Freie Anliegen");
+    const sourceRows = csv.split("\r\n").filter((line) => line.includes("Quelle der Themensignale"));
+    expect(sourceRows.some((line) => line.includes(";Weitere (zusammengefasst);"))).toBe(false);
+  });
+
+  it("keeps every Anzahl and Basis cell empty or at least 10 for all parts", () => {
+    const { stats, outcomes, filter } = internalFixture();
+    const rows = dataRows(buildInternalStatsCsv({ stats, outcomes, filter, part: null }));
+    expect(rows.length).toBeGreaterThan(10);
+    for (const row of rows) {
+      for (const value of [row[3], row[4]]) {
+        if (value === "") continue;
+        expect(Number(value)).toBeGreaterThanOrEqual(10);
+      }
+    }
+  });
+
+  it("never contains planted identifying or free-text values", () => {
+    const { stats, outcomes, filter } = internalFixture();
+    const csv = buildInternalStatsCsv({ stats, outcomes, filter, part: null });
+    expect(csv.startsWith(BOM)).toBe(true);
+    expect(csv.replace(BOM, "").split("\r\n")[2]).toBe(CSV_COLUMNS.join(";"));
+    for (const forbidden of [
+      CAMPAIGN_SLUG,
+      SECRET_KEYWORD,
+      SECRET_LETTER_ID,
+      "letter-signal",
+      SECRET_FREE_TEXT,
+      SECRET_NAME,
+      SECRET_EMAIL,
+      SECRET_PLZ,
+      "@",
+      "PLZ",
+    ]) {
+      expect(csv).not.toContain(forbidden);
+    }
+  });
+});
+
+describe("GET /stats/intern/export", () => {
+  const originalPress = process.env.INTERNAL_STATS_PASSWORD;
+  const originalOwner = process.env.INTERNAL_STATS_OWNER_PASSWORD;
+  let GET: typeof import("@/app/stats/intern/export/route").GET;
+  const ownerCookie = () => `${INTERNAL_STATS_OWNER_COOKIE}=${createInternalStatsCookieValue("owner-pw")}`;
+  const pressCookie = () => `${INTERNAL_STATS_COOKIE}=${createInternalStatsCookieValue("press-pw")}`;
+  const request = (query = "", cookie?: string) =>
+    new NextRequest(`https://brief-nach-berlin.de/stats/intern/export${query}`, {
+      headers: cookie ? { cookie } : {},
+    });
+
+  beforeAll(async () => {
+    process.env.INTERNAL_STATS_PASSWORD = "press-pw";
+    process.env.INTERNAL_STATS_OWNER_PASSWORD = "owner-pw";
+    ({ GET } = await import("@/app/stats/intern/export/route"));
+  });
+
+  afterAll(() => {
+    if (originalPress === undefined) delete process.env.INTERNAL_STATS_PASSWORD;
+    else process.env.INTERNAL_STATS_PASSWORD = originalPress;
+    if (originalOwner === undefined) delete process.env.INTERNAL_STATS_OWNER_PASSWORD;
+    else process.env.INTERNAL_STATS_OWNER_PASSWORD = originalOwner;
+  });
+
+  beforeEach(() => {
+    jest.mocked(getInternalStatsWithBaseline).mockReset();
+    const { stats, outcomes } = internalFixture();
+    jest.mocked(getInternalStatsWithBaseline).mockResolvedValue({ stats, baseline: null, outcomes });
+  });
+
+  it("answers 401 without a cookie and with the press cookie alone, before any read", async () => {
+    expect((await GET(request("?teil=themen"))).status).toBe(401);
+    expect((await GET(request("?teil=themen", pressCookie()))).status).toBe(401);
+    expect(getInternalStatsWithBaseline).not.toHaveBeenCalled();
+  });
+
+  it("answers 400 for an unknown part and does not read data", async () => {
+    const response = await GET(request("?teil=unsinn", ownerCookie()));
+    expect(response.status).toBe(400);
+    expect(getInternalStatsWithBaseline).not.toHaveBeenCalled();
+  });
+
+  it("returns the BOM-prefixed CSV with the part in the filename and passes the filters on", async () => {
+    const response = await GET(request("?teil=bewertungen&zeitraum=90&quelle=free", ownerCookie()));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-type")).toMatch(/^text\/csv; charset=utf-8/i);
+    expect(response.headers.get("content-disposition")).toMatch(/filename="brief-nach-berlin-intern-bewertungen-\d{4}-\d{2}-\d{2}\.csv"/);
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    expect([...bytes.slice(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+    expect(jest.mocked(getInternalStatsWithBaseline)).toHaveBeenCalledWith({
+      timeRange: 90,
+      source: { kind: "free" },
+      bundesland: null,
+    });
+  });
+
+  it("exports all parts without teil", async () => {
+    const response = await GET(request("", ownerCookie()));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("content-disposition")).toContain("-alle-");
   });
 });

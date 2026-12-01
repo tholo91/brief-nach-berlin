@@ -9,6 +9,7 @@ import { ColumnChart, type ColumnPoint } from "@/components/internalStats/Column
 import { TopicHeatmap } from "@/components/internalStats/TopicHeatmap";
 import { SubtopicClusters } from "@/components/internalStats/SubtopicClusters";
 import { CopyButton } from "@/components/internalStats/CopyButton";
+import { CsvExportLink } from "@/components/internalStats/CsvExportLink";
 import { SectionNav } from "@/components/internalStats/SectionNav";
 import { BundeslandMap } from "@/components/campaigns/BundeslandMap";
 import { BUNDESLAND_KEYS, BUNDESLAND_NAMES, type BundeslandKey } from "@/lib/campaigns/schema";
@@ -20,6 +21,7 @@ import {
   INTERNAL_STATS_OWNER_COOKIE,
   isInternalStatsOwnerCookieValid,
 } from "@/lib/internalStats/access";
+import { csvExportHref } from "@/lib/internalStats/csvExport";
 import { getInternalStatsWithBaseline } from "@/lib/internalStats/getInternalStats";
 import { BarTrack } from "@/components/internalStats/BarTrack";
 import { StatInfo } from "@/components/internalStats/StatInfo";
@@ -1409,6 +1411,9 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
             title="Was passiert nach dem Brief?"
             detail="Antworten auf meine Mail nach dem Versand der Briefe. Die Filter oben wirken hier nicht."
           />
+          <div className="-mt-3 mb-6">
+            <CsvExportLink href={csvExportHref(query, "/stats/intern/export", "rueckmeldungen")} label="Rückmeldungen" />
+          </div>
           {outcomes.length === 0 ? (
             <EmptyState>Noch keine Rückmeldungen.</EmptyState>
           ) : (
@@ -1430,6 +1435,9 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
             title="Worüber wird geschrieben?"
             detail={`${formatNumber(stats.letterSignals.signalCount)} freigegebene Signale · keine Brieftexte oder Einzelzeilen · bis zu drei Oberkategorien je Brief, deshalb kann die Summe der Anteile über 100 % liegen`}
           />
+          <div className="-mt-3 mb-6">
+            <CsvExportLink href={csvExportHref(query, "/stats/intern/export", "themen")} label="Themensignale" />
+          </div>
           {signalCampaignShare > 0.5 && dominantCampaign && (
             <div className="mb-6 rounded-lg border border-bernstein/40 bg-bernstein/10 px-4 py-3">
               <p className="font-body text-sm leading-relaxed text-warmgrau">
@@ -1585,6 +1593,9 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
             title="Wann wurden Briefe geschrieben?"
             detail="Briefvolumen aus dem globalen Zähler, dazu freiwillige Themensignale und Reviews. Die Spitze ist rot markiert."
           />
+          <div className="-mt-3 mb-6">
+            <CsvExportLink href={csvExportHref(query, "/stats/intern/export", "briefe")} label="Briefe" />
+          </div>
           <SubHeading
             detail={`Seit dem ${counterSinceLabel ?? "Start der Briefnummer"} trägt jeder freigegebene Themenbeitrag die laufende Briefnummer. Aus der Differenz zwischen zwei Abschnitten ergibt sich das Volumen aller Briefe, nicht nur der Opt-ins. Der Quellenfilter wirkt hier nicht.`}
           >
@@ -1675,6 +1686,9 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
             title="Wie kommt der Brief an?"
             detail="Selbstauskunft aus dem Feedbackprozess. „Ja, geht raus“ umfasst bereits verschickte und unmittelbar geplante Briefe — es ist kein physischer Versandnachweis."
           />
+          <div className="-mt-3 mb-6">
+            <CsvExportLink href={csvExportHref(query, "/stats/intern/export", "bewertungen")} label="Bewertungen" />
+          </div>
           <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
             <div>
               <SubHeading info={{ title: "Bewertung", question: "rating" }}>

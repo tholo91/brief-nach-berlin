@@ -659,6 +659,13 @@ export default function Datenschutz() {
               haben, und ohne Name, PLZ und E-Mail-Adresse.
             </p>
             <p className="mb-3">
+              Zusammengefasste Zahlen aus Bewertungen, Rückmeldungen (Abschnitt
+              18) und Themensignalen (Abschnitt 19) kann ich
+              an Presse und Forschung weitergeben. Diese Zahlen sind anonym,
+              enthalten keine E-Mail-Adressen oder Freitexte und lassen keinen
+              Rückschluss auf einzelne Personen zu.
+            </p>
+            <p className="mb-3">
               <strong>Rechtsgrundlage:</strong> Art. 6 Abs. 1 lit. a DSGVO
               (Einwilligung) für die öffentliche Anzeige; Art. 6 Abs. 1 lit. f
               DSGVO (berechtigtes Interesse: Produktverbesserung) für die

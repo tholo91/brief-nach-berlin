@@ -39,7 +39,7 @@ export type OutcomeRound = {
 // 2. Migration mit der nächsten freien Nummer, die den Cohort-CHECK und die Allowlist in
 //    submit_letter_outcome erweitert (Funktionskörper aus der Migration der Vorrunde kopieren).
 // 3. Nach dem Versand sentAt (ISO), sentCount und deliveredCount der Runde eintragen
-//    (deliveredCount aus dem Brevo-Bericht, bis dahin sentCount), erst dann zeigt /stats sie.
+//    (deliveredCount per `npm exec -- tsx scripts/brevo-lastcall-stats.ts JJJJ-MM-TT`), erst dann zeigt /stats sie.
 export const OUTCOME_ROUNDS: readonly OutcomeRound[] = [
   {
     cohort: LASTCALL_COHORT,
@@ -55,7 +55,7 @@ export const OUTCOME_ROUNDS: readonly OutcomeRound[] = [
     // Versendet am 16.11.2026, 17:53 Europe/Berlin (16:53 UTC).
     sentAt: "2026-11-16T16:53:00.000Z",
     sentCount: 184,
-    deliveredCount: 184, // bis Brevo-Bericht vorliegt, dann korrigieren
+    deliveredCount: 184, // laut Brevo-Bericht (scripts/brevo-lastcall-stats.ts), 0 Bounces
     letterWindowLabel: "13.08. bis 30.09.2026",
   },
   {

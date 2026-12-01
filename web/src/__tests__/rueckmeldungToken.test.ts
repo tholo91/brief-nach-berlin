@@ -33,7 +33,7 @@ describe("rueckmeldung token", () => {
     expect(verifyRueckmeldungToken(token, NOW)).toEqual({ email: "person@example.org", cohort });
   });
   it("rejects a correctly signed payload with an unknown cohort", () => {
-    expect(verifyRueckmeldungToken(forge({ v: 1, purpose: "rueckmeldung", email: "a@b.de", cohort: "lastcall_2026_12", iat: NOW }), NOW)).toBeNull();
+    expect(verifyRueckmeldungToken(forge({ v: 1, purpose: "rueckmeldung", email: "a@b.de", cohort: "lastcall_1999_01", iat: NOW }), NOW)).toBeNull();
   });
   it("rejects tokens across feedback and deletion MAC domains", () => {
     expect(verifyRueckmeldungToken(createDataDeletionToken("a@b.de", NOW), NOW)).toBeNull();

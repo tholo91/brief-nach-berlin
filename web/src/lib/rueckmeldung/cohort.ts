@@ -1,6 +1,11 @@
 export const LASTCALL_COHORT = "lastcall_2026_10";
 export const LASTCALL_COHORT_2026_11 = "lastcall_2026_11";
-export const OUTCOME_COHORTS = [LASTCALL_COHORT, LASTCALL_COHORT_2026_11] as const;
+export const LASTCALL_COHORT_2026_12 = "lastcall_2026_12";
+export const OUTCOME_COHORTS = [
+  LASTCALL_COHORT,
+  LASTCALL_COHORT_2026_11,
+  LASTCALL_COHORT_2026_12,
+] as const;
 export type OutcomeCohort = (typeof OUTCOME_COHORTS)[number];
 // 13 Aug 2026 00:00 in Europe/Berlin, expressed as UTC for Supabase filtering.
 export const LASTCALL_CUTOFF_UTC = "2026-08-12T22:00:00.000Z";
@@ -29,8 +34,10 @@ export type OutcomeRound = {
 };
 
 // Checkliste für eine weitere Runde (z. B. lastcall_2027_01):
-// 1. Eintrag in OUTCOME_COHORTS und OUTCOME_ROUNDS.
-// 2. Migration, die den Cohort-CHECK und die Allowlist in submit_letter_outcome erweitert.
+// 1. Eintrag in OUTCOME_COHORTS und OUTCOME_ROUNDS, dazu ein Eintrag in LASTCALL_ROUND_CONFIG
+//    (excludeJournalFiles listet die Journale aller früheren Runden) und ACTIVE_LASTCALL_COHORT umstellen.
+// 2. Migration mit der nächsten freien Nummer, die den Cohort-CHECK und die Allowlist in
+//    submit_letter_outcome erweitert (Funktionskörper aus der Migration der Vorrunde kopieren).
 // 3. Nach dem Versand sentAt (ISO), sentCount und deliveredCount der Runde eintragen
 //    (deliveredCount aus dem Brevo-Bericht, bis dahin sentCount), erst dann zeigt /stats sie.
 export const OUTCOME_ROUNDS: readonly OutcomeRound[] = [
@@ -50,6 +57,15 @@ export const OUTCOME_ROUNDS: readonly OutcomeRound[] = [
     sentCount: 0,
     deliveredCount: 0,
     letterWindowLabel: "13.08. bis 30.09.2026",
+  },
+  {
+    cohort: LASTCALL_COHORT_2026_12,
+    label: "Runde Dezember 2026",
+    // Noch nicht versendet: sentAt, sentCount und deliveredCount gibt es erst nach dem Versand.
+    sentAt: "",
+    sentCount: 0,
+    deliveredCount: 0,
+    letterWindowLabel: "01.10. bis 31.10.2026",
   },
 ];
 
@@ -99,6 +115,15 @@ export const LASTCALL_ROUND_CONFIG: Record<OutcomeCohort, LastcallRoundConfig> =
     reviewsBeforeUtc: "2026-09-30T22:00:00.000Z",
     includeMayList: false,
     excludeJournalFiles: [".lastcall-send-journal.json"],
+  },
+  [LASTCALL_COHORT_2026_12]: {
+    csvFile: ".lastcall-cohort-2026-12.csv",
+    journalFile: ".lastcall-send-journal-2026-12.json",
+    // 01.10.2026 00:00 bis 31.10.2026 24:00 Europe/Berlin (Sommerzeit bis 25.10., danach Winterzeit UTC+1)
+    reviewsFromUtc: "2026-09-30T22:00:00.000Z",
+    reviewsBeforeUtc: "2026-10-31T23:00:00.000Z",
+    includeMayList: false,
+    excludeJournalFiles: [".lastcall-send-journal.json", ".lastcall-send-journal-2026-11.json"],
   },
 };
 

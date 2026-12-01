@@ -11,7 +11,7 @@ import { checkRateLimit } from "@/lib/rateLimit";
 import { submitOutcomeAction } from "@/lib/actions/submitOutcome";
 import { createHmac } from "node:crypto";
 import { createRueckmeldungToken, RUECKMELDUNG_COHORT } from "@/lib/rueckmeldung/token";
-import { LASTCALL_COHORT_2026_11 } from "@/lib/rueckmeldung/cohort";
+import { LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12 } from "@/lib/rueckmeldung/cohort";
 
 const b64url = (value: Buffer) => value.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const forgeToken = (payload: object) => {
@@ -57,12 +57,18 @@ describe("submitOutcomeAction", () => {
       p_cohort: "lastcall_2026_11", p_answers: expect.objectContaining({ letterSent: "printed" }),
     }));
   });
+  it("stores a December token with its own cohort", async () => {
+    const token = createRueckmeldungToken("writer@example.org", LASTCALL_COHORT_2026_12);
+    const result = await submitOutcomeAction({ mode: "initial", token, entryChoice: "yes" });
+    expect(result).toEqual({ success: true });
+    expect(rpc).toHaveBeenCalledWith("submit_letter_outcome", expect.objectContaining({ p_cohort: "lastcall_2026_12" }));
+  });
   it("keeps October tokens on the October cohort", async () => {
     await submitOutcomeAction({ mode: "initial", token: createRueckmeldungToken("writer@example.org", RUECKMELDUNG_COHORT), entryChoice: "yes" });
     expect(rpc).toHaveBeenCalledWith("submit_letter_outcome", expect.objectContaining({ p_cohort: "lastcall_2026_10" }));
   });
   it("rejects a correctly signed token with an unknown cohort without calling the RPC", async () => {
-    const token = forgeToken({ v: 1, purpose: "rueckmeldung", email: "writer@example.org", cohort: "lastcall_2026_12", iat: Math.floor(Date.now() / 1000) });
+    const token = forgeToken({ v: 1, purpose: "rueckmeldung", email: "writer@example.org", cohort: "lastcall_1999_01", iat: Math.floor(Date.now() / 1000) });
     const result = await submitOutcomeAction({ mode: "initial", token, entryChoice: "yes" });
     expect(result).toMatchObject({ error: "invalid_token" });
     expect(rpc).not.toHaveBeenCalled();

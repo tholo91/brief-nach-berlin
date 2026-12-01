@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { Briefweg } from "@/components/internalStats/Briefweg";
 import {
   aggregateOutcomes,
+  letterLevelGroup,
+  OUTCOME_LEVEL_GROUPS,
   type InternalOutcomeRow,
 } from "@/lib/internalStats/outcomes";
 import { getInternalStats, getInternalStatsWithBaseline, getPressStats } from "@/lib/internalStats/getInternalStats";
@@ -441,7 +443,8 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
 
     const select = String(calls.select[0][0]);
     expect(select).not.toMatch(/\bemail\b/);
-    expect(select.split(",")).toHaveLength(18);
+    expect(select.split(",")).toHaveLength(19);
+    expect(select.split(",")).toContain("letter_levels");
     expect(select.split(",")).toContain("id");
     expect(select.split(",")).toContain("reply_feeling");
     expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11]]);
@@ -467,7 +470,7 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
     const result = await getPressStats({ timeRange: "all", source: { kind: "all" }, bundesland: null });
     const select = String(calls.select[0][0]);
 
-    expect(select).not.toMatch(/\b(?:body|display_name|consent|id|email)\b/);
+    expect(select).not.toMatch(/\b(?:body|display_name|consent|id|email|letter_levels)\b/);
     expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11]]);
     expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11]);
     expect(result.keyFigures.writeAgain.roundLabel).toBe("Runde November 2026");
@@ -486,6 +489,79 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
     await expect(getInternalStatsWithBaseline()).rejects.toThrow(
       "Internal outcome stats failed: boom",
     );
+  });
+});
+
+describe("aggregateOutcomes by letter level", () => {
+  const rows = () => [
+    completedForm({ letter_levels: ["Bund"], write_again: "already_did", political_self_efficacy: "clearly_yes" }),
+    completedForm({
+      letter_levels: ["Kommune"],
+      reply_channels: ["none"],
+      reply_addressed: null,
+      write_again: "maybe",
+      political_self_efficacy: "rather_no",
+    }),
+    completedForm({ letter_levels: ["Bund", "Land"], write_again: "rather_not", political_self_efficacy: "rather_yes" }),
+    outcome({ letter_levels: null, entry_choice: "yes" }),
+    outcome({ letter_levels: [], entry_choice: "no" }),
+    outcome({ letter_levels: ["Fixed"], entry_choice: "not_sent" }),
+    completedForm({ cohort: LASTCALL_COHORT_2026_11, letter_levels: ["Land"] }),
+  ];
+
+  it("maps level arrays to groups", () => {
+    expect(letterLevelGroup(["Bund"])).toBe("Bund");
+    expect(letterLevelGroup(["Land"])).toBe("Land");
+    expect(letterLevelGroup(["Kommune"])).toBe("Kommune");
+    expect(letterLevelGroup(["Bund", "Land"])).toBe("mehrere");
+    expect(letterLevelGroup(["Bund", "Bund"])).toBe("Bund");
+    expect(letterLevelGroup(null)).toBe("unbekannt");
+    expect(letterLevelGroup(undefined)).toBe("unbekannt");
+    expect(letterLevelGroup([])).toBe("unbekannt");
+    expect(letterLevelGroup(["Fixed"])).toBe("unbekannt");
+  });
+
+  it("sorts rows into groups and ignores other cohorts", () => {
+    const stats = aggregateOutcomes(rows(), [], round, FETCHED_AT);
+    expect(stats.byLevel.Bund.respondents).toBe(1);
+    expect(stats.byLevel.Kommune.respondents).toBe(1);
+    expect(stats.byLevel.mehrere.respondents).toBe(1);
+    expect(stats.byLevel.unbekannt.respondents).toBe(3);
+    expect(stats.byLevel.Land.respondents).toBe(0);
+  });
+
+  it("counts sent, replied, write again and efficacy per group", () => {
+    const stats = aggregateOutcomes(rows(), [], round, FETCHED_AT);
+    expect(stats.byLevel.Bund).toMatchObject({
+      sent: 1, replied: 1, writeAgainBase: 1, writeAgainPositive: 1, efficacyBase: 1, efficacyPositive: 1,
+    });
+    expect(stats.byLevel.Kommune).toMatchObject({
+      sent: 1, replied: 0, writeAgainBase: 1, writeAgainPositive: 0, efficacyBase: 1, efficacyPositive: 0,
+    });
+    expect(stats.byLevel.mehrere).toMatchObject({
+      replied: 1, writeAgainBase: 1, writeAgainPositive: 0, efficacyBase: 1, efficacyPositive: 1,
+    });
+    // click-only "yes" counts as sent and replied, "no" as sent without reply, not_sent as neither
+    expect(stats.byLevel.unbekannt).toMatchObject({
+      respondents: 3, sent: 2, replied: 1, writeAgainBase: 0, efficacyBase: 0,
+    });
+  });
+
+  it("keeps group sums equal to the round totals", () => {
+    const stats = aggregateOutcomes(rows(), [], round, FETCHED_AT);
+    const sum = (key: "respondents" | "sent" | "replied" | "writeAgainBase" | "efficacyBase") =>
+      OUTCOME_LEVEL_GROUPS.reduce((total, group) => total + stats.byLevel[group][key], 0);
+    expect(sum("respondents")).toBe(stats.respondentCount);
+    expect(sum("sent")).toBe(stats.path.sent);
+    expect(sum("replied")).toBe(stats.path.replied);
+    expect(sum("writeAgainBase")).toBe(stats.writeAgainBase);
+    expect(sum("efficacyBase")).toBe(stats.selfEfficacy.outcomesBase);
+  });
+
+  it("is zero-filled without rows", () => {
+    const stats = aggregateOutcomes([], [], round, FETCHED_AT);
+    expect(Object.keys(stats.byLevel)).toEqual([...OUTCOME_LEVEL_GROUPS]);
+    expect(stats.byLevel.Bund.respondents).toBe(0);
   });
 });
 

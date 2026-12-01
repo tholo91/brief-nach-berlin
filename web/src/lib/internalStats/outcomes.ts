@@ -15,7 +15,7 @@ import {
   WRITE_AGAIN_VALUES,
   type SentMethod,
 } from "@/lib/rueckmeldung/schema";
-import type { InternalReviewRow } from "./aggregate";
+import { POLITICAL_LEVELS, type InternalReviewRow } from "./aggregate";
 
 type LetterSent = (typeof LETTER_SENT_VALUES)[number];
 type NotSentReason = (typeof NOT_SENT_REASON_VALUES)[number];
@@ -45,6 +45,8 @@ export type InternalOutcomeRow = {
   consent: boolean | null;
   display_name: string | null;
   call_ok: boolean | null;
+  /** Migration 047: Ebenen der eigenen Briefe aus den Bewertungen; NULL = nicht ermittelt. */
+  letter_levels?: string[] | null;
 };
 
 export const OUTCOME_ROW_COLUMNS = [
@@ -66,6 +68,7 @@ export const OUTCOME_ROW_COLUMNS = [
   "consent",
   "display_name",
   "call_ok",
+  "letter_levels",
 ] as const;
 
 /** Aggregate inputs for the press view. Never includes free text or identity fields. */
@@ -155,6 +158,29 @@ export type OutcomeFreeText = {
   day: string | null;
 };
 
+export const OUTCOME_LEVEL_GROUPS = [...POLITICAL_LEVELS, "mehrere", "unbekannt"] as const;
+export type OutcomeLevelGroup = (typeof OUTCOME_LEVEL_GROUPS)[number];
+
+/** Eine Ebene, mehrere Ebenen oder unbekannt (NULL, leer, nur ungültige Werte). */
+export function letterLevelGroup(
+  levels: readonly string[] | null | undefined,
+): OutcomeLevelGroup {
+  const known = POLITICAL_LEVELS.filter((level) => levels?.includes(level));
+  if (known.length === 0) return "unbekannt";
+  if (known.length === 1) return known[0];
+  return "mehrere";
+}
+
+export type OutcomeLevelBreakdown = {
+  respondents: number;
+  sent: number;
+  replied: number;
+  writeAgainBase: number;
+  writeAgainPositive: number;
+  efficacyBase: number;
+  efficacyPositive: number;
+};
+
 export type OutcomeRoundStats = {
   cohort: string;
   label: string;
@@ -206,6 +232,7 @@ export type OutcomeRoundStats = {
   };
   freeTexts: OutcomeFreeText[];
   callOkCount: number;
+  byLevel: Record<OutcomeLevelGroup, OutcomeLevelBreakdown>;
 };
 
 const DAY_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
@@ -300,6 +327,20 @@ function emptyOutcomeRoundStats(
     },
     freeTexts: [],
     callOkCount: 0,
+    byLevel: Object.fromEntries(
+      OUTCOME_LEVEL_GROUPS.map((group) => [
+        group,
+        {
+          respondents: 0,
+          sent: 0,
+          replied: 0,
+          writeAgainBase: 0,
+          writeAgainPositive: 0,
+          efficacyBase: 0,
+          efficacyPositive: 0,
+        },
+      ]),
+    ) as Record<OutcomeLevelGroup, OutcomeLevelBreakdown>,
   };
 }
 
@@ -373,6 +414,10 @@ export function aggregateOutcomes(
     if (state.notSent) stats.path.notSent += 1;
     if (state.sent) stats.path.sent += 1;
     if (state.replied) stats.path.replied += 1;
+    const levelBucket = stats.byLevel[letterLevelGroup(row.letter_levels)];
+    levelBucket.respondents += 1;
+    if (state.sent) levelBucket.sent += 1;
+    if (state.replied) levelBucket.replied += 1;
     if (state.method === "handwritten") stats.path.sentHandwritten += 1;
     if (state.method === "typed") stats.path.sentTyped += 1;
     if (state.method === "printed") stats.path.sentPrinted += 1;
@@ -392,6 +437,7 @@ export function aggregateOutcomes(
       ? row.entry_choice
       : null;
     const state = effectiveState(row, formSent, click);
+    const levelBucket = stats.byLevel[letterLevelGroup(row.letter_levels)];
 
     if (isOneOf(SENT_METHOD_VALUES, row.letter_sent)) {
       const bucket = stats.replyRateByMethod[row.letter_sent];
@@ -407,6 +453,13 @@ export function aggregateOutcomes(
       if (isOneOf(POLITICAL_SELF_EFFICACY_VALUES, row.political_self_efficacy)) {
         stats.selfEfficacy.outcomesBase += 1;
         stats.selfEfficacy.outcomes[row.political_self_efficacy] += 1;
+        levelBucket.efficacyBase += 1;
+        if (
+          row.political_self_efficacy === "clearly_yes" ||
+          row.political_self_efficacy === "rather_yes"
+        ) {
+          levelBucket.efficacyPositive += 1;
+        }
 
         const channels = validChannels(row);
         const hasNoReply = channels.includes("none");
@@ -457,6 +510,10 @@ export function aggregateOutcomes(
     if (isOneOf(WRITE_AGAIN_VALUES, row.write_again)) {
       stats.writeAgainBase += 1;
       stats.writeAgainCounts[row.write_again] += 1;
+      levelBucket.writeAgainBase += 1;
+      if (row.write_again === "already_did" || row.write_again === "yes") {
+        levelBucket.writeAgainPositive += 1;
+      }
     }
 
     if (row.call_ok === true) stats.callOkCount += 1;

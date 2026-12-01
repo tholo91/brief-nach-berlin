@@ -38,6 +38,9 @@ export type OutcomeRound = {
 //    (excludeJournalFiles listet die Journale aller früheren Runden) und ACTIVE_LASTCALL_COHORT umstellen.
 // 2. Migration mit der nächsten freien Nummer, die den Cohort-CHECK und die Allowlist in
 //    submit_letter_outcome erweitert (Funktionskörper aus der Migration der Vorrunde kopieren).
+//    Dieselbe Migration ersetzt auch public.letter_outcome_levels (aus der neuesten Migration kopieren,
+//    die sie definiert, derzeit 047) um eine Fensterzeile für die neue Runde, gleich ihrem
+//    LASTCALL_ROUND_CONFIG-Eintrag.
 // 3. Nach dem Versand sentAt (ISO), sentCount und deliveredCount der Runde eintragen
 //    (deliveredCount per `npm exec -- tsx scripts/brevo-lastcall-stats.ts JJJJ-MM-TT`), erst dann zeigt /stats sie.
 export const OUTCOME_ROUNDS: readonly OutcomeRound[] = [

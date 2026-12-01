@@ -128,7 +128,7 @@ export const LASTCALL_ROUND_CONFIG: Record<OutcomeCohort, LastcallRoundConfig> =
 };
 
 /** Einziger Schalter für Export und Versand: welche Runde gerade vorbereitet wird. */
-export const ACTIVE_LASTCALL_COHORT: OutcomeCohort = LASTCALL_COHORT_2026_11;
+export const ACTIVE_LASTCALL_COHORT: OutcomeCohort = LASTCALL_COHORT_2026_12;
 
 export function buildLastcallCohort(
   reviewEmails: string[],

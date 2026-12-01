@@ -3,7 +3,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, statSync 
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { verifyRueckmeldungToken } from "../lib/rueckmeldung/token";
-import { ACTIVE_LASTCALL_COHORT } from "../lib/rueckmeldung/cohort";
+import { ACTIVE_LASTCALL_COHORT, OUTCOME_COHORTS } from "../lib/rueckmeldung/cohort";
 import { verifyDataDeletionToken } from "../lib/dataDeletion/token";
 
 const webDir = resolve(__dirname, "../..");
@@ -128,9 +128,9 @@ it("skips journaled recipients and sends only the remaining address", () => {
   expect(JSON.parse(readFileSync(journalPath, "utf8")).sentEmails).toContain("person-two@example.org");
 });
 
-it("refuses the October journal and sends nothing", () => {
+it.each(OUTCOME_COHORTS.filter((cohort) => cohort !== ACTIVE_LASTCALL_COHORT))("refuses the %s journal and sends nothing", (cohort) => {
   writeFileSync(csvPath, "person@example.org\n");
-  writeFileSync(journalPath, JSON.stringify({ campaign: "lastcall_2026_10", sentEmails: ["person@example.org"], pendingEmail: null }));
+  writeFileSync(journalPath, JSON.stringify({ campaign: cohort, sentEmails: ["person@example.org"], pendingEmail: null }));
   const result = run(["--confirm"], { input: "SENDEN\n" });
   expect(result.status).toBe(1);
   expect(result.stderr).toContain("anderen Kampagne");

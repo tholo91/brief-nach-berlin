@@ -5,7 +5,9 @@ import {
   ACTIVE_LASTCALL_COHORT,
   LASTCALL_COHORT,
   LASTCALL_COHORT_2026_11,
+  LASTCALL_COHORT_2026_12,
   LASTCALL_CUTOFF_UTC,
+  OUTCOME_COHORTS,
   LASTCALL_ROUND_CONFIG,
 } from "../lib/rueckmeldung/cohort";
 import { fetchReviewEmails, readJournalEmails } from "../lib/rueckmeldung/cohortExport";
@@ -104,7 +106,6 @@ describe("round config invariants", () => {
     expect(config.excludeJournalFiles).toContain(LASTCALL_ROUND_CONFIG[LASTCALL_COHORT].journalFile);
     expect(config.csvFile).toBe(".lastcall-cohort-2026-11.csv");
     expect(config.journalFile).toBe(".lastcall-send-journal-2026-11.json");
-    expect(ACTIVE_LASTCALL_COHORT).toBe(LASTCALL_COHORT_2026_11);
   });
   it("keeps the October behaviour", () => {
     expect(LASTCALL_ROUND_CONFIG[LASTCALL_COHORT]).toEqual({
@@ -116,7 +117,32 @@ describe("round config invariants", () => {
       excludeJournalFiles: [],
     });
   });
-  it("gitignores the November private files", () => {
+  it("covers exactly 01.10. to 31.10.2026 Berlin time for December", () => {
+    const december = LASTCALL_ROUND_CONFIG[LASTCALL_COHORT_2026_12];
+    expect(december.reviewsFromUtc).toBe("2026-09-30T22:00:00.000Z");
+    expect(december.reviewsBeforeUtc).toBe("2026-10-31T23:00:00.000Z");
+    expect(berlin(december.reviewsFromUtc!)).toBe("01.10.2026, 00:00");
+    expect(berlin(december.reviewsBeforeUtc)).toBe("01.11.2026, 00:00");
+  });
+  it("uses no May list and its own file names for December, and it is the active round", () => {
+    const december = LASTCALL_ROUND_CONFIG[LASTCALL_COHORT_2026_12];
+    expect(december.includeMayList).toBe(false);
+    expect(december.csvFile).toBe(".lastcall-cohort-2026-12.csv");
+    expect(december.journalFile).toBe(".lastcall-send-journal-2026-12.json");
+    expect(ACTIVE_LASTCALL_COHORT).toBe(LASTCALL_COHORT_2026_12);
+  });
+  it("chains every round to the previous one without gap, overlap or double mailing", () => {
+    OUTCOME_COHORTS.forEach((cohort, index) => {
+      const current = LASTCALL_ROUND_CONFIG[cohort];
+      const earlier = OUTCOME_COHORTS.slice(0, index).map((c) => LASTCALL_ROUND_CONFIG[c]);
+      if (index > 0) expect(current.reviewsFromUtc).toBe(earlier[index - 1].reviewsBeforeUtc);
+      expect([...current.excludeJournalFiles].sort()).toEqual(earlier.map((c) => c.journalFile).sort());
+    });
+    const configs = OUTCOME_COHORTS.map((c) => LASTCALL_ROUND_CONFIG[c]);
+    expect(new Set(configs.map((c) => c.csvFile)).size).toBe(configs.length);
+    expect(new Set(configs.map((c) => c.journalFile)).size).toBe(configs.length);
+  });
+  it("gitignores the private files of every round", () => {
     const gitignore = readFileSync(resolve(__dirname, "../../.gitignore"), "utf8");
     expect(gitignore).toContain(".lastcall-cohort-*.csv*");
     expect(gitignore).toContain(".lastcall-send-journal-*.json*");

@@ -2,10 +2,12 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { ColumnChart } from "@/components/internalStats/ColumnChart";
 import { CopyButton } from "@/components/internalStats/CopyButton";
+import { CsvExportLink } from "@/components/internalStats/CsvExportLink";
 import { KeyFigures } from "@/components/internalStats/KeyFigures";
 import { PressStatsFilters } from "@/components/internalStats/PressStatsFilters";
 import { formatNumber } from "@/lib/formatNumber";
 import { lockInternalStats } from "@/lib/internalStats/actions";
+import { csvExportHref } from "@/lib/internalStats/csvExport";
 import { campaignSourceTotal, topicCategoryLabel, type InternalStats, type StatsFilter } from "@/lib/internalStats/aggregate";
 import type { OutcomeRoundStats } from "@/lib/internalStats/outcomes";
 import type { WeeklyDraftsResult } from "@/lib/internalStats/getWeeklyDrafts";
@@ -183,6 +185,10 @@ export function PressStatsDashboard({ stats, outcomes, regions, topicSignalCount
           Die Kernzahlen oben gelten immer für alle Briefe. Die Auswahl wirkt auf Themen, Wochenzahlen und Versandangaben.
         </p>
         <PressStatsFilters query={query} />
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <CsvExportLink href={csvExportHref(query, "/stats/export")} />
+          <p className={bodyClass}>Dieselben Zahlen als Tabelle. Gruppen unter 10 Antworten sind zusammengefasst.</p>
+        </div>
         <div className="mt-5 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)]">
           <section aria-labelledby="press-topics" className={panelClass}>
             <h2 id="press-topics" className={titleClass}>Häufigste Themen</h2>

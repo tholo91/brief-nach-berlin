@@ -18,35 +18,35 @@ const sizeClasses = {
     fallback: "text-[10px]",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "105%",
+    backgroundSize: "contain",
   },
   chip: {
     container: "h-8 w-8",
     fallback: "text-xs",
     image: "rounded-full",
     fallbackShape: "rounded-full",
-    backgroundSize: "cover",
+    backgroundSize: "contain",
   },
   sm: {
     container: "h-12 w-12",
     fallback: "text-lg",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "105%",
+    backgroundSize: "contain",
   },
   md: {
     container: "h-14 w-14",
     fallback: "text-xl",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "105%",
+    backgroundSize: "contain",
   },
   lg: {
     container: "h-16 w-16 sm:h-20 sm:w-20",
     fallback: "text-2xl sm:text-3xl",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "105%",
+    backgroundSize: "contain",
   },
 } as const;
 
@@ -65,7 +65,7 @@ export function CampaignLogo({
       <span
         role="img"
         aria-label={`Logo oder Bild von ${displayName}`}
-        className={`${classes.container} shrink-0 bg-surface ${classes.image}`}
+        className={`block ${classes.container} shrink-0 bg-surface ${classes.image}`}
         style={{
           backgroundImage: `url(${logoUrl})`,
           backgroundPosition: "center",

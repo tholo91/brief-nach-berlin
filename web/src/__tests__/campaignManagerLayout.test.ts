@@ -70,7 +70,7 @@ describe("CampaignLogo lg", () => {
 
     expect(markup).toContain("h-16 w-16 sm:h-20 sm:w-20");
     expect(markup).toContain("rounded-full");
-    expect(markup).toContain("background-size:105%");
+    expect(markup).toContain("background-size:contain");
     expect(markup).toContain("https://example.supabase.co");
     expect(markup).toContain("Logo oder Bild von Initiative");
   });

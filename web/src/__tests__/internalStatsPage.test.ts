@@ -127,6 +127,43 @@ describe("InternalStatsPage", () => {
     expect(html).not.toContain("Invalid Date");
   });
 
+  it("renders the level table for known levels and hides empty groups", async () => {
+    const reviews = Array.from({ length: 40 }, () => review());
+    const rows = [
+      outcome({ id: 1, cohort: LASTCALL_COHORT_2026_11, letter_levels: ["Kommune"] }),
+      outcome({ id: 2, cohort: LASTCALL_COHORT_2026_11, letter_levels: ["Bund", "Land"] }),
+      outcome({ id: 3, cohort: LASTCALL_COHORT_2026_11, letter_levels: null }),
+    ];
+    const stats = aggregateInternalStats(reviews, 500, FETCHED_AT);
+    const outcomes = sentOutcomeRounds().map((round) =>
+      aggregateOutcomes(rows, reviews, round, "2026-11-25T10:00:00.000Z"),
+    );
+    jest.mocked(getInternalStatsWithBaseline).mockResolvedValue({ stats, baseline: null, outcomes });
+    const { default: Page } = await import("@/app/stats/intern/page");
+    const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
+    expect(html).toContain("Nach Ebene des Briefs");
+    expect(html).toContain(">Kommune<");
+    expect(html).toContain("Mehrere Ebenen");
+    expect(html).toContain(">Unbekannt<");
+    expect(html).not.toContain(">Bund<");
+    expect(html).not.toContain(">Land<");
+    expect(html).not.toContain("NaN");
+  });
+
+  it("shows an empty state when no level is known for a round", async () => {
+    const reviews = Array.from({ length: 40 }, () => review());
+    const rows = [outcome({ id: 1, cohort: LASTCALL_COHORT_2026_11, letter_levels: null })];
+    const stats = aggregateInternalStats(reviews, 500, FETCHED_AT);
+    const outcomes = sentOutcomeRounds().map((round) =>
+      aggregateOutcomes(rows, reviews, round, "2026-11-25T10:00:00.000Z"),
+    );
+    jest.mocked(getInternalStatsWithBaseline).mockResolvedValue({ stats, baseline: null, outcomes });
+    const { default: Page } = await import("@/app/stats/intern/page");
+    const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
+    expect(html).toContain("Für diese Runde ist noch keine Ebene bekannt.");
+    expect(html).not.toContain("Nach Ebene des Briefs");
+  });
+
   it("uses the tag labels users see and renders no featured quotes without a list", async () => {
     const html = await render();
     expect(html).toContain("Klingt zu sehr nach KI");

@@ -27,6 +27,8 @@ import { Briefweg } from "@/components/internalStats/Briefweg";
 import {
   featuredQuotes,
   OUTCOME_LABELS,
+  OUTCOME_LEVEL_GROUPS,
+  type OutcomeLevelGroup,
   type OutcomeRoundStats,
 } from "@/lib/internalStats/outcomes";
 import {
@@ -2081,6 +2083,75 @@ function EfficacyRateLine({ counts }: { counts: Record<string, number> }) {
   );
 }
 
+const LEVEL_GROUP_LABELS: Record<OutcomeLevelGroup, string> = {
+  Bund: "Bund",
+  Land: "Land",
+  Kommune: "Kommune",
+  mehrere: "Mehrere Ebenen",
+  unbekannt: "Unbekannt",
+};
+
+/** Rückmeldungen nach Ebene der Briefe der Person (aus ihren eigenen Bewertungen, Migration 047). */
+function LevelBreakdown({ round }: { round: OutcomeRoundStats }) {
+  const knownRespondents = OUTCOME_LEVEL_GROUPS.filter((group) => group !== "unbekannt").reduce(
+    (sum, group) => sum + round.byLevel[group].respondents,
+    0,
+  );
+  if (knownRespondents === 0) {
+    return <EmptyState>Für diese Runde ist noch keine Ebene bekannt.</EmptyState>;
+  }
+  const groups = OUTCOME_LEVEL_GROUPS.filter((group) => round.byLevel[group].respondents > 0);
+  return (
+    <div>
+      <SubHeading>
+        Nach Ebene des Briefs
+        {isSmallBasis(knownRespondents, SHARE_PERCENT_MIN_BASE) && <BasisBadge />}
+      </SubHeading>
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[480px] border-collapse font-body text-sm">
+          <thead>
+            <tr className="border-b border-warmgrau/15 text-left font-typewriter text-[11px] uppercase tracking-[0.1em] text-warmgrau/55">
+              <th className="py-1.5 pr-3 font-bold">Ebene</th>
+              <th className="py-1.5 pr-3 text-right font-bold">Rückmeldungen</th>
+              <th className="py-1.5 pr-3 text-right font-bold">Reaktion erhalten</th>
+              <th className="py-1.5 pr-3 text-right font-bold">Wieder schreiben</th>
+              <th className="py-1.5 text-right font-bold">Handlungsfähigkeit eher ja</th>
+            </tr>
+          </thead>
+          <tbody>
+            {groups.map((group) => {
+              const row = round.byLevel[group];
+              return (
+                <tr key={group} className="border-b border-warmgrau/10">
+                  <td className="py-1.5 pr-3 text-waldgruen-dark">{LEVEL_GROUP_LABELS[group]}</td>
+                  <td className="py-1.5 pr-3 text-right font-typewriter tabular-nums text-waldgruen-dark">
+                    {formatNumber(row.respondents)}
+                  </td>
+                  <td className="py-1.5 pr-3 text-right font-typewriter tabular-nums text-waldgruen-dark">
+                    {formatShare(row.replied, row.sent)}
+                  </td>
+                  <td className="py-1.5 pr-3 text-right font-typewriter tabular-nums text-waldgruen-dark">
+                    {formatShare(row.writeAgainPositive, row.writeAgainBase)}
+                  </td>
+                  <td className="py-1.5 text-right font-typewriter tabular-nums text-waldgruen-dark">
+                    {formatShare(row.efficacyPositive, row.efficacyBase)}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="mt-2 font-body text-xs leading-relaxed text-warmgrau/70">
+        Die Ebene stammt aus den eigenen Bewertungen der Person im Briefzeitraum dieser Runde (Ebene des Empfängers).
+        „Mehrere Ebenen“ heißt: Briefe an verschiedene Ebenen. Briefe an eine feste Kampagnenadresse und Personen ohne
+        Bewertung zählen als „Unbekannt“. Reaktion erhalten gilt unter denen, die verschickt haben, wie im Briefweg.
+        Wieder schreiben und Handlungsfähigkeit kommen nur aus fertigen Formularen.
+      </p>
+    </div>
+  );
+}
+
 function OutcomeRoundBlock({
   round,
   statements,
@@ -2105,6 +2176,8 @@ function OutcomeRoundBlock({
         {statements && <Statement statements={statements} id="briefweg" />}
         <Briefweg round={round} />
       </div>
+
+      <LevelBreakdown round={round} />
 
       {round.completedCount === 0 ? (
         <EmptyState>Noch keine fertigen Formulare.</EmptyState>

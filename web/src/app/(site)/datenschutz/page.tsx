@@ -716,7 +716,10 @@ export default function Datenschutz() {
               Bearbeitungsstand. Beim vollständigen Absenden kommen Ihr
               optionaler Freitext, Ihre optionale Namensangabe, Ihre optionale
               Gesprächsbereitschaft und Ihre Auswahl zur möglichen
-              anonymisierten Veröffentlichung hinzu. Die E-Mail-Adresse wird
+              anonymisierten Veröffentlichung hinzu. Für zusammengefasste,
+              anonyme Auswertungen ordne ich Ihren Antworten automatisch die
+              politische Ebene Ihrer Briefe (Bund, Land oder Kommune) aus Ihren
+              Bewertungen zu (Abschnitt 17). Die E-Mail-Adresse wird
               für die Zuordnung und Löschung benötigt. Ein Hash der IP-Adresse
               dient dem Missbrauchsschutz. Die Rückmeldedaten werden bei
               Supabase gespeichert (Details siehe Abschnitt 17). Ich speichere

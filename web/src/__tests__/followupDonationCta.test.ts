@@ -3,6 +3,10 @@ import { buildFollowupHtml } from "@/lib/email/buildFollowupHtml";
 import { getEmailCopy } from "@/lib/email/mailLocale";
 import { SUPPORT_CONTENT, SUPPORT_EMAIL_COPY } from "@/lib/support-content";
 
+jest.mock("@/lib/winter-action", () => ({
+  isWinterFollowupActive: () => false,
+}));
+
 function escapeHtml(text: string): string {
   return text
     .replace(/&/g, "&amp;")

@@ -2,6 +2,10 @@ import { buildFollowupHtml } from "@/lib/email/buildFollowupHtml";
 import type { SendLetterEmailParams } from "@/lib/email/sendLetterEmail";
 import { SUPPORT_CONTENT } from "@/lib/support-content";
 
+jest.mock("@/lib/winter-action", () => ({
+  isWinterFollowupActive: () => false,
+}));
+
 const ANCHOR = "#wahlkreisbuero";
 const mdb = {
   token: "t",

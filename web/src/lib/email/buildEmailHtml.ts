@@ -164,8 +164,8 @@ function buildCampaignHeaderHtml(
   const alt = escapeHtml(creator || campaign.title);
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
                         <tr>
-                          <td width="40" valign="middle" style="width:40px;padding-right:12px;">
-                            <img src="${escapeHtml(logoUrl)}" alt="${alt}" width="40" height="40" style="display:block;width:40px;height:40px;border:0;border-radius:6px;object-fit:cover;">
+                          <td width="64" align="center" valign="middle" style="width:64px;padding-right:12px;">
+                            <img src="${escapeHtml(logoUrl)}" alt="${alt}" width="64" style="display:block;margin:0 auto;width:auto;height:auto;max-width:64px;max-height:40px;border:0;border-radius:2px;">
                           </td>
                           <td valign="middle">
                         ${text}

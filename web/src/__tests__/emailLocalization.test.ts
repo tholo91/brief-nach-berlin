@@ -102,7 +102,7 @@ describe("email localization", () => {
       else process.env.NEXT_PUBLIC_SUPABASE_URL = originalSupabaseUrl;
     });
 
-    it("shows the logo at 40x40 when the campaign has one", () => {
+    it("shows the campaign logo uncropped within 64x40", () => {
       const html = buildEmailHtml({
         ...params("de"),
         campaign: {
@@ -117,8 +117,8 @@ describe("email localization", () => {
         'src="https://example.supabase.co/storage/v1/object/public/campaign-logos/afd-vor-gericht/logo.webp"',
       );
       expect(html).toContain('alt="AfD vor Gericht"');
-      expect(html).toContain('width="40"');
-      expect(html).toContain('height="40"');
+      expect(html).toContain("max-width:64px;max-height:40px");
+      expect(html).not.toContain("object-fit:cover;");
     });
 
     it("leaves out the logo when the campaign has none", () => {

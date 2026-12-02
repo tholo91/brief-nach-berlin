@@ -9,6 +9,16 @@ type HeroCampaignPillsProps = {
   layout?: "wrap" | "scroll";
 };
 
+/** Cookielose Klickmessung über Vercel Analytics (UTM), keine eigenen Daten. */
+function pillHref(campaign: LandingCampaign): string {
+  const params = new URLSearchParams({
+    utm_source: "startseite",
+    utm_medium: "pille",
+    utm_campaign: campaign.slug,
+  });
+  return `${campaign.href}?${params.toString()}`;
+}
+
 export function HeroCampaignPills({
   campaigns,
   className,
@@ -32,7 +42,7 @@ export function HeroCampaignPills({
           return (
             <li key={campaign.slug} className={isScroll ? "shrink-0 snap-start" : undefined}>
               <Link
-                href={campaign.href}
+                href={pillHref(campaign)}
                 prefetch={false}
                 title={
                   campaign.creatorName

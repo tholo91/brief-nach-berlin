@@ -77,9 +77,11 @@ describe("HeroCampaignPills", () => {
     expect(markup).toContain('aria-label="Laufende Briefkampagnen"');
     expect(markup).not.toContain("Oder schau dir laufende Briefkampagnen an");
     expect(markup).toContain("hidden md:block");
-    expect(markup).toContain('href="/kampagne/a"');
-    expect(markup).toContain('href="/kampagne/c"');
-    expect(markup).not.toContain('href="/kampagne/d"');
+    expect(markup).toContain(
+      'href="/kampagne/a?utm_source=startseite&amp;utm_medium=pille&amp;utm_campaign=a"',
+    );
+    expect(markup).toContain('href="/kampagne/c?utm_source=startseite');
+    expect(markup).not.toContain("/kampagne/d");
     expect(markup).toContain("Thema a");
     expect(markup).toContain("von Initiative Bremen ansehen");
   });

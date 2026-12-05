@@ -64,10 +64,10 @@ export const OUTCOME_ROUNDS: readonly OutcomeRound[] = [
   {
     cohort: LASTCALL_COHORT_2026_12,
     label: "Runde Dezember 2026",
-    // Noch nicht versendet: sentAt, sentCount und deliveredCount gibt es erst nach dem Versand.
-    sentAt: "",
-    sentCount: 0,
-    deliveredCount: 0,
+    // Versendet am 05.12.2026, ca. 10:32 Europe/Berlin (09:32 UTC).
+    sentAt: "2026-12-05T09:32:00.000Z",
+    sentCount: 850,
+    deliveredCount: 836, // laut Brevo-Bericht am Versandtag: 13 blockiert, 1 Soft Bounce
     letterWindowLabel: "01.10. bis 31.10.2026",
   },
 ];

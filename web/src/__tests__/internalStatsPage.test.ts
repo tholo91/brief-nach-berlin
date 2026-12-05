@@ -104,7 +104,7 @@ describe("InternalStatsPage", () => {
     expect([...positions].sort((a, b) => a - b)).toEqual(positions);
   });
 
-  it("renders printed, email and the old typed value for the sent November round without NaN or December", async () => {
+  it("renders printed, email and the old typed value for the sent November round without NaN", async () => {
     const reviews = Array.from({ length: 40 }, () => review());
     const rows = [
       outcome({ id: 1, cohort: LASTCALL_COHORT_2026_11, letter_sent: "printed" }),
@@ -122,7 +122,6 @@ describe("InternalStatsPage", () => {
     expect(html).toContain("Per E-Mail");
     expect(html).toContain("alter Wert");
     expect(html).toContain("Runde November 2026");
-    expect(html).not.toContain("Runde Dezember 2026");
     expect(html).not.toContain("NaN");
     expect(html).not.toContain("Invalid Date");
   });

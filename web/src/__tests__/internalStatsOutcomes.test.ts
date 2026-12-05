@@ -447,7 +447,7 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
     expect(select.split(",")).toContain("letter_levels");
     expect(select.split(",")).toContain("id");
     expect(select.split(",")).toContain("reply_feeling");
-    expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11]]);
+    expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]]);
     expect(calls.order[0]).toEqual(["id"]);
     expect(calls.range[0]).toEqual([0, 999]);
     const [column, operator, list] = calls.not[0] as [string, string, string];
@@ -457,8 +457,7 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
     for (const email of LASTCALL_TEST_EMAILS) {
       expect(list).toContain(`"${email}"`);
     }
-    expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11]);
-    expect(result.outcomes.map((o) => o.cohort)).not.toContain(LASTCALL_COHORT_2026_12);
+    expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]);
     expect(result.outcomes[0].respondentCount).toBe(1);
   });
 
@@ -471,17 +470,18 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
     const select = String(calls.select[0][0]);
 
     expect(select).not.toMatch(/\b(?:body|display_name|consent|id|email|letter_levels)\b/);
-    expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11]]);
-    expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11]);
-    expect(result.keyFigures.writeAgain.roundLabel).toBe("Runde November 2026");
+    expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]]);
+    expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]);
+    expect(result.keyFigures.writeAgain.roundLabel).toBe("Runde Dezember 2026");
     expect(result.outcomes[0].freeTexts).toEqual([]);
   });
 
-  it("treats November as sent with the known figures and December as not yet sent", () => {
+  it("treats November and December as sent with the known figures", () => {
     const rounds = sentOutcomeRounds();
     const november = rounds.find((round) => round.cohort === LASTCALL_COHORT_2026_11);
     expect(november).toMatchObject({ sentAt: "2026-11-16T16:53:00.000Z", sentCount: 184, deliveredCount: 184 });
-    expect(rounds.map((round) => round.cohort)).not.toContain(LASTCALL_COHORT_2026_12);
+    const december = rounds.find((round) => round.cohort === LASTCALL_COHORT_2026_12);
+    expect(december).toMatchObject({ sentAt: "2026-12-05T09:32:00.000Z", sentCount: 850, deliveredCount: 836 });
   });
 
   it("rejects when the letter_outcomes read fails", async () => {

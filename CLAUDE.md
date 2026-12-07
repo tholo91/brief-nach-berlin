@@ -28,7 +28,7 @@ In `CLAUDE.md` und `AGENTS.md` identisch halten.
 - **Kosten im Blick.** Vercel und Brevo sind bezahlt, Mistral wird pro Nutzung bezahlt. Supabase soll so lange wie möglich im Free-Tarif bleiben: Daten in SQL aggregieren statt alle Zeilen zu laden, keine zusätzlichen Supabase-Dienste ohne Rückfrage.
 - **Keine neuen Dienste oder SDKs** ohne Rückfrage bei Thomas.
 - **Mistral-Kontingent schonen.** Tests mocken Mistral immer (`@/lib/mistral`). Keine echten `generateLetter`-Aufrufe aus Tests oder Skripten, während Kampagnen laufen: Das Kontingent (15 Anfragen pro Minute für mistral-large) teilt sich mit der Live-Seite.
-- **Öffentliches Repo: vor jedem Commit abwägen, was sichtbar sein darf.** Das Repo ist Open Source, alles Committete bleibt in der Git-Historie öffentlich. Keine Privatadressen, Namen Dritter, Nutzerdaten, Secrets, Förderunterlagen oder interne Strategie committen. Solche Notizen gehören in gitignorte Orte (`.planning/todos/`, `.planning/local/`, `.planning/funding/`). Im Zweifel Thomas fragen, bevor es committet wird.
+- **Öffentliches Repo: vor jedem Commit abwägen, was sichtbar sein darf.** Das Repo ist Open Source, alles Committete bleibt in der Git-Historie öffentlich. Keine Privatadressen, Namen Dritter, Nutzerdaten, Secrets, Förderunterlagen oder interne Strategie committen. Solche Notizen gehören in gitignorte Orte (`.planning/todos/`, `.planning/local/`, `.planning/funding/`). Das gilt auch für Recherchen, Wettbewerbsvergleiche, Coaching- und Förder-Notizen: nicht nach `docs/`, sondern nach `.planning/local/`. Im Zweifel Thomas fragen, bevor es committet wird.
 
 <!-- GSD:stack-start source:codebase/STACK.md -->
 ## Technology Stack
@@ -111,14 +111,3 @@ Do not make direct repo edits outside a GSD workflow unless the user explicitly 
 - **Frustrations:** Before modifying working code, verify the change is safe. Run existing tests mentally. Flag potential regression risks explicitly.
 - **Learning:** Explain concepts in context of the developer's codebase. Use their actual code as examples when teaching.
 <!-- GSD:profile-end -->
-
-<!-- code-tasks:agent-front-door -->
-## Captured Ideas (Gitty)
-
-Dieses Repo ist mit der Gitty-App für mobiles Task-Capturing verbunden. Captures landen in `captured-ideas-<username>.md`.
-
-**Zu Beginn jeder Session, vor allem anderen:**
-1. `git fetch --quiet` ausführen, um den neuesten Stand zu holen, ohne den Working Tree anzufassen.
-2. Die frischeste `captured-ideas-*.md` lesen — falls die lokale Kopie veraltet sein könnte, direkt remote: `git show origin/<branch>:captured-ideas-<username>.md`.
-3. Dem Header „Instructions for AI Agents" in der Datei folgen: offene `- [ ]` Punkte nach Priorität gruppiert auflisten und auf Anweisung warten. Nicht still ausführen.
-

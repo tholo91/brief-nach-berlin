@@ -6,9 +6,9 @@ import { FAQAccordion } from "@/components/FAQAccordion";
 import type { Metadata } from "next";
 import { APP_URL, DEFAULT_OG_IMAGES } from "@/lib/config";
 
-const TITLE = "Brief an Abgeordneten schreiben: So geht's";
+const TITLE = "Brief an Abgeordnete: Anrede für MdB und MdL";
 const DESCRIPTION =
-  "Wie schreibe ich meinem Abgeordneten? Anrede, Länge, Handschrift oder Druck, Bundestag oder Landtag: diese Anleitung erklärt alle Schritte in unter drei Minuten.";
+  "Anrede im Brief an MdB, MdL oder Stadtrat: „Sehr geehrte Frau Nachname“ reicht, das Kürzel gehört in die Anschrift. Dazu Aufbau und Länge.";
 const URL_PATH = "/abgeordneten-schreiben";
 const PUBLISHED = "2026-05-20";
 
@@ -37,6 +37,10 @@ const faqs = [
   {
     q: "Wie schreibe ich einen Brief an einen Abgeordneten?",
     a: "Beginne mit der Anrede (Sehr geehrte Frau/Sehr geehrter Herr [Nachname]), nenne dein Anliegen im ersten Satz, erkläre kurz deinen persönlichen Bezug, formuliere ein konkretes Ziel (Stellungnahme, Anfrage, Antwort) und schließe mit Gruß, Namen und Adresse. Eine handgeschriebene Seite mit 200 bis 280 Wörtern ist die richtige Länge.",
+  },
+  {
+    q: "Wie lautet die Anrede für einen MdB oder MdL?",
+    a: "„Sehr geehrte Frau Nachname“ oder „Sehr geehrter Herr Nachname“, mit Doktortitel „Sehr geehrte Frau Dr. Nachname“. Das Kürzel MdB oder MdL steht nur in der Anschrift hinter dem Namen, zum Beispiel „Herrn Vorname Nachname MdB, Deutscher Bundestag, Platz der Republik 1, 11011 Berlin“.",
   },
   {
     q: "Wie lang sollte der Brief sein?",
@@ -76,7 +80,7 @@ const articleJsonLd = {
   headline: TITLE,
   description: DESCRIPTION,
   datePublished: PUBLISHED,
-  dateModified: "2026-07-20",
+  dateModified: "2026-12-08",
   author: { "@type": "Organization", name: "Brief-nach-Berlin" },
   publisher: {
     "@type": "Organization",
@@ -156,8 +160,13 @@ export default function AbgeordnetenSchreibenPage() {
               </span>
               <span>
                 &bdquo;Sehr geehrte Frau [Nachname]&ldquo; oder &bdquo;Sehr
-                geehrter Herr [Nachname]&ldquo;. Kein Akademiker-Titel nötig,
-                aber schaden tut er nicht.
+                geehrter Herr [Nachname]&ldquo;. Ein Doktortitel gehört in die
+                Anrede, zum Beispiel &bdquo;Sehr geehrte Frau Dr.
+                [Nachname]&ldquo;. Die Details für MdB, MdL und Stadtrat stehen{" "}
+                <a href="#anrede" className="text-waldgruen hover:underline">
+                  weiter unten
+                </a>
+                .
               </span>
             </li>
             <li className="p-4 bg-waldgruen/5 border border-waldgruen/15 rounded-xl">
@@ -236,6 +245,44 @@ export default function AbgeordnetenSchreibenPage() {
             zuständige Adresse für Bund, Land und Kommune.
           </p>
 
+          <h2
+            id="anrede"
+            className="font-body text-2xl font-bold text-waldgruen-dark pt-4 scroll-mt-24"
+          >
+            Welche Anrede gilt für MdB, MdL und Stadtrat?
+          </h2>
+          <p>
+            In der Anrede steht nur der Name. Das Kürzel MdB oder MdL gehört in
+            die Anschrift.
+          </p>
+          <ul className="space-y-2 pl-5 list-disc">
+            <li>
+              Für den Bundestag lautet die Anschrift &bdquo;Frau Vorname
+              Nachname MdB&ldquo; oder &bdquo;Herrn Vorname Nachname MdB&ldquo;,
+              dann Deutscher Bundestag, Platz der Republik 1, 11011 Berlin. Die
+              Anrede ist &bdquo;Sehr geehrte Frau Nachname,&ldquo; oder
+              &bdquo;Sehr geehrter Herr Nachname,&ldquo;.
+            </li>
+            <li>
+              Für den Landtag gilt dieselbe Anrede, in der Anschrift steht MdL
+              hinter dem Namen, dazu die Adresse des Landtags von dessen Website.
+              Berlin schreibt MdA, Hamburg MdHB, Bremen MdBB.
+            </li>
+            <li>
+              Für Stadtrat oder Gemeinderat nimmst du dieselbe Anrede mit dem
+              Namen. Die Postadresse steht meist im Ratsinformationssystem oder
+              auf der Website der Stadt.
+            </li>
+            <li>
+              Schreibst du ans Rathaus oder an eine Verwaltung ohne genannte
+              Person, passt &bdquo;Sehr geehrte Damen und Herren,&ldquo;.
+            </li>
+          </ul>
+          <p>
+            Nach dem Komma der Anrede beginnt der erste Satz klein, außer das
+            erste Wort ist ein Substantiv.
+          </p>
+
           <h2 className="font-body text-2xl font-bold text-waldgruen-dark pt-4">
             Wie lang sollte der Brief sein?
           </h2>
@@ -305,6 +352,16 @@ export default function AbgeordnetenSchreibenPage() {
               className="text-waldgruen hover:underline"
             >
               Brief an Stadtrat oder Gemeinderat schreiben
+            </Link>
+            .
+          </p>
+          <p>
+            Wenn mehrere Menschen zum selben Anliegen schreiben sollen:{" "}
+            <Link
+              href="/kampagne-starten"
+              className="text-waldgruen hover:underline"
+            >
+              Briefkampagne starten
             </Link>
             .
           </p>

@@ -155,7 +155,7 @@ export default function Hero({ campaigns = [] }: { campaigns?: LandingCampaign[]
         {/* Curated campaigns (landing_rank in Supabase) — tablet and up only,
             so the mobile hero stays focused on the Anliegen field. */}
         {showCampaigns && (
-          <div className="hidden md:block mt-8">
+          <div className="hidden md:block mt-8 md:-mx-20">
             <div className="mx-auto mb-4 flex max-w-md items-center gap-3">
               <span className="h-px flex-1 bg-waldgruen/15" />
               <span className="font-typewriter text-sm text-warmgrau/70">

@@ -19,6 +19,9 @@ function pillHref(campaign: LandingCampaign): string {
   return `${campaign.href}?${params.toString()}`;
 }
 
+const ALL_CAMPAIGNS_HREF =
+  "/ngo-briefkampagne?utm_source=startseite&utm_medium=pille&utm_campaign=alle-kampagnen#laufende-kampagnen";
+
 export function HeroCampaignPills({
   campaigns,
   className,
@@ -80,6 +83,16 @@ export function HeroCampaignPills({
             </li>
           );
         })}
+        <li className={isScroll ? "shrink-0 snap-start pr-6" : undefined}>
+          <Link
+            href={ALL_CAMPAIGNS_HREF}
+            prefetch={false}
+            className="group inline-flex h-10 items-center gap-1 rounded-full px-2 font-body text-sm text-warmgrau/70 underline-offset-4 transition-colors duration-200 hover:text-warmgrau hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-waldgruen"
+          >
+            alle Kampagnen
+            <span aria-hidden="true" className="transition-transform duration-200 motion-safe:group-hover:translate-x-0.5">→</span>
+          </Link>
+        </li>
       </ul>
       {isScroll && (
         <span

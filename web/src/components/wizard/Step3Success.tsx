@@ -187,7 +187,13 @@ export function Step3Success({
   const [readySubtitleBefore, readySubtitleAfter] = wizardCopy.success.readySubtitle.split("{email}");
   // Abgeordneten-Karten (mdb/mdl) und der synthetische Rathaus-Empfänger
   // teilen sich den Step; Kommune zeigt genau eine Verwaltungs-Karte.
-  const [showLandPersonPicker, setShowLandPersonPicker] = useState(false);
+  // Sachsen-Anhalt hat seit 08.12.2026 einen AfD-Ministerpräsidenten. Kampagnen
+  // starten dort bei den Landtagsabgeordneten statt bei der Regierungsspitze.
+  const landtagFirst =
+    Boolean(wizardData.campaign) &&
+    optionalLandRecipients.length > 0 &&
+    recipients.some((r) => r.kind === "landesregierung" && r.bundeslandKey === "ST");
+  const [showLandPersonPicker, setShowLandPersonPicker] = useState(landtagFirst);
   const politicians = useMemo(() => {
     const standard = recipients.filter(
       (r): r is MdbRecipient | MdlRecipient => r.kind === "mdb" || r.kind === "mdl"
@@ -223,10 +229,10 @@ export function Step3Success({
   );
   const governmentHead = useMemo(
     () =>
-      landesregierung && !wizardData.campaign?.targetState
+      landesregierung && !wizardData.campaign?.targetState && !landtagFirst
         ? getLandesregierungRecipient(landesregierung.bundeslandKey, "head")
         : null,
-    [landesregierung, wizardData.campaign?.targetState]
+    [landesregierung, wizardData.campaign?.targetState, landtagFirst]
   );
   const headPreselected = Boolean(governmentHead && wizardData.campaign);
   const bundeskanzler = useMemo(
@@ -309,7 +315,7 @@ export function Step3Success({
   );
   const [ministerSelected, setMinisterSelected] = useState<boolean>(() => Boolean(landesminister));
   const [landesregierungSelected, setLandesregierungSelected] = useState<boolean>(
-    () => Boolean(landesregierung) && !landesminister
+    () => Boolean(landesregierung) && !landesminister && !landtagFirst
   );
   const [landAddressee, setLandAddressee] = useState<"institution" | "head">(
     () => (headPreselected ? "head" : "institution")

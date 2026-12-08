@@ -103,6 +103,34 @@ describe("Step3Success — institutioneller Land-Default", () => {
     expect(institutionRadio).toMatch(/^ aria-checked="true"/);
   });
 
+  it("startet eine Kampagne in Sachsen-Anhalt bei den Landtagsabgeordneten statt bei der Regierungsspitze", () => {
+    const stRegierung = getLandesregierungRecipient("ST")!;
+    const stMdls = bremenMdls.slice(0, 3).map((mdl) => ({ ...mdl, bundeslandKey: "ST", wahlkreisName: "Magdeburg" }));
+    const html = renderToStaticMarkup(
+      React.createElement(
+        LocaleProvider,
+        null,
+        React.createElement(Step3Success, {
+          result: { disambiguationNeeded: true, politicians: [] },
+          wizardData: {
+            plz: "39104",
+            email: "test@example.org",
+            issueText: "Ein landespolitisches Anliegen",
+            campaign: { slug: "prueft-die-afd", title: "Prüft die AfD", targetLevel: "Land" },
+          },
+          recipients: [stRegierung],
+          optionalLandRecipients: stMdls,
+          selectedLevel: "Land",
+        }),
+      ),
+    );
+
+    expect(html).not.toContain("Regierungschef:in");
+    expect(html).not.toContain("Schulze");
+    expect(html).toContain("Vorname0");
+    expect(html).not.toMatch(/role="radio" aria-checked="true"/);
+  });
+
   it("zeigt in einer Kampagne mit festem Bundesland keine Regierungsspitze", () => {
     const html = renderToStaticMarkup(
       React.createElement(

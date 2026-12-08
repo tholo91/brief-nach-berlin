@@ -325,14 +325,14 @@
       "institutionKind": "landesregierung",
       "addressLines": ["Hegelstraße 40–42", "39104 Magdeburg"],
       "headOfGovernment": {
-        "name": "Sven Schulze",
+        "name": "Ulrich Siegmund",
         "title": "Ministerpräsident des Landes Sachsen-Anhalt",
-        "salutation": "Sehr geehrter Herr Ministerpräsident Schulze,",
-        "addressLines": ["Ministerpräsident Sven Schulze", "Staatskanzlei und Ministerium für Kultur des Landes Sachsen-Anhalt", "Postfach 4165", "39016 Magdeburg"],
+        "salutation": "Sehr geehrter Herr Ministerpräsident Siegmund,",
+        "addressLines": ["Ministerpräsident Ulrich Siegmund", "Staatskanzlei des Landes Sachsen-Anhalt", "Postfach 4165", "39016 Magdeburg"],
         "source": {
-          "title": "Staatskanzlei Sachsen-Anhalt: Organisationsplan vom 16. Februar 2026",
-          "url": "https://stk.sachsen-anhalt.de/fileadmin/Bibliothek/Politik_und_Verwaltung/StK/STK/Dokumente/Organigramm_Februa_16_2026.pdf",
-          "verifiedAt": "2026-09-24"
+          "title": "Landtag von Sachsen-Anhalt: Ulrich Siegmund ist Ministerpräsident",
+          "url": "https://www.landtag.sachsen-anhalt.de/artikel/ulrich-siegmund-afd-ist-ministerpraesident",
+          "verifiedAt": "2026-12-08"
         }
       },
       "source": {

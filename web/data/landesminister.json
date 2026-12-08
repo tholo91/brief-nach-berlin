@@ -3095,9 +3095,10 @@
     },
     "ST": {
       "stateName": "Sachsen-Anhalt",
-      "note": "Stand 19.11.2026: Kabinett Schulze amtiert geschäftsführend (Landtagswahl 06.09.2026; Wahl des Ministerpräsidenten laut Presse für 08.12.2026 geplant). Kein neues Kabinett im Amt.",
+      "note": "Stand 08.12.2026: Regierung Siegmund ernannt, Ressorts noch nicht amtlich veröffentlicht. Alle Einträge (altes Kabinett) bis dahin als unverified ausgeblendet.",
       "ministers": [
         {
+          "unverified": true,
           "ressorts": [
             "kultur"
           ],
@@ -3119,6 +3120,7 @@
           "note": "Schulze leitet als Ministerpräsident die Staatskanzlei und Ministerium für Kultur; kultur-Zuordnung aus dem Behördennamen, Staatssekretär für Kultur ist Dr. Sebastian Putz."
         },
         {
+          "unverified": true,
           "ressorts": [
             "inneres",
             "sport"
@@ -3140,6 +3142,7 @@
           }
         },
         {
+          "unverified": true,
           "ressorts": [
             "justiz",
             "verbraucherschutz"
@@ -3161,6 +3164,7 @@
           }
         },
         {
+          "unverified": true,
           "ressorts": [
             "finanzen"
           ],
@@ -3182,6 +3186,7 @@
           "note": "Richter leitet zugleich das Ministerium für Wirtschaft, Tourismus, Landwirtschaft und Forsten (zwei Einträge)."
         },
         {
+          "unverified": true,
           "ressorts": [
             "soziales",
             "arbeit",
@@ -3205,6 +3210,7 @@
           }
         },
         {
+          "unverified": true,
           "ressorts": [
             "bildung"
           ],
@@ -3225,6 +3231,7 @@
           }
         },
         {
+          "unverified": true,
           "ressorts": [
             "wirtschaft",
             "landwirtschaft"
@@ -3247,6 +3254,7 @@
           "note": "Richter leitet zugleich das Ministerium der Finanzen."
         },
         {
+          "unverified": true,
           "ressorts": [
             "wissenschaft",
             "umwelt",
@@ -3269,6 +3277,7 @@
           }
         },
         {
+          "unverified": true,
           "ressorts": [
             "verkehr",
             "bau",

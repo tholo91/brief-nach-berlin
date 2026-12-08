@@ -126,7 +126,7 @@ describe("Step3Success — institutioneller Land-Default", () => {
     );
 
     expect(html).not.toContain("Regierungschef:in");
-    expect(html).not.toContain("Schulze");
+    expect(html).not.toContain("Siegmund");
     expect(html).toContain("Vorname0");
     expect(html).not.toMatch(/role="radio" aria-checked="true"/);
   });

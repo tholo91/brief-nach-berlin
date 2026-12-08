@@ -4,10 +4,10 @@ milestone: v1.0
 current_phase: 05
 status: verifying
 stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-12-08T13:19:59.598Z"
-last_activity: 2026-12-01
+last_updated: "2026-12-08T16:16:09.745Z"
+last_activity: 2026-12-08
 last_activity_desc: Quick 261013-wuq lokal implementiert und geprüft; manueller Release offen
-state_head: da6cd6421e12be7303b99b1db7dcd68caa47bad3
+state_head: 1f081b24a9b5b5ae1602d0791d320a1688cec2b0
 progress:
   total_phases: 33
   completed_phases: 4
@@ -270,6 +270,7 @@ Recent decisions affecting current work:
 | 261201-kop | Dritte Rückmelde-Welle lastcall_2026_12 (Briefe Oktober), Migration 046, November-Runde auf /stats | 2026-12-01 | 8d24dee | [261201-kop-dritte-rueckmelde-welle-lastcall-2026-12](./quick/261201-kop-dritte-rueckmelde-welle-lastcall-2026-12/) |
 | 261201-lai | Rückmeldungen nach Ebene (Bund/Land/Kommune) aus eigenen Reviews, Migration 047, Tabelle auf /stats/intern | 2026-12-01 | a3ab7e1 | [261201-lai-ebene-in-rueckmelde-auswertung](./quick/261201-lai-ebene-in-rueckmelde-auswertung/) |
 | 261208-jks | SEO-Feinschliff 4 Unterseiten nach Search Console | 2026-12-08 | da6cd64 | [261208-jks-seo-feinschliff-4-unterseiten-nach-searc](./quick/261208-jks-seo-feinschliff-4-unterseiten-nach-searc/) |
+| 145 | Sachsen-Anhalt: Ministerpräsident Siegmund, altes Kabinett ausgeblendet | 2026-12-08 | 1f081b2 | — |
 
 ## Session Continuity
 

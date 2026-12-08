@@ -11,9 +11,9 @@ import { MdbLookupCard } from "@/components/MdbLookupCard";
 import { BpaCallScript } from "@/components/BpaCallScript";
 import { MdbContactProvider } from "@/components/MdbContactContext";
 
-const TITLE = "Kostenlos in den Bundestag: BPA-Fahrt anfragen";
+const TITLE = "BPA-Fahrt nach Berlin: kostenlos in den Bundestag";
 const DESCRIPTION =
-  "Dein MdB kann dich kostenlos nach Berlin einladen: Das Bundespresseamt zahlt Fahrt und Hotel. So fragst du an, und so kommst du auch ohne MdB in den Bundestag.";
+  "BPA-Fahrt nach Berlin: Dein MdB kann dich einladen, das Bundespresseamt zahlt Fahrt und Hotel. So fragst du an, und so geht es auch ohne MdB.";
 const URL_PATH = "/bundestag-besuch-kostenlos";
 const PUBLISHED = "2026-10-09";
 
@@ -50,7 +50,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: "Was bedeutet BPA-Fahrt?",
-    a: "BPA steht für das Presse- und Informationsamt der Bundesregierung, kurz Bundespresseamt. Es organisiert und bezahlt Informationsfahrten nach Berlin. Eingeladen wird nicht über das Amt, sondern über das Büro der MdBs.",
+    a: "BPA steht für das Presse- und Informationsamt der Bundesregierung, kurz Bundespresseamt. Es organisiert und bezahlt Informationsfahrten nach Berlin, die viele Büros BPA-Fahrt oder Berlinfahrt nennen. Eingeladen wird nicht über das Amt, sondern über das Büro der MdBs.",
   },
   {
     q: "Was kostet eine BPA-Fahrt?",
@@ -90,7 +90,7 @@ const articleJsonLd = {
   headline: TITLE,
   description: DESCRIPTION,
   datePublished: PUBLISHED,
-  dateModified: PUBLISHED,
+  dateModified: "2026-12-08",
   author: { "@type": "Organization", name: "Brief-nach-Berlin" },
   publisher: {
     "@type": "Organization",
@@ -310,6 +310,18 @@ export default function BundestagBesuchPage() {
             Stand: Oktober 2026. Grundlage sind die BPA-Grundsätze für 2026 und die Hinweise des
             Besucherdienstes des Bundestags. Ob 2027 dieselben Regeln gelten, steht erst fest, wenn
             die neuen Grundsätze erscheinen.
+          </p>
+          <p>
+            Du bist Lehrkraft? Deine Klasse kann ihren Abgeordneten auch selbst schreiben, vor oder
+            nach einem Besuch. Material gibt es unter{" "}
+            <Link href="/unterricht" className="text-waldgruen hover:underline">
+              Material für den Unterricht
+            </Link>
+            , die Version für die Klasse unter{" "}
+            <Link href="/schule" className="text-waldgruen hover:underline">
+              Version für Schüler:innen
+            </Link>
+            .
           </p>
           <p>
             Mehr dazu:{" "}

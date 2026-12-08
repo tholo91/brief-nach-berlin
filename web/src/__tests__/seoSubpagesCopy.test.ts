@@ -16,6 +16,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Metadata } from "next";
 import * as AbgeordnetenPage from "@/app/(site)/abgeordneten-schreiben/page";
+import * as BesuchPage from "@/app/(site)/bundestag-besuch-kostenlos/page";
+import * as LohntSichPage from "@/app/(site)/lohnt-sich-brief-an-politiker/page";
 import * as WerDarfPage from "@/app/(site)/wer-darf-mdb-schreiben/page";
 
 const DASHES = /[\u2013\u2014]/;
@@ -85,6 +87,34 @@ describe("/wer-darf-mdb-schreiben", () => {
     expect(html).toContain('href="/schreib-merz"');
     expect(html).toContain('href="#bundeskanzler"');
     expect(html).toContain('href="https://www.gesetze-im-internet.de/gg/art_63.html"');
+    expect(html).not.toMatch(DASHES);
+  });
+});
+
+describe("/bundestag-besuch-kostenlos", () => {
+  const mod = BesuchPage as unknown as PageModule;
+
+  it("leads with BPA-Fahrt nach Berlin within snippet limits", () => {
+    expect(keywordTitle(mod.metadata)).toBe("BPA-Fahrt nach Berlin: kostenlos in den Bundestag");
+    expect(String(mod.metadata.description)).toMatch(/^BPA-Fahrt nach Berlin/);
+    expectSnippetLimits(mod.metadata);
+  });
+
+  it("uses Berlinfahrt and links teachers and students without dashes", () => {
+    const html = render(mod);
+    expect(html).toContain("Berlinfahrt");
+    expect(html).toContain('href="/unterricht"');
+    expect(html).toContain('href="/schule"');
+    expect(html).not.toMatch(DASHES);
+  });
+});
+
+describe("/lohnt-sich-brief-an-politiker", () => {
+  const mod = LohntSichPage as unknown as PageModule;
+
+  it("links /stats as evidence without dashes", () => {
+    const html = render(mod);
+    expect(html).toContain('href="/stats"');
     expect(html).not.toMatch(DASHES);
   });
 });

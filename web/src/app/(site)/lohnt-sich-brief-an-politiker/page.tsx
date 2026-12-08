@@ -76,7 +76,7 @@ const articleJsonLd = {
   headline: "Lohnt es sich, einem Politiker zu schreiben?",
   description: DESCRIPTION,
   datePublished: PUBLISHED,
-  dateModified: PUBLISHED,
+  dateModified: "2026-12-08",
   author: { "@type": "Organization", name: "Brief-nach-Berlin" },
   publisher: {
     "@type": "Organization",
@@ -276,6 +276,17 @@ export default function LohntSichPage() {
             Adressaten findet. Wer schreibt, hat einen. Das ist schon der
             erste Teil der Wirkung, bevor in Berlin überhaupt jemand den
             Umschlag öffnet.
+          </p>
+          <p>
+            Wie Schreibende ihren Brief hinterher erleben, zeigen anonyme
+            Zahlen:{" "}
+            <Link
+              href="/stats"
+              className="text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
+            >
+              Brief-nach-Berlin in Zahlen
+            </Link>
+            .
           </p>
 
           <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">

@@ -6,9 +6,9 @@ import { Prose } from "@/components/editorial/Prose";
 import { StartLetterCta } from "@/components/editorial/StartLetterCta";
 import { FAQAccordion } from "@/components/FAQAccordion";
 
-const TITLE = "Wer darf einem MdB schreiben? Brief an Abgeordnete, Kanzler & Co.";
+const TITLE = "Wer darf dem Bundeskanzler oder MdB schreiben?";
 const DESCRIPTION =
-  "Wer darf einem MdB oder dem Bundeskanzler schreiben? Du musst nicht 18 sein, kein deutscher Pass, keine Ahnung von Politik. Art. 17 Grundgesetz gibt jedem Menschen das Recht, sich an Bundestag, Kanzler oder Abgeordnete zu wenden.";
+  "Ja, du darfst dem Bundeskanzler und jedem MdB schreiben, ohne Mindestalter und ohne deutschen Pass. Und muss der Kanzler selbst MdB sein? Nein.";
 const URL_PATH = "/wer-darf-mdb-schreiben";
 const PUBLISHED = "2026-05-26";
 
@@ -43,8 +43,12 @@ const faqs = [
     a: "Ja. Art. 17 GG gilt für jeden Menschen, nicht nur für Deutsche. Auch Menschen ohne deutsche Staatsbürgerschaft, Staatenlose und Personen, die im Ausland leben, dürfen sich an deutsche Politik wenden, solange das Anliegen eine deutsche Stelle betrifft.",
   },
   {
-    q: "Darf ich den Bundeskanzler persönlich anschreiben?",
+    q: "Kann man dem Bundeskanzler einen Brief schreiben?",
     a: "Ja. Briefe an das Bundeskanzleramt landen im Bürgerreferat, werden gelesen, an das zuständige Fachreferat weitergeleitet und in der Regel beantwortet. Adresse: Bundeskanzleramt, Willy-Brandt-Straße 1, 10557 Berlin.",
+  },
+  {
+    q: "Muss der Bundeskanzler Mitglied des Bundestags sein?",
+    a: "Nein. Nach Art. 63 GG wählt der Bundestag den Bundeskanzler auf Vorschlag des Bundespräsidenten. Eine Mitgliedschaft im Bundestag schreibt das Grundgesetz nicht vor. Kurt Georg Kiesinger war von 1966 bis 1969 Kanzler, ohne dem Bundestag anzugehören.",
   },
   {
     q: "Was ist der Unterschied zwischen einem Brief und einer Petition?",
@@ -76,7 +80,7 @@ const articleJsonLd = {
   headline: TITLE,
   description: DESCRIPTION,
   datePublished: PUBLISHED,
-  dateModified: PUBLISHED,
+  dateModified: "2026-12-08",
   author: { "@type": "Organization", name: "Brief-nach-Berlin" },
   publisher: {
     "@type": "Organization",
@@ -193,12 +197,44 @@ export default function WerDarfSchreibenPage() {
                 Du willst direkt dem Bundeskanzler schreiben
               </span>
               <span>
-                Erlaubt. Briefe gehen ans Bürgerreferat im Bundeskanzleramt,
-                Willy-Brandt-Straße 1, 10557 Berlin. Sie werden gelesen und in
-                der Regel beantwortet.
+                Erlaubt. Adresse und Details stehen{" "}
+                <a
+                  href="#bundeskanzler"
+                  className="text-waldgruen hover:underline"
+                >
+                  im Abschnitt zum Bundeskanzler
+                </a>
+                .
               </span>
             </div>
           </div>
+
+          <h2
+            id="bundeskanzler"
+            className="font-body text-2xl font-bold text-waldgruen-dark pt-4 scroll-mt-24"
+          >
+            Kann man dem Bundeskanzler einen Brief schreiben?
+          </h2>
+          <p>
+            Ja, auch hier gilt Art. 17 GG. Briefe gehen ans Bürgerreferat im
+            Bundeskanzleramt, Willy-Brandt-Straße 1, 10557 Berlin. Sie werden
+            gelesen, an das zuständige Fachreferat weitergeleitet und in der
+            Regel beantwortet. Einen Entwurf bekommst du über{" "}
+            <Link href="/schreib-merz" className="text-waldgruen hover:underline">
+              Schreib Merz
+            </Link>
+            .
+          </p>
+          <h3 className="font-body text-xl font-bold text-waldgruen-dark pt-2">
+            Muss der Bundeskanzler MdB sein?
+          </h3>
+          <p>
+            Nein. Nach Art. 63 GG wählt der Bundestag den Bundeskanzler auf
+            Vorschlag des Bundespräsidenten, und das Grundgesetz verlangt dafür
+            keine Mitgliedschaft im Bundestag. Kurt Georg Kiesinger war von 1966
+            bis 1969 Bundeskanzler, ohne ein Bundestagsmandat zu haben. Bisher
+            ist er der einzige.
+          </p>
 
           <h2 className="font-body text-2xl font-bold text-waldgruen-dark pt-4">
             Wen darfst du anschreiben?
@@ -245,7 +281,7 @@ export default function WerDarfSchreibenPage() {
               href="/kommune-land-bund-eu"
               className="text-waldgruen hover:underline"
             >
-              Kommune, Land, Bund, EU – wer ist wofür zuständig?
+              Kommune, Land, Bund, EU: wer ist wofür zuständig?
             </Link>
           </p>
 
@@ -266,7 +302,7 @@ export default function WerDarfSchreibenPage() {
               href="/abgeordneten-schreiben"
               className="text-waldgruen hover:underline"
             >
-              Brief an Abgeordnete schreiben – so geht&apos;s
+              Brief an Abgeordnete schreiben: So geht&apos;s
             </Link>
             .
           </p>
@@ -302,7 +338,18 @@ export default function WerDarfSchreibenPage() {
                 rel="noopener noreferrer"
                 className="text-waldgruen hover:underline"
               >
-                Art. 17 Grundgesetz – Wortlaut
+                Art. 17 Grundgesetz: Wortlaut
+              </a>{" "}
+              (gesetze-im-internet.de)
+            </li>
+            <li>
+              <a
+                href="https://www.gesetze-im-internet.de/gg/art_63.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-waldgruen hover:underline"
+              >
+                Art. 63 Grundgesetz: Wahl des Bundeskanzlers
               </a>{" "}
               (gesetze-im-internet.de)
             </li>
@@ -379,7 +426,7 @@ export default function WerDarfSchreibenPage() {
                 rel="noopener noreferrer"
                 className="text-waldgruen hover:underline"
               >
-                Freies Mandat, Art. 38 GG – Glossar
+                Freies Mandat, Art. 38 GG: Glossar
               </a>{" "}
               (bundestag.de)
             </li>
@@ -406,7 +453,7 @@ export default function WerDarfSchreibenPage() {
               href="/kommune-land-bund-eu"
               className="text-waldgruen hover:underline"
             >
-              Kommune, Land, Bund, EU – wer ist wofür zuständig?
+              Kommune, Land, Bund, EU: wer ist wofür zuständig?
             </Link>
           </p>
           <p>
@@ -415,7 +462,7 @@ export default function WerDarfSchreibenPage() {
               href="/abgeordneten-schreiben"
               className="text-waldgruen hover:underline"
             >
-              Brief an Abgeordnete schreiben – so geht&apos;s
+              Brief an Abgeordnete schreiben: So geht&apos;s
             </Link>
             .
           </p>

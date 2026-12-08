@@ -16,8 +16,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import type { Metadata } from "next";
 import * as AbgeordnetenPage from "@/app/(site)/abgeordneten-schreiben/page";
+import * as WerDarfPage from "@/app/(site)/wer-darf-mdb-schreiben/page";
 
-const DASHES = /[–—]/;
+const DASHES = /[\u2013\u2014]/;
 
 type PageModule = { default: () => React.ReactElement; metadata: Metadata };
 
@@ -57,6 +58,33 @@ describe("/abgeordneten-schreiben", () => {
     expect(html).toContain("Wie lautet die Anrede für einen MdB oder MdL?");
     expect(html).toContain('href="/kampagne-starten"');
     expect(html).toContain('href="#anrede"');
+    expect(html).not.toMatch(DASHES);
+  });
+});
+
+describe("/wer-darf-mdb-schreiben", () => {
+  const mod = WerDarfPage as unknown as PageModule;
+
+  it("answers both chancellor questions in title and description within snippet limits", () => {
+    expect(keywordTitle(mod.metadata)).toBe("Wer darf dem Bundeskanzler oder MdB schreiben?");
+    const description = String(mod.metadata.description);
+    expect(description).toContain("Bundeskanzler");
+    expect(description).toContain("MdB sein");
+    expectSnippetLimits(mod.metadata);
+  });
+
+  it("renders the Kanzler section, FAQ items, sources and no dashes", () => {
+    const html = render(mod);
+    expect(html).toContain('id="bundeskanzler"');
+    expect(html).toContain("Kann man dem Bundeskanzler einen Brief schreiben?");
+    expect(html).toContain("Muss der Bundeskanzler MdB sein?");
+    expect(html).toContain("Muss der Bundeskanzler Mitglied des Bundestags sein?");
+    expect(html).toContain("Art. 63");
+    expect(html).toContain("Kiesinger");
+    expect(html).toContain("Willy-Brandt-Straße 1, 10557 Berlin");
+    expect(html).toContain('href="/schreib-merz"');
+    expect(html).toContain('href="#bundeskanzler"');
+    expect(html).toContain('href="https://www.gesetze-im-internet.de/gg/art_63.html"');
     expect(html).not.toMatch(DASHES);
   });
 });

@@ -272,7 +272,7 @@ export default function WerDarfSchreibenPage() {
             </li>
             <li>
               <strong>Europaabgeordnete</strong> für Datenschutz, Klimaziele,
-              Lieferketten und vieles, was wir für nationale Politik halten.
+              Lieferketten und vieles, was nach nationaler Politik klingt.
             </li>
           </ul>
           <p>

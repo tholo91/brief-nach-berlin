@@ -15,13 +15,8 @@ describe("support content", () => {
     expect(SUPPORT_CONTENT.ctas.share.href).toBe("/weitersagen");
   });
 
-  it("offers a non-monetary support path and related trust pages", () => {
+  it("offers a non-monetary support path", () => {
     expect(SUPPORT_CONTENT.sharePrompt).toContain("nicht spenden");
-    expect(SUPPORT_CONTENT.relatedLinks.map((item) => item.href)).toEqual([
-      "/warum",
-      "/brief-schreiben-wirkt",
-      "/datenschutz",
-    ]);
   });
 
   it("states the confirmed fiscal-host facts and cost categories", () => {
@@ -32,25 +27,11 @@ describe("support content", () => {
     expect(SUPPORT_CONTENT.founder.portraitPath).toBe("/images/thomas-portrait.webp");
     expect(SUPPORT_CONTENT.founder.text).toContain("Mai 2026");
     expect(SUPPORT_CONTENT.founder.text).toContain("ehrenamtlich");
-    expect(SUPPORT_CONTENT.costIntro).toContain("trage ich selbst");
-    expect(SUPPORT_CONTENT.costNote).toContain("schwanken");
-    expect(SUPPORT_CONTENT.fundingNote).toContain("privaten Kasse");
-    expect(SUPPORT_CONTENT.costCategories).toEqual([
-      {
-        title: "Laufender Betrieb",
-        description:
-          "Mistral für KI-Aufrufe, Brevo für den E-Mail-Versand, Vercel für Hosting sowie Domain- und weitere Infrastrukturkosten. Diese Ausgaben wachsen mit der Nutzung.",
-      },
-      {
-        title: "Technische Betreuung",
-        description:
-          "KI-Abos und Software für Entwicklung, Fehleranalyse und Pflege, zusätzlich zu meiner ehrenamtlichen Zeit.",
-      },
-      {
-        title: "Reichweite & Vernetzung",
-        description:
-          "Konferenzen, Gespräche und später kleine Ausgaben für Werbung oder Informationsmaterial, damit mehr Menschen das Werkzeug finden.",
-      },
+    expect(SUPPORT_CONTENT.donateNote).toContain("Spendenbescheinigung");
+    expect(SUPPORT_CONTENT.costs.map((cost) => cost.amount)).toEqual([
+      "ca. 100 € im Monat",
+      "25–40 € im Monat",
+      "0 €",
     ]);
   });
 

@@ -9,11 +9,17 @@ export const SUPPORT_CONTENT = {
   status:
     "Brief-nach-Berlin ist eine gemeinnützige Initiative in Trägerschaft der WE AID gGmbH.",
   intro:
-    "Brief-nach-Berlin soll für alle kostenlos und unabhängig bleiben. Deine Spende hält das Projekt am Laufen.",
-  costIntro:
-    "Die laufenden Kosten trage ich selbst. Deine Spende hält Brief-nach-Berlin stabil, unabhängig und kostenlos.",
+    "Brief-nach-Berlin ist kostenlos und soll es bleiben. Mit deiner Spende trägst du die laufenden Kosten mit.",
+  donateNote:
+    "Gemeinnützig über die WE AID gGmbH. Auf Wunsch bekommst du eine Spendenbescheinigung.",
+  costHeading: "Wofür ich das Geld brauche",
+  costs: [
+    { label: "KI für die Briefe", amount: "ca. 100 € im Monat", note: "Mistral, wächst mit jedem Brief" },
+    { label: "Tools und Server", amount: "25–40 € im Monat", note: "Mailversand, Hosting, Domain" },
+    { label: "Meine Zeit", amount: "0 €", note: "ehrenamtlich und unbezahlt" },
+  ],
   costNote:
-    "Die Kosten schwanken mit der Nutzung. Deshalb nenne ich bewusst die wichtigsten Kostenarten statt einer Scheingenauigkeit.",
+    "Die Kosten wachsen mit der Nutzung. Jeder Betrag hilft, schon 5 € machen einen Unterschied.",
   fiscalHost: {
     name: "WE AID gGmbH",
     text:
@@ -26,48 +32,12 @@ export const SUPPORT_CONTENT = {
     // Avatar ohne Hintergrund (transparente PNG) für die Ecke der Spendenbox im Follow-up.
     cutoutPath: "/images/thomas-cutout.png",
     text:
-      "Ich bin Thomas Lorenz und baue Brief-nach-Berlin seit Mai 2026 ehrenamtlich auf. Damit Menschen ihre Anliegen einfach und kostenlos an die zuständigen Abgeordneten richten können.",
+      "Ich bin Thomas und baue Brief-nach-Berlin seit Mai 2026 allein und ehrenamtlich. Meine Zeit schenke ich dem Projekt, die bekomme ich nicht zurück. Umso mehr freut es mich, dass andere mithelfen und ich die Kosten nicht allein tragen muss.",
     successText:
       "Seit Mai 2026 baue ich Brief-nach-Berlin ehrenamtlich und halte den Zugang bewusst kostenlos.",
   },
-  costCategories: [
-    {
-      title: "Laufender Betrieb",
-      description:
-        "Mistral für KI-Aufrufe, Brevo für den E-Mail-Versand, Vercel für Hosting sowie Domain- und weitere Infrastrukturkosten. Diese Ausgaben wachsen mit der Nutzung.",
-    },
-    {
-      title: "Technische Betreuung",
-      description:
-        "KI-Abos und Software für Entwicklung, Fehleranalyse und Pflege, zusätzlich zu meiner ehrenamtlichen Zeit.",
-    },
-    {
-      title: "Reichweite & Vernetzung",
-      description:
-        "Konferenzen, Gespräche und später kleine Ausgaben für Werbung oder Informationsmaterial, damit mehr Menschen das Werkzeug finden.",
-    },
-  ],
-  fundingNote:
-    "Ich möchte Brief-nach-Berlin nicht nur starten, sondern dauerhaft weiterbetreuen. Wenn dir das Projekt wichtig ist, hilf mit, damit es nicht an meiner privaten Kasse hängt.",
   sharePrompt:
-    "Kannst du gerade nicht spenden? Drei Empfehlungen helfen genauso.",
-  relatedLinks: [
-    {
-      title: "Wer steckt hinter Brief-nach-Berlin?",
-      description: "Warum ich das Projekt baue und was mich dabei antreibt.",
-      href: "/warum",
-    },
-    {
-      title: "Warum kann ein persönlicher Brief wirken?",
-      description: "Was einen eigenen Brief von Petition und Massenmail unterscheidet.",
-      href: "/brief-schreiben-wirkt",
-    },
-    {
-      title: "Wie schützt Brief-nach-Berlin meine Daten?",
-      description: "Welche Daten gebraucht werden und was bewusst nicht gespeichert wird.",
-      href: "/datenschutz",
-    },
-  ],
+    "Kannst du gerade nicht spenden? Empfiehl Brief-nach-Berlin weiter, das hilft genauso.",
   feedbackDonation: {
     headline: "Schön, dass dir dein Brief gefällt",
     text:

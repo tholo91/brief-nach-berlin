@@ -154,10 +154,22 @@ describe("campaign milestone image route", () => {
     expect(markup).toContain(">1.000<");
   });
 
-  it("shortens a long title with an ellipsis", async () => {
+  it("keeps a long title in full", async () => {
     jest.mocked(getCampaignBySlug).mockResolvedValue({
       ...campaign,
-      title: "Mehr Busse und sichere Radwege für ganz Bremen-Nord jetzt sofort",
+      title: "Wer Demokratiearbeit will, muss sie auch finanzieren",
+    });
+
+    const { markup } = await render("mehr-busse", "500");
+
+    expect(markup).toContain("Briefe für „Wer Demokratiearbeit will, muss sie auch finanzieren“");
+  });
+
+  it("shortens only a very long title with an ellipsis", async () => {
+    jest.mocked(getCampaignBySlug).mockResolvedValue({
+      ...campaign,
+      title:
+        "Mehr Busse und sichere Radwege für ganz Bremen-Nord, damit Kinder und Ältere endlich gut ankommen, jetzt sofort",
     });
 
     const { markup } = await render("mehr-busse", "500");

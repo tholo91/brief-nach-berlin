@@ -11,6 +11,7 @@ const HEIGHT = 805;
 const STUFE_PATTERN = /^[1-9]\d{0,6}$/;
 const DEV_PREVIEW_MAX_LENGTH = 120;
 const PILL_LOGO = 48;
+const TITLE_MAX_LENGTH = 90;
 
 const CACHE_HEADERS = {
   "Cache-Control": "public, max-age=3600, stale-while-revalidate=86400",
@@ -101,10 +102,11 @@ export async function GET(request: Request, { params }: RouteContext) {
     }
   }
 
-  const compactTitle = compactText(rawTitle, 200);
-  const longTitle = compactTitle.length > 32;
-  const title = longTitle ? compactText(compactTitle, 42) : compactTitle;
-  const titleSize = longTitle ? 42 : 50;
+  // Long titles wrap onto two lines with a smaller font; only very long ones are cut.
+  const title = compactText(rawTitle, TITLE_MAX_LENGTH);
+  const longTitle = title.length > 32;
+  const titleSize = title.length > 64 ? 38 : longTitle ? 44 : 50;
+  const countSize = longTitle ? 170 : 200;
   const [loaded, logo] = await Promise.all([
     loadAssets(),
     download ? loadCampaignLogoPng(logoPath, { size: PILL_LOGO * 2, fit: "cover" }) : null,
@@ -143,10 +145,10 @@ export async function GET(request: Request, { params }: RouteContext) {
             top: 0,
             left: 0,
             width: WIDTH,
-            height: 440,
+            height: 600,
             display: "flex",
             background:
-              "radial-gradient(ellipse at 50% 38%, rgba(255,255,255,0.88) 0%, rgba(255,255,255,0.6) 42%, rgba(255,255,255,0) 72%)",
+              "radial-gradient(ellipse at 50% 50%, rgba(255,255,255,0.6) 0%, rgba(255,255,255,0.35) 40%, rgba(255,255,255,0) 70%)",
           }}
         />
         <div
@@ -158,13 +160,13 @@ export async function GET(request: Request, { params }: RouteContext) {
             height: HEIGHT,
             display: "flex",
             background:
-              "linear-gradient(180deg, rgba(250,248,245,0) 38%, rgba(250,248,245,0.55) 68%, rgba(250,248,245,0.8) 100%)",
+              "linear-gradient(180deg, rgba(250,248,245,0) 70%, rgba(250,248,245,0.45) 100%)",
           }}
         />
         <div
           style={{
             position: "absolute",
-            top: 40,
+            top: 110,
             left: 0,
             width: WIDTH,
             display: "flex",
@@ -189,10 +191,10 @@ export async function GET(request: Request, { params }: RouteContext) {
               display: "flex",
               marginTop: 6,
               fontWeight: 700,
-              fontSize: 200,
+              fontSize: countSize,
               lineHeight: 1,
               color: "#1B4332",
-              textShadow: "0 0 24px rgba(255,255,255,0.9)",
+              textShadow: "0 0 28px rgba(255,255,255,1), 0 0 10px rgba(255,255,255,0.9)",
             }}
           >
             {formatLetterCount(stufe)}
@@ -202,11 +204,14 @@ export async function GET(request: Request, { params }: RouteContext) {
               display: "flex",
               marginTop: 6,
               fontWeight: 400,
+              maxWidth: 1040,
+              justifyContent: "center",
+              textAlign: "center",
+              textWrap: "balance",
               fontSize: titleSize,
-              lineHeight: 1.1,
-              whiteSpace: "nowrap",
+              lineHeight: 1.15,
               color: "#1B4332",
-              textShadow: "0 0 18px rgba(255,255,255,0.9)",
+              textShadow: "0 0 18px rgba(255,255,255,1), 0 0 6px rgba(255,255,255,1)",
             }}
           >
             {`Briefe für „${title}“`}

@@ -61,7 +61,7 @@ export function letterLengthFromWordCount(wordCount: number): LetterLength {
 //   1. SHARE_TEXT_CAUSE  — invites RECIPIENT to write their own letter (movement)
 //   2. SHARE_TEXT_TOOL   — promotes the product itself (e.g. for LinkedIn / X)
 export const SHARE_TEXT_CAUSE = `Ich habe heute meinem Abgeordneten im Bundestag geschrieben, weil mich ein lokales Thema beschäftigt. Briefe aus dem eigenen Wahlkreis bekommen besonderes Gewicht: wenn mehrere Stimmen aus derselben Gegend zum gleichen Thema schreiben, wird das Anliegen nachweislich stärker gehört. Magst du auch einen Brief schreiben, mit deinen eigenen Worten? Brief-nach-Berlin macht es einfach und kostenlos: ${APP_URL}` as const;
-export const SHARE_TEXT_TOOL = `Ich habe gerade Brief-nach-Berlin ausprobiert: kostenlos, in drei Minuten, aus ein paar Sätzen Frust wird ein formeller Brief an deinen MdB im Bundestag. Idee dahinter: handgeschriebene Briefe werden im Bundestag tatsächlich gelesen und besprochen. Probier's aus: ${APP_URL}` as const;
+export const SHARE_TEXT_TOOL = `Ich habe gerade Brief-nach-Berlin ausprobiert: kostenlos, in zwei Minuten, aus ein paar Sätzen Frust wird ein formeller Brief an deinen MdB im Bundestag. Idee dahinter: handgeschriebene Briefe werden im Bundestag tatsächlich gelesen und besprochen. Probier's aus: ${APP_URL}` as const;
 
 // Backwards-compat alias (some callers may still import SHARE_TEXT)
 export const SHARE_TEXT = SHARE_TEXT_CAUSE;
@@ -78,7 +78,7 @@ export const SHARE_URL_TWITTER = `https://twitter.com/intent/tweet?text=${encode
 // Instagram: no web share URL exists — clipboard copy only
 export const INSTAGRAM_CAPTION = `Ich habe heute meinem Abgeordneten einen handgeschriebenen Brief geschickt. Handgeschriebene Briefe werden im Bundestag tatsächlich gelesen, nicht wie E-Mails einfach archiviert.
 
-Brief-nach-Berlin hilft dabei: Anliegen beschreiben, Postleitzahl eingeben, fertig. Kostenlos, in unter drei Minuten.
+Brief-nach-Berlin hilft dabei: Anliegen beschreiben, Postleitzahl eingeben, fertig. Kostenlos, in unter zwei Minuten.
 
 brief-nach-berlin.de
 

@@ -11,7 +11,7 @@ const PUBLISHED = "2026-11-23";
 const TITLE =
   "Follower aktivieren: Mit handgeschriebenen Briefen zum Handeln | Brief-nach-Berlin";
 const DESCRIPTION =
-  "Deine Follower sehen ein Problem und wissen nicht, was sie tun können. Ein handgeschriebener Brief an die Abgeordneten ist ein erster Schritt, der in drei Minuten beginnt.";
+  "Deine Follower sehen ein Problem und wissen nicht, was sie tun können. Ein handgeschriebener Brief an die Abgeordneten ist ein erster Schritt, der in zwei Minuten beginnt.";
 
 export const metadata: Metadata = {
   title: TITLE,

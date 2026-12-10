@@ -248,7 +248,7 @@ export default function UeberfordertPage() {
             Schreib deinen Brief
           </h2>
           <p className="font-body text-warmgrau leading-relaxed mb-6">
-            Drei Minuten, ein Entwurf, kein Account. Von Hand schreiben und in den
+            Zwei Minuten, ein Entwurf, kein Account. Von Hand schreiben und in den
             Kasten werfen. Genau dieser Schritt ist der Bruch in der KI-Kette,
             und genau er macht den Brief lesenswert.
           </p>

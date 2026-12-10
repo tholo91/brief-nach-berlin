@@ -131,7 +131,7 @@ export default function AbgeordnetenSchreibenPage() {
           <StartLetterCta eyebrow="Die Abkürzung" className="mb-12">
             Du nennst dein Anliegen und deine Postleitzahl, Brief-nach-Berlin
             schlägt dir einen Brief an die zuständige Person vor. Dauert rund
-            drei Minuten.
+            zwei Minuten.
           </StartLetterCta>
 
         <Prose>
@@ -312,7 +312,7 @@ export default function AbgeordnetenSchreibenPage() {
 
         <div className="mt-16 p-8 bg-waldgruen/5 border border-waldgruen/15 rounded-xl hover:bg-waldgruen/10 transition-colors">
           <p className="font-body text-warmgrau leading-relaxed mb-6">
-            Drei Minuten, kein Account, kein Tracking. Brief-nach-Berlin prüft
+            Zwei Minuten, kein Account, kein Tracking. Brief-nach-Berlin prüft
             die passende Ebene für deine Postleitzahl und schlägt dir einen
             Brief vor, den du selbst nach dem Entwurf schreibst und verschickst.
           </p>

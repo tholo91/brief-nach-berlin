@@ -86,7 +86,7 @@ const categories: Category[] = [
         what: "Eine digitale Dialogplattform aus München (TUM-Startup, EXIST-gefördert), auf der Bürger:innen Anliegen einreichen, an Umfragen teilnehmen und nachvollziehen können, wie Politiker:innen darauf reagieren. Für Bürger:innen kostenlos, Mandatsträger:innen zahlen für ihren Zugang.",
         good: "Wenn du an einem laufenden Dialog interessiert bist, deine Anliegen öffentlich tracken willst und sehen möchtest, ob und wie Politiker:innen antworten. Stark, wenn du Rechenschaft und Sichtbarkeit über die Zeit wichtiger findest als einen einzelnen Brief.",
         different:
-          "Nexus Politics setzt auf digitalen Dauerdialog innerhalb einer Plattform. Brief-nach-Berlin verlässt die Plattform bewusst nach drei Minuten: kein Account, kein Dashboard, keine wiederkehrende Interaktion. Du nimmst einen handgeschriebenen Brief mit, der außerhalb jedes Posteingangs auf einem echten Schreibtisch landet. Beides hat seinen Platz, das eine ist Beziehungsaufbau, das andere ein einmaliges, analoges Signal.",
+          "Nexus Politics setzt auf digitalen Dauerdialog innerhalb einer Plattform. Brief-nach-Berlin verlässt die Plattform bewusst nach zwei Minuten: kein Account, kein Dashboard, keine wiederkehrende Interaktion. Du nimmst einen handgeschriebenen Brief mit, der außerhalb jedes Posteingangs auf einem echten Schreibtisch landet. Beides hat seinen Platz, das eine ist Beziehungsaufbau, das andere ein einmaliges, analoges Signal.",
       },
     ],
   },
@@ -500,7 +500,7 @@ export default function AndereToolsPage() {
             Probier es aus
           </h2>
           <p className="font-body text-warmgrau leading-relaxed mb-6">
-            Beschreib, was dich stört, und gib deine Postleitzahl ein. Drei Minuten
+            Beschreib, was dich stört, und gib deine Postleitzahl ein. Zwei Minuten
             später hast du einen Entwurf, nach dem du in Ruhe schreiben kannst.
           </p>
           <Link

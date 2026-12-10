@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   title: "Brief-nach-Berlin | Dein Anliegen an die Politik",
   description:
-    "Dein Anliegen direkt an die Politik: Brief-nach-Berlin findet, wer zuständig ist, und formuliert deinen persönlichen Brief – kostenlos in 3 Minuten.",
+    "Dein Anliegen direkt an die Politik: Brief-nach-Berlin findet, wer zuständig ist, und formuliert deinen persönlichen Brief – kostenlos in 2 Minuten.",
 };
 
 export const viewport: Viewport = {

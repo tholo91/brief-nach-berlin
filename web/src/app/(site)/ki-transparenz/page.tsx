@@ -329,7 +329,7 @@ export default function KiTransparenzPage() {
               Probier es aus
             </h2>
             <p className="font-body text-warmgrau leading-relaxed mb-6">
-              Drei Minuten, ein Brief, kein Account. Deine Eingaben werden für
+              Zwei Minuten, ein Brief, kein Account. Deine Eingaben werden für
               Zuständigkeitsprüfung und Brief-Erstellung an Mistral übermittelt.
               Eine zusätzliche Inhaltsmoderation gibt es nur für öffentliche
               Kampagnentexte. Für eine interne Themenauswertung kannst du

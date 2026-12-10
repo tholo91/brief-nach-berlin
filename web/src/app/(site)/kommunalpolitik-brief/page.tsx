@@ -248,7 +248,7 @@ export default function KommunalpolitikBriefPage() {
 
         <div className="mt-16 p-8 bg-waldgruen/5 border border-waldgruen/15 rounded-xl hover:bg-waldgruen/10 transition-colors">
           <p className="font-body text-warmgrau leading-relaxed mb-6">
-            Kommunales Anliegen? Drei Minuten, kein Account, kein Tracking.
+            Kommunales Anliegen? Zwei Minuten, kein Account, kein Tracking.
             Brief-nach-Berlin schlägt dir einen Brief vor, den du selbst
             prüfst, von Hand schreibst und verschickst.
           </p>

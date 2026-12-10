@@ -61,11 +61,11 @@ const brandJsonLd = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(APP_URL),
-  title: "Brief-nach-Berlin | Dein Anliegen an die Politik, in drei Minuten",
+  title: "Brief-nach-Berlin | Dein Anliegen an die Politik, in zwei Minuten",
   description:
     "Was stört dich? Brief-nach-Berlin findet die zuständigen Abgeordneten und formuliert deinen Brief, der wirklich ankommt. ✉️",
   openGraph: {
-    title: "Brief-nach-Berlin | Dein Anliegen an die Politik, in drei Minuten",
+    title: "Brief-nach-Berlin | Dein Anliegen an die Politik, in zwei Minuten",
     description:
       "Was stört dich? Brief-nach-Berlin findet die zuständigen Abgeordneten und formuliert deinen Brief, der wirklich ankommt. ✉️",
     type: "website",
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Brief-nach-Berlin | Dein Anliegen an die Politik, in drei Minuten",
+    title: "Brief-nach-Berlin | Dein Anliegen an die Politik, in zwei Minuten",
     description:
       "Was stört dich? Brief-nach-Berlin findet die zuständigen Abgeordneten und formuliert deinen Brief, der wirklich ankommt. ✉️",
   },

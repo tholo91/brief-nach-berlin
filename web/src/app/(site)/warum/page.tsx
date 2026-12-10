@@ -392,7 +392,7 @@ export default function WarumPage() {
             Probier es aus
           </h2>
           <p className="font-body text-warmgrau leading-relaxed mb-6">
-            Beschreib, was dich stört, und gib deine Postleitzahl ein. Drei Minuten
+            Beschreib, was dich stört, und gib deine Postleitzahl ein. Zwei Minuten
             später hast du einen Entwurf, nach dem du in Ruhe schreiben kannst.
           </p>
           <Link

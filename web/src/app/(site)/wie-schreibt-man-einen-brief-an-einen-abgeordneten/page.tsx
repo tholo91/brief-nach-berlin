@@ -145,7 +145,7 @@ export default function Page() {
           </ul>
 
           <p>
-            Weitere Hinweise zu Länge, Inhalt und Versand findest du in den <Link href="/tipps" className="text-waldgruen hover:underline">Schreibtipps für deinen Brief</Link>. Wenn du sofort loslegen willst, kannst du dein Anliegen auch einfach in <Link href="/app" className="text-waldgruen hover:underline">drei Minuten kostenlos formulieren</Link>.
+            Weitere Hinweise zu Länge, Inhalt und Versand findest du in den <Link href="/tipps" className="text-waldgruen hover:underline">Schreibtipps für deinen Brief</Link>. Wenn du sofort loslegen willst, kannst du dein Anliegen auch einfach in <Link href="/app" className="text-waldgruen hover:underline">zwei Minuten kostenlos formulieren</Link>.
           </p>
         </Prose>
 

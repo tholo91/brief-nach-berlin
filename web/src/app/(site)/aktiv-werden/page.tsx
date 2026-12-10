@@ -263,7 +263,7 @@ export default function AktivWerdenPage() {
           </h2>
           <p className="font-body text-warmgrau leading-relaxed mb-6">
             Der erste Brief ist der wichtigste. Brief-nach-Berlin hilft dir,
-            die richtige Person in Berlin zu finden und in unter drei Minuten
+            die richtige Person in Berlin zu finden und in unter zwei Minuten
             loszuschreiben.
           </p>
           <Link

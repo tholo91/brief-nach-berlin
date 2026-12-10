@@ -99,7 +99,7 @@ export default function BeispielePage() {
               Jetzt deinen Brief schreiben &rarr;
             </Link>
             <span className="font-handwriting text-xl text-waldgruen-dark leading-snug">
-              dauert keine 3 Minuten
+              dauert keine 2 Minuten
             </span>
           </div>
 
@@ -156,7 +156,7 @@ export default function BeispielePage() {
               Schreib deinen Brief.
             </h2>
             <p className="font-body text-base md:text-lg text-warmgrau leading-relaxed mb-8">
-              Drei Minuten. Kostenlos. Keine Anmeldung.
+              Zwei Minuten. Kostenlos. Keine Anmeldung.
             </p>
             <Link
               href="/app"

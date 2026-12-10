@@ -284,7 +284,7 @@ export default function WeitersagenPage() {
           </h2>
           <p className="font-body text-warmgrau leading-relaxed mb-6">
             Der eigene Brief ist immer das beste Argument, wenn du andere
-            mitnimmst. In unter drei Minuten ist er fertig.
+            mitnimmst. In unter zwei Minuten ist er fertig.
           </p>
           <Link
             href="/app"

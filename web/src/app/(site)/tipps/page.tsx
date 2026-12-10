@@ -314,7 +314,7 @@ export default function TippsPage() {
             Brief schreiben &rarr;
           </Link>
           <p className="mt-4 font-body text-sm text-warmgrau/60">
-            Kostenlos, in drei Minuten, ohne Anmeldung.
+            Kostenlos, in zwei Minuten, ohne Anmeldung.
           </p>
         </div>
 

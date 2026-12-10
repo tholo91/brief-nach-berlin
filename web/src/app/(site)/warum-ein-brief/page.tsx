@@ -352,7 +352,7 @@ export default function WarumPage() {
             Worauf wartest du?
           </p>
           <p className="font-body text-warmgrau leading-relaxed mb-6 text-lg">
-            Drei Minuten, kein Account, kein Tracking. Der fertige Brief kommt
+            Zwei Minuten, kein Account, kein Tracking. Der fertige Brief kommt
             per Mail zu dir, du schreibst nach dem Entwurf von Hand und steckst ihn in den
             Briefkasten.
           </p>

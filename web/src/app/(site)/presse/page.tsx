@@ -149,7 +149,7 @@ const faqs = [
   },
   {
     q: "Was kostet die Nutzung, und braucht man ein Konto?",
-    a: "Die Nutzung ist kostenlos und ohne Konto möglich. Es werden keine Briefinhalte dauerhaft gespeichert. Der gesamte Ablauf dauert in der Regel unter drei Minuten.",
+    a: "Die Nutzung ist kostenlos und ohne Konto möglich. Es werden keine Briefinhalte dauerhaft gespeichert. Der gesamte Ablauf dauert in der Regel unter zwei Minuten.",
   },
   {
     q: "Wie wird der richtige Abgeordnete gefunden?",
@@ -337,7 +337,7 @@ export default async function PressePage() {
             </div>
             <div className="flex-1 min-w-[8rem] px-4 sm:px-6 border-l border-waldgruen/15">
               <p className="font-body text-4xl md:text-5xl font-bold text-waldgruen leading-none">
-                3 Min.
+                2 Min.
               </p>
               <p className="font-body text-sm text-warmgrau/80 mt-2 leading-snug">
                 vom Anliegen zum fertigen Brief
@@ -430,7 +430,7 @@ export default async function PressePage() {
           <p className="font-body text-lg text-waldgruen-dark mb-6">
             Beschreiben Sie ein Anliegen in ein paar Sätzen, geben Sie eine
             Postleitzahl ein, und Sie sehen, wie der fertige Briefentwurf
-            aussieht. Kostenlos, ohne Konto, in unter drei Minuten.
+            aussieht. Kostenlos, ohne Konto, in unter zwei Minuten.
           </p>
           <Link
             href="/"

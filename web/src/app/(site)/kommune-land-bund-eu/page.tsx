@@ -309,7 +309,7 @@ export default function KommuneLandBundEuPage() {
         <div className="mt-16 p-8 bg-waldgruen/5 border border-waldgruen/15 rounded-xl hover:bg-waldgruen/10 transition-colors">
           <p className="font-body text-warmgrau leading-relaxed mb-6">
             Dein Anliegen gehört an Bund, Land oder Kommune? Dann kannst du
-            jetzt starten. Drei Minuten, kein Account, kein Tracking.
+            jetzt starten. Zwei Minuten, kein Account, kein Tracking.
           </p>
           <Link
             href="/app"

@@ -78,6 +78,14 @@ const PRESS_ITEMS = [
     outlet: "Weser-Kurier",
     href: "https://www.weser-kurier.de/bremen/politik/bremer-erstellt-ki-portal-um-schnell-politiker-kontaktieren-zu-koennen-doc861z47hb3ieyv6y21iy",
   },
+  {
+    key: "aeo",
+    logo: "/press-logos/all-eyes-on.png",
+    width: 262,
+    height: 200,
+    outlet: "All Eyes On (Podcast)",
+    href: "https://all-eyes-on.letscast.fm/episode/brief-nach-berlin-beweg-etwas-mit-thomas-lorenz",
+  },
 ];
 
 export function PressMarquee() {

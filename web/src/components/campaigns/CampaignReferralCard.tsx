@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { CampaignJointPostMenu } from "@/components/campaigns/CampaignJointPostMenu";
 import { CampaignReferralShareButton } from "@/components/campaigns/CampaignReferralShareButton";
-import { SocialFollowIcons } from "@/components/SocialFollow";
+import { SocialInlineLinks } from "@/components/SocialFollow";
 import { DONATION_PROVIDER_URL } from "@/lib/config";
 import { buildCampaignStartShare } from "@/lib/share";
 import { SUPPORT_CONTENT } from "@/lib/support-content";
@@ -31,14 +31,12 @@ export function CampaignReferralCard({ slug }: { slug: string }) {
           Lust auf einen gemeinsamen Post?
         </h2>
         <p className="mt-3 max-w-2xl font-body text-sm leading-relaxed text-warmgrau/80 md:text-base">
-          Ich teile deine Kampagne gern auf Instagram oder LinkedIn, am liebsten
-          in einem gemeinsamen Post. Und kennst du Creator oder Initiativen, die
-          über Politik posten? Mit Brief-nach-Berlin bekommt ihr Publikum einen
-          konkreten nächsten Schritt: einen Brief an die eigenen Abgeordneten.
+          Ich teile deine Kampagne gern auf meinem <SocialInlineLinks />, am
+          liebsten in einem gemeinsamen Post. Und kennst du Creator oder
+          Initiativen, die über Politik posten? Mit Brief-nach-Berlin bekommt
+          ihr Publikum einen konkreten nächsten Schritt: einen Brief an die
+          eigenen Abgeordneten.
         </p>
-        <div className="mt-3 flex gap-2">
-          <SocialFollowIcons />
-        </div>
       </div>
 
       <div className="col-span-2 flex flex-col gap-2 px-5 pt-5 sm:flex-row sm:flex-wrap md:col-span-1 md:pl-7 md:pr-4">

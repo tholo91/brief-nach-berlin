@@ -1377,7 +1377,8 @@ describe("CampaignReferralCard", () => {
   it("renders the referral copy and both buttons", () => {
     for (const text of [
       "Lust auf einen gemeinsamen Post?",
-      "Ich teile deine Kampagne gern auf Instagram oder LinkedIn, am liebsten in einem gemeinsamen Post.",
+      "Ich teile deine Kampagne gern auf meinem ",
+      ", am liebsten in einem gemeinsamen Post.",
       "Und kennst du Creator oder Initiativen, die über Politik posten?",
       "Mit Brief-nach-Berlin bekommt ihr Publikum einen konkreten nächsten Schritt: einen Brief an die eigenen Abgeordneten.",
       "Gemeinsamen Post planen",

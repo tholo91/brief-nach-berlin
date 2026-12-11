@@ -80,6 +80,23 @@ describe("error report privacy boundary", () => {
     });
   });
 
+  it("forwards the 429 cause only from the whitelist", async () => {
+    await reportErrorAction({
+      httpStatus: 429,
+      detail: { name: "RateLimit", status: 429, cause: "email" },
+      context: { plz: "28203", email: "test@example.org", politicianId: 1, retryCount: 0 },
+    });
+    await reportErrorAction({
+      httpStatus: 429,
+      detail: { name: "RateLimit", status: 429, cause: "<script>" },
+      context: { plz: "28203", email: "test@example.org", politicianId: 1, retryCount: 0 },
+    });
+
+    const calls = jest.mocked(sendErrorReportEmail).mock.calls;
+    expect(calls[0]![0].detail).toEqual({ name: "RateLimit", status: 429, cause: "email" });
+    expect(calls[1]![0].detail).toEqual({ name: "RateLimit", status: 429 });
+  });
+
   it("forwards abort context only as categories and numbers", async () => {
     const privateText = "Load failed: Mein Anliegen";
     await reportErrorAction({

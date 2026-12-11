@@ -320,6 +320,30 @@ describe("generate-letter RecipientSelection hardening", () => {
     });
   });
 
+  it("marks an own IP limit as 429 with cause ip and logs without personal data", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    jest.mocked(checkRateLimit).mockReturnValue({ allowed: false, retryAfterSeconds: 42 });
+
+    const response = await POST(requestWith({
+      wizardData: {
+        plz: "28203",
+        email: "test@example.org",
+        issueText: "Ein ausreichend langes Anliegen für den Test.",
+        letterLength: "1.5",
+        toneLevel: 3,
+      },
+      selection: { kind: "rathaus" },
+    }));
+
+    expect(response.status).toBe(429);
+    await expect(response.json()).resolves.toMatchObject({
+      detail: { name: "RateLimit", status: 429, cause: "ip" },
+    });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("cause=ip retryAfter=42s"));
+    expect(warn.mock.calls.flat().join(" ")).not.toContain("test@example.org");
+    warn.mockRestore();
+  });
+
   describe("generischer 500 und Zuständigkeits-Hinweis", () => {
     const rathaus = {
       kind: "rathaus" as const,

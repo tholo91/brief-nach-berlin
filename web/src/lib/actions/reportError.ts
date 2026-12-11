@@ -52,6 +52,8 @@ function detectInAppBrowser(userAgent: string | null): string | null {
 }
 
 const mistralStageSchema = z.enum(["routing", "generation"]);
+// Ursache eines 429: eigenes Limit (ip/email/class) oder Mistral.
+const rateLimitCauseSchema = z.enum(["ip", "email", "class", "mistral"]);
 
 // Mistral-Kurzbeschreibung bei 429/5xx (Limit oder Ausfall). Jedes Feld
 // wird einzeln geprüft und verworfen, wenn es nicht passt.
@@ -91,6 +93,7 @@ export async function reportErrorAction(
       ? detailRecord.status
       : undefined;
     const detailStage = mistralStageSchema.safeParse(detailRecord?.stage);
+    const detailCause = rateLimitCauseSchema.safeParse(detailRecord?.cause);
     const detailUpstream = upstreamSchema.safeParse(detailRecord?.upstream);
     const upstream = detailUpstream.success
       ? Object.fromEntries(Object.entries(detailUpstream.data).filter(([, value]) => value !== undefined))
@@ -113,6 +116,7 @@ export async function reportErrorAction(
         name: detailName,
         ...(detailStatus === undefined ? {} : { status: detailStatus }),
         ...(detailStage.success ? { stage: detailStage.data } : {}),
+        ...(detailCause.success ? { cause: detailCause.data } : {}),
         ...(Object.keys(upstream).length > 0 ? { upstream } : {}),
       },
       pageUrl: safePageUrl,

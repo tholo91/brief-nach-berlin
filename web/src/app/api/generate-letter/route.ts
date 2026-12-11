@@ -58,6 +58,18 @@ export const maxDuration = 60;
 const RATE_LIMIT_MESSAGE =
   "Du hast in kurzer Zeit viele Briefe erstellt. Bitte versuche es später erneut.";
 
+// Eigenes Limit (nicht Mistral): Ursache im Vercel-Log und im Fehler-Report
+// unterscheidbar machen. Keine IP und keine E-Mail im Log.
+type OwnLimitCause = "ip" | "email" | "class";
+function rateLimitedResponse(cause: OwnLimitCause, retryAfterSeconds: number | undefined) {
+  const retryAfter = retryAfterSeconds ?? 60;
+  console.warn(`[generate-letter] 429 own limit cause=${cause} retryAfter=${retryAfter}s`);
+  return NextResponse.json(
+    { error: RATE_LIMIT_MESSAGE, detail: { name: "RateLimit", status: 429, cause } },
+    { status: 429, headers: { "Retry-After": String(retryAfter) } }
+  );
+}
+
 function ipFromRequest(req: NextRequest): string {
   const forwarded = req.headers.get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0]!.trim();
@@ -85,6 +97,7 @@ interface ErrorDetail {
   stack?: string;
   status?: number;
   stage?: MistralStage;
+  cause?: "mistral";
   upstream?: UpstreamDetail;
 }
 
@@ -143,6 +156,7 @@ function extractErrorDetail(error: unknown): ErrorDetail {
       ? error.stack.split("\n").filter((line) => line.trimStart().startsWith("at ")).slice(0, 7).join("\n")
       : undefined,
     status,
+    ...(status === 429 && stageError ? { cause: "mistral" as const } : {}),
     ...(stageError ? { stage: stageError.stage } : {}),
     ...(upstream ? { upstream } : {}),
   };
@@ -197,12 +211,10 @@ export async function POST(req: NextRequest) {
     // Rate limit (shares buckets with selectPoliticianAction).
     // IP and email are salted-hashed before use as bucket keys (DSGVO M7).
     const ipHash = hashIdentifier(ipFromRequest(req));
-    const ipLimit = checkOriginRateLimit("letter", ipHash, verifyClassToken(data.classToken)?.bucketId);
+    const classBucketId = verifyClassToken(data.classToken)?.bucketId;
+    const ipLimit = checkOriginRateLimit("letter", ipHash, classBucketId);
     if (!ipLimit.allowed) {
-      return NextResponse.json(
-        { error: RATE_LIMIT_MESSAGE },
-        { status: 429, headers: { "Retry-After": String(ipLimit.retryAfterSeconds ?? 60) } }
-      );
+      return rateLimitedResponse(classBucketId ? "class" : "ip", ipLimit.retryAfterSeconds);
     }
     // Im PDF-Modus gibt es keine Adresse: ein leerer Hash würde sich einen Bucket teilen.
     const emailLimit = pdfDelivery
@@ -213,10 +225,7 @@ export async function POST(req: NextRequest) {
           LIMITS.LETTERS_PER_EMAIL.windowMs
         );
     if (!emailLimit.allowed) {
-      return NextResponse.json(
-        { error: RATE_LIMIT_MESSAGE },
-        { status: 429, headers: { "Retry-After": String(emailLimit.retryAfterSeconds ?? 60) } }
-      );
+      return rateLimitedResponse("email", emailLimit.retryAfterSeconds);
     }
 
     const activeCampaign = data.campaign?.slug

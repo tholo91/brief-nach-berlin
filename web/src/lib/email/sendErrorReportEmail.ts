@@ -53,6 +53,18 @@ function stringifyDetail(detail: unknown): string {
   }
 }
 
+const CAUSE_LABELS: Record<string, string> = {
+  ip: "eigenes Limit: IP",
+  email: "eigenes Limit: E-Mail",
+  class: "eigenes Limit: Klassenlink",
+  mistral: "Mistral",
+};
+
+function causeOf(detail: unknown): string {
+  const cause = (detail as { cause?: unknown } | null | undefined)?.cause;
+  return typeof cause === "string" ? CAUSE_LABELS[cause] ?? "-" : "-";
+}
+
 function buildHtml(input: ErrorReportInput): string {
   const { context } = input;
   const consoleBlock = input.consoleLogs.length
@@ -72,6 +84,7 @@ function buildHtml(input: ErrorReportInput): string {
   <table style="border-collapse:collapse;font-size:14px;margin-bottom:20px;">
     ${row("HTTP-Status", input.httpStatus ?? "kein (Client-/Netzwerkfehler)")}
     ${row("Error-ID", input.errorId ?? "-")}
+    ${row("Ursache (429)", causeOf(input.detail))}
     ${row("User-Meldung", input.serverMessage ?? "-")}
     ${row("Client-Fehler", input.clientError ?? "-")}
     ${row("Fehlertyp", input.clientErrorKind ?? "-")}

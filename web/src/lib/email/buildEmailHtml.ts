@@ -461,6 +461,8 @@ export interface GoodToKnowInput {
   politicianId?: number;
   plz?: string;
   audience?: SendLetterEmailParams["audience"];
+  // Nur Follow-up nach einem Kampagnenbrief: Hinweis, dass auch eigene Anliegen gehen.
+  ownLetterHint?: boolean;
 }
 
 function goodToKnowUrls(input: GoodToKnowInput, baseUrl: string) {
@@ -471,6 +473,7 @@ function goodToKnowUrls(input: GoodToKnowInput, baseUrl: string) {
     meet: `${baseUrl}/aktiv-werden${query}#wahlkreisbuero`,
     trip: `${baseUrl}/bundestag-besuch-kostenlos${query}`,
     actions: `${baseUrl}/aktiv-werden`,
+    ownLetter: `${baseUrl}/?utm_source=followup&utm_medium=email&utm_campaign=eigenes-anliegen#anliegen`,
   };
 }
 
@@ -500,6 +503,12 @@ export function buildGoodToKnowHtml(
   const highlight = (icon: string, title: string, text: string, linkHtml: string) => `
                     <p style="margin:0 0 10px;${font}font-size:14px;color:#4A4A4A;line-height:1.5;">${icon} <strong>${title}</strong><br>${text}${linkHtml ? ` ${linkHtml}` : ""}</p>`;
   const highlights = [
+    options.compact && input.ownLetterHint && highlight(
+      "✍️",
+      g.ownLetterTitle,
+      g.ownLetterText,
+      link(urls.ownLetter, g.ownLetterLink),
+    ),
     isMdb && highlight(
       "🤝",
       g.meetTitle(fullName),
@@ -546,6 +555,7 @@ export function buildGoodToKnowText(input: GoodToKnowInput, fullName: string, ba
   const urls = goodToKnowUrls(input, baseUrl);
   return [
     includeHeading && g.heading,
+    input.ownLetterHint && `✍️ ${g.ownLetterTitle} ${g.ownLetterText} ${g.ownLetterLink}: ${urls.ownLetter}`,
     input.recipientKind === "mdb" && `🤝 ${g.meetTitle(fullName)}: ${g.meetText} ${g.meetLink}: ${urls.meet}`,
     showsTrip(input) && `🚆 ${g.tripTitle}: ${g.tripText} ${g.tripLink}: ${urls.trip}`,
     `${g.actionsLink}: ${urls.actions}`,

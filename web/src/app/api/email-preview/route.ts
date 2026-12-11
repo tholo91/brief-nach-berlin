@@ -42,7 +42,7 @@ export async function GET(request: Request) {
     } catch {
       deleteUrl = undefined;
     }
-    // ?locale=en|tr für die Übersetzungen, ?mdb=1 für den MdB-Fall mit Sprechstunden-Tipp.
+    // ?campaign=1 für den Hinweis auf eigene Anliegen, ?locale=en|tr für die Übersetzungen, ?mdb=1 für den MdB-Fall mit Sprechstunden-Tipp.
     const localeParam = url.searchParams.get("locale");
     const locale = localeParam === "en" || localeParam === "tr" ? localeParam : "de";
     const mdb = url.searchParams.get("mdb") === "1"
@@ -53,6 +53,7 @@ export async function GET(request: Request) {
       baseUrl: origin,
       deleteUrl,
       locale,
+      fromCampaign: includeCampaign,
       ...mdb,
     });
     return new NextResponse(wantText ? text : html, {

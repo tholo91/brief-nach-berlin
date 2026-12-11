@@ -28,6 +28,8 @@ export interface BuildFollowupParams {
   // Nur für den Sprechstunden-Link in "Gut zu wissen", wie in der Briefmail.
   plz?: string;
   recipientKind?: SendLetterEmailParams["recipientKind"];
+  // Brief kam aus einer laufenden Kampagne: Hinweis auf eigene Anliegen in "Gut zu wissen".
+  fromCampaign?: boolean;
   // Overrides die Basis-URL für absolute Links und Bild-Assets in der Mail.
   // Default: APP_URL aus config (prod). Für lokale Vorschau im npm run dev:
   // baseUrl: "http://localhost:3000" durchreichen, damit das Foto
@@ -109,6 +111,7 @@ export function buildFollowupHtml(params: BuildFollowupParams): FollowupRender {
     recipientKind: params.recipientKind === "mdb" && !name ? undefined : params.recipientKind,
     politicianId: params.politicianId,
     plz: params.plz,
+    ownLetterHint: params.fromCampaign,
   };
 
   const text = [

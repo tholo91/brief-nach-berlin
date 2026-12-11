@@ -21,6 +21,7 @@ export interface SendFollowupEmailParams {
   politicianId?: number;
   plz?: string;
   recipientKind?: SendLetterEmailParams["recipientKind"];
+  fromCampaign?: boolean;
   // Selber signierter Token wie für die Originalmail. Wir signieren NICHT neu —
   // /feedback erwartet den vollen debug_payload aus dem ursprünglichen Token.
   feedbackToken: string;
@@ -43,6 +44,7 @@ export async function sendFollowupEmail(
       politicianId: params.politicianId,
       plz: params.plz,
       recipientKind: params.recipientKind,
+      fromCampaign: params.fromCampaign,
       locale: params.locale ?? DEFAULT_LOCALE,
       deleteUrl: `${APP_URL}/datenloeschen?t=${createDataDeletionToken(params.recipientEmail)}`,
     });

@@ -505,6 +505,7 @@ export async function POST(req: NextRequest) {
               politicianId: params.politicianId,
               plz: data.plz,
               recipientKind: params.recipientKind,
+              fromCampaign: Boolean(campaign),
               feedbackToken,
               scheduledAt,
             });

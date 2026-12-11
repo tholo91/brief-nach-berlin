@@ -17,24 +17,24 @@ const mdb = {
 describe("Follow-up: Hinweis auf eigene Anliegen", () => {
   it("Kampagnenbrief: Hinweis steht als erster Tipp in html und text", () => {
     const { html, text } = buildFollowupHtml({ ...mdb, fromCampaign: true });
-    const hint = html.indexOf("Was beschäftigt dich noch?");
+    const hint = html.indexOf("Willst du zu einem anderen Thema schreiben?");
     expect(hint).toBeGreaterThan(-1);
     expect(hint).toBeLessThan(html.indexOf("Anna Müller persönlich treffen"));
     expect(html.includes(LINK) || html.includes(LINK_TEXT)).toBe(true);
-    expect(html).toContain("Eigenen Brief schreiben");
-    expect(text).toContain(`Eigenen Brief schreiben: https://`);
+    expect(html).toContain("Neuen Brief starten");
+    expect(text).toContain(`Neuen Brief starten: https://`);
     expect(text).toContain(LINK_TEXT);
   });
 
   it("ohne Kampagne: kein Hinweis", () => {
     const { html, text } = buildFollowupHtml(mdb);
-    expect(html).not.toContain("Was beschäftigt dich noch?");
+    expect(html).not.toContain("Willst du zu einem anderen Thema schreiben?");
     expect(text).not.toContain("eigenes-anliegen");
   });
 
   it("englisch übersetzt", () => {
     const { html } = buildFollowupHtml({ ...mdb, locale: "en", fromCampaign: true });
-    expect(html).toContain("What else is on your mind?");
+    expect(html).toContain("Want to write about another topic?");
   });
 
 });

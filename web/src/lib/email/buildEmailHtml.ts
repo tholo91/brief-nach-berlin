@@ -473,7 +473,7 @@ function goodToKnowUrls(input: GoodToKnowInput, baseUrl: string) {
     meet: `${baseUrl}/aktiv-werden${query}#wahlkreisbuero`,
     trip: `${baseUrl}/bundestag-besuch-kostenlos${query}`,
     actions: `${baseUrl}/aktiv-werden`,
-    ownLetter: `${baseUrl}/?utm_source=followup&utm_medium=email&utm_campaign=eigenes-anliegen#anliegen`,
+    ownLetter: `${baseUrl}/?utm_source=followup&utm_medium=email&utm_campaign=eigenes-anliegen`,
   };
 }
 

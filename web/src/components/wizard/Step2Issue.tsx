@@ -6,6 +6,7 @@ import { VoiceRecorder, type VoiceRecorderState } from "@/components/audio/Voice
 import { useLocale, useUiCopy } from "@/components/i18n/LocaleProvider";
 import { readLandingDraft, writeLandingDraft } from "@/lib/landing-draft";
 import { ISSUE_TEXT_MAX } from "@/lib/validation/wizardSchemas";
+import { looksLikeFinishedLetter } from "@/lib/looksLikeFinishedLetter";
 import { WizardForwardIcon } from "@/components/wizard/WizardForwardIcon";
 import { useTypewriterPlaceholder } from "@/components/wizard/useTypewriterPlaceholder";
 
@@ -252,6 +253,18 @@ export function Step2Issue({
   // used to ellipsize the placeholder so it never wraps on narrow phones.
   const [phWidth, setPhWidth] = useState(0);
   const [phFont, setPhFont] = useState("");
+
+  // Hinweis "kein Brieftext nötig": erscheint ca. 1 Sekunde nach der letzten
+  // Eingabe, wenn das Feld wie ein fertiger Brief aussieht. Kein Schließen, kein State.
+  const [showLetterHint, setShowLetterHint] = useState(false);
+  useEffect(() => {
+    if (!looksLikeFinishedLetter(issueText)) {
+      setShowLetterHint(false);
+      return;
+    }
+    const timer = setTimeout(() => setShowLetterHint(true), 1000);
+    return () => clearTimeout(timer);
+  }, [issueText]);
 
   const charCount = issueText.trim().length;
   const tooShort = charCount < MIN_CHARS;
@@ -672,6 +685,14 @@ export function Step2Issue({
         {voiceUnavailable && (
           <p className="mt-2 font-body text-xs leading-snug text-warmgrau/65">
             {copy.language.turkishTypingNotice}
+          </p>
+        )}
+        {showLetterHint && (
+          <p
+            role="status"
+            className="mt-2 font-body text-xs leading-snug text-warmgrau/65"
+          >
+            Du musst keinen formalen Brieftext schreiben, dein Anliegen schildern reicht. Das Tool schreibt dir den perfekten Entwurf.
           </p>
         )}
       </div>

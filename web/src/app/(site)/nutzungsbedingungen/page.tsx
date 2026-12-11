@@ -60,6 +60,7 @@ export default function Nutzungsbedingungen() {
               Deine Verantwortung
             </h2>
             <p>
+              Das Tool hilft dir nur beim Formulieren, damit du ins Tun kommst.
               Der Brief ist dein Brief. Du entscheidest, was drinsteht, prüfst
               und änderst den Entwurf, schreibst deinen Brief danach von Hand, unterschreibst ihn und
               schickst ihn ab. Die Verantwortung für den Inhalt liegt bei dir.

@@ -2,6 +2,7 @@ import { mistral, MistralStageError, withMistralRetry, MISTRAL_MODELS } from "@/
 import type { GenerateLetterInput, GenerateLetterResult, MdbContext, RecipientLevel } from "@/lib/types/wizard";
 import type { PoliticalLevel } from "@/lib/types/politician";
 import type { Recipient } from "@/lib/lookup/rathausRecipient";
+import { bundestagRolle } from "@/lib/lookup/bundestagRolle";
 import { lowercaseAfterSalutation } from "@/lib/generation/lowercaseAfterSalutation";
 import { findRuleViolations, replaceDashes, ruleRetryDirective } from "@/lib/generation/letterRules";
 import { extractJsonObject, messageText } from "@/lib/mistral-json";
@@ -240,6 +241,12 @@ const BUNDESKANZLER_BITTE_LINE = `2. EINE BITTE: genau ein konkretes Verb plus e
 
 const BUND_MDB_CONTEXT_BLOCK = `MdB-KONTEXT NUTZEN (nur wenn <mdb_kontext> mitgeliefert):
 Wenn ein Ausschuss zum Thema passt, das knapp und natürlich erwähnen ("Gerade als Mitglied des Ausschusses für ... haben Sie hier Einfluss"). Wenn eine jüngste Position zum Thema passt, knapp aufgreifen, ohne sie wörtlich zu zitieren. NIEMALS Ausschüsse, Reden oder Positionen erfinden, die nicht in <mdb_kontext> stehen.`;
+
+const BUND_ROLLE_BLOCK = `ROLLE IM BUNDESTAG (Feld "rolle" im <empfaenger>-Block):
+Richte die Bitte an dem aus, was die Empfängerin/der Empfänger mit dieser Rolle tatsächlich bewirken kann. Erkläre ihr/ihm die eigene Rolle nicht und benenne keine anderen Parteien.
+- Regierungsfraktion: Die Fraktion trägt die Bundesregierung und entscheidet mit. Bitte darum, das Anliegen in Fraktion und Koalition einzubringen und bei der Entscheidung dafür einzutreten. Ein passender Ausschuss ist der Ort, an dem sie/er mitentscheidet ("Als Mitglied des Ausschusses für ... entscheiden Sie hier mit").
+- Opposition: Die Fraktion entscheidet nicht mit, kann aber Druck machen. Bitte darum, das Thema auf die Tagesordnung zu bringen, die Bundesregierung per Anfrage dazu zu befragen oder es öffentlich zu machen. Ein passender Ausschuss ist der Ort, an dem sie/er nachhakt und die Regierung zur Rechenschaft zieht. Schreibe nicht, dass sie/er die Entscheidung trifft oder umsetzt.
+Fehlt das Feld "rolle", ignoriere diesen Abschnitt.`;
 
 const BUND_WAHLKREIS_BLOCK = `WAHLKREIS-BEZUG KONKRET, NICHT NOMINAL:
 Nutze, wenn möglich, Stadtteil, Straße oder Ortsteil aus dem Input ("ich wohne in der Bremer Neustadt"). "Aus dem Wahlkreis Bremen I" nur als Fallback und niemals als allererste Selbstbezeichnung. Echte Bürger benennen sich nicht über die Wahlkreisnummer.`;
@@ -518,6 +525,12 @@ export function buildSystemPrompt(input: GenerateLetterInput): string {
       .replace(`${BUND_MDB_CONTEXT_BLOCK}\n\n`, "");
   }
 
+  const isBundMdbPath =
+    !input.campaignFixedRecipient && !input.bundeskanzler && !input.mdbLater && level === "Bund";
+  if (isBundMdbPath && input.politicians.some((p) => p.level === "Bund" && bundestagRolle(p.party))) {
+    prompt = prompt.replace(BUND_MDB_CONTEXT_BLOCK, `${BUND_MDB_CONTEXT_BLOCK}\n\n${BUND_ROLLE_BLOCK}`);
+  }
+
   if (input.youth) {
     prompt = prompt
       .replace(BUND_PARTEI_HEADER, YOUTH_PARTEI_HEADER)
@@ -684,6 +697,7 @@ export function buildUserPrompt(
         id: p.id,
         name: `${p.title ? p.title + " " : ""}${p.firstName} ${p.lastName}`,
         party: p.party,
+        ...(p.level === "Bund" && bundestagRolle(p.party) ? { rolle: bundestagRolle(p.party) } : {}),
         wahlkreis: p.wahlkreisName,
         level: p.level,
       }));

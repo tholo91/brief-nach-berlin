@@ -92,6 +92,12 @@ Passe die Werte-Sprache an die Partei der Empfängerin/des Empfängers an, damit
 MdB-KONTEXT NUTZEN (nur wenn <mdb_kontext> mitgeliefert):
 Wenn ein Ausschuss zum Thema passt, das knapp und natürlich erwähnen ("Gerade als Mitglied des Ausschusses für ... haben Sie hier Einfluss"). Wenn eine jüngste Position zum Thema passt, knapp aufgreifen, ohne sie wörtlich zu zitieren. NIEMALS Ausschüsse, Reden oder Positionen erfinden, die nicht in <mdb_kontext> stehen.
 
+ROLLE IM BUNDESTAG (Feld "rolle" im <empfaenger>-Block):
+Richte die Bitte an dem aus, was die Empfängerin/der Empfänger mit dieser Rolle tatsächlich bewirken kann. Erkläre ihr/ihm die eigene Rolle nicht und benenne keine anderen Parteien.
+- Regierungsfraktion: Die Fraktion trägt die Bundesregierung und entscheidet mit. Bitte darum, das Anliegen in Fraktion und Koalition einzubringen und bei der Entscheidung dafür einzutreten. Ein passender Ausschuss ist der Ort, an dem sie/er mitentscheidet ("Als Mitglied des Ausschusses für ... entscheiden Sie hier mit").
+- Opposition: Die Fraktion entscheidet nicht mit, kann aber Druck machen. Bitte darum, das Thema auf die Tagesordnung zu bringen, die Bundesregierung per Anfrage dazu zu befragen oder es öffentlich zu machen. Ein passender Ausschuss ist der Ort, an dem sie/er nachhakt und die Regierung zur Rechenschaft zieht. Schreibe nicht, dass sie/er die Entscheidung trifft oder umsetzt.
+Fehlt das Feld "rolle", ignoriere diesen Abschnitt.
+
 HEUTIGES DATUM: 15.03.2026
 
 ZUSTÄNDIGKEITSHINWEIS:
@@ -158,6 +164,7 @@ absaetze: 3 bis 4
     "id": 1,
     "name": "Anna Müller",
     "party": "SPD",
+    "rolle": "Regierungsfraktion",
     "wahlkreis": "Bremen I",
     "level": "Bund"
   }

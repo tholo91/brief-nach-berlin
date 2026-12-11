@@ -4,10 +4,10 @@ milestone: v1.0
 current_phase: 05
 status: verifying
 stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-12-10T17:56:03.702Z"
+last_updated: "2026-12-11T21:31:41.072Z"
 last_activity: 2026-12-08
 last_activity_desc: Quick 261013-wuq lokal implementiert und geprüft; manueller Release offen
-state_head: dda97c363129eaf8d0b13cdeaffab4dac0c40577
+state_head: 39780ce10fbfa3f93237abbf6e56751c1203043e
 progress:
   total_phases: 33
   completed_phases: 4
@@ -49,7 +49,7 @@ Der level-aware E-Mail-Betreff ist dagegen bereits implementiert und getestet; d
 Phase: 05 — EXECUTING
 Plan: 4 of 4
 Status: Phase complete — ready for verification
-Last activity: 2026-12-08 - Completed quick task 261208-jks: SEO-Feinschliff 4 Unterseiten nach Search Console
+Last activity: 2026-12-11 - Completed quick task 261211-v8k: Follow-up-Mail: Hinweis eigenes Anliegen bei Kampagnenbriefen
 
 Progress: [███████░░░] 68%
 
@@ -273,6 +273,7 @@ Recent decisions affecting current work:
 | 261209-jwe | Spendenseite entschlacken | 2026-12-09 | d1f03b6 | [261209-jwe-spendenseite-entschlacken](./quick/261209-jwe-spendenseite-entschlacken/) |
 | 145 | Sachsen-Anhalt: Ministerpräsident Siegmund, altes Kabinett ausgeblendet | 2026-12-08 | 1f081b2 | — |
 | 261210-q0p | Meilenstein-Bild: langer Titel zweizeilig, Motiv sichtbarer | 2026-12-10 | dda97c3 | [261210-q0p-meilenstein-bild-langer-titel-zweizeilig](./quick/261210-q0p-meilenstein-bild-langer-titel-zweizeilig/) |
+| 261211-v8k | Follow-up-Mail: Hinweis eigenes Anliegen bei Kampagnenbriefen | 2026-12-11 | 39780ce | [261211-v8k-follow-up-mail-hinweis-eigenes-anliegen-](./quick/261211-v8k-follow-up-mail-hinweis-eigenes-anliegen-/) |
 
 ## Session Continuity
 

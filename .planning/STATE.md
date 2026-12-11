@@ -49,7 +49,7 @@ Der level-aware E-Mail-Betreff ist dagegen bereits implementiert und getestet; d
 Phase: 05 — EXECUTING
 Plan: 4 of 4
 Status: Phase complete — ready for verification
-Last activity: 2026-12-11 - Completed quick task 261211-v8k: Follow-up-Mail: Hinweis eigenes Anliegen bei Kampagnenbriefen
+Last activity: 2026-12-11 - Completed quick task 261211-vk4: Briefprompt Regierungsfraktion vs. Opposition
 
 Progress: [███████░░░] 68%
 
@@ -274,6 +274,7 @@ Recent decisions affecting current work:
 | 145 | Sachsen-Anhalt: Ministerpräsident Siegmund, altes Kabinett ausgeblendet | 2026-12-08 | 1f081b2 | — |
 | 261210-q0p | Meilenstein-Bild: langer Titel zweizeilig, Motiv sichtbarer | 2026-12-10 | dda97c3 | [261210-q0p-meilenstein-bild-langer-titel-zweizeilig](./quick/261210-q0p-meilenstein-bild-langer-titel-zweizeilig/) |
 | 261211-v8k | Follow-up-Mail: Hinweis eigenes Anliegen bei Kampagnenbriefen | 2026-12-11 | 39780ce | [261211-v8k-follow-up-mail-hinweis-eigenes-anliegen-](./quick/261211-v8k-follow-up-mail-hinweis-eigenes-anliegen-/) |
+| 261211-vk4 | Briefprompt: Regierungsfraktion vs. Opposition | 2026-12-11 | a5676f5 | [261211-vk4-briefprompt-regierung-vs-opposition](./quick/261211-vk4-briefprompt-regierung-vs-opposition/) |
 
 ## Session Continuity
 

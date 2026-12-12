@@ -5,15 +5,18 @@ import { APP_URL, DEFAULT_OG_IMAGES } from "@/lib/config";
 import { Figure } from "@/components/editorial/Figure";
 import { Prose } from "@/components/editorial/Prose";
 import { PullQuote } from "@/components/editorial/PullQuote";
+import { StartLetterCta } from "@/components/editorial/StartLetterCta";
 import { FAQAccordion } from "@/components/FAQAccordion";
 
 const URL_PATH = "/politiker-kontaktieren";
 const PUBLISHED = "2026-11-20";
-const HEADLINE = "Politiker kontaktieren: So erreichst du deine Abgeordneten";
+const MODIFIED = "2026-12-12";
+const HEADLINE =
+  "Politiker kontaktieren und schreiben: So erreichst du deine Abgeordneten";
 const TITLE =
-  "Politiker kontaktieren und anschreiben: alle Wege im Vergleich | Brief-nach-Berlin";
+  "Politiker kontaktieren und schreiben: alle Wege | Brief-nach-Berlin";
 const DESCRIPTION =
-  "Politiker kontaktieren, aber wie? Wer zuständig ist, wie du deine Abgeordneten per PLZ findest, ob Brief, E-Mail oder Telefon mehr wirkt und wie das Anschreiben aufgebaut ist.";
+  "Politiker kontaktieren oder einem Politiker schreiben? So findest du per PLZ deine Abgeordneten, wählst Brief, E-Mail oder Telefon und baust den Brief auf.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -78,7 +81,7 @@ const articleJsonLd = {
   description: DESCRIPTION,
   image: `${APP_URL}/images/letterbox-berlin.webp`,
   datePublished: PUBLISHED,
-  dateModified: PUBLISHED,
+  dateModified: MODIFIED,
   author: { "@type": "Organization", name: "Brief-nach-Berlin" },
   publisher: {
     "@type": "Organization",
@@ -90,6 +93,7 @@ const articleJsonLd = {
   about: [
     { "@type": "Thing", name: "Politiker kontaktieren" },
     { "@type": "Thing", name: "Abgeordnete anschreiben" },
+    { "@type": "Thing", name: "Politiker schreiben" },
   ],
 };
 
@@ -388,6 +392,25 @@ export default function PolitikerKontaktierenPage() {
             </Link>
           </p>
 
+          <h2 className={h2}>
+            Kann ich Politikern schreiben, ohne mich auszukennen?
+          </h2>
+          <p>
+            Ja. Du brauchst eine konkrete Situation aus deinem Leben und einen
+            Wunsch. Politisches Fachwissen brauchst du nicht.
+          </p>
+          <p>
+            Brief-nach-Berlin findet über deine Postleitzahl die zuständigen
+            Personen und entwirft den Brief. Du liest ihn durch, schreibst ihn
+            von Hand ab und schickst ihn los.
+          </p>
+        </Prose>
+
+        <StartLetterCta eyebrow="In drei Minuten zum Entwurf" className="my-10">
+          Anliegen erzählen, PLZ eingeben, Briefentwurf bekommen. Ohne Konto.
+        </StartLetterCta>
+
+        <Prose>
           <h2 className={h2}>An welche Adresse schicke ich den Brief?</h2>
           <p>
             Jedes Mitglied des Bundestags erreichst du in Berlin unter:

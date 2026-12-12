@@ -19,6 +19,8 @@ import * as AbgeordnetenPage from "@/app/(site)/abgeordneten-schreiben/page";
 import * as BesuchPage from "@/app/(site)/bundestag-besuch-kostenlos/page";
 import * as LohntSichPage from "@/app/(site)/lohnt-sich-brief-an-politiker/page";
 import * as WerDarfPage from "@/app/(site)/wer-darf-mdb-schreiben/page";
+import * as PolitikerPage from "@/app/(site)/politiker-kontaktieren/page";
+import * as WieSchreibtPage from "@/app/(site)/wie-schreibt-man-einen-brief-an-einen-abgeordneten/page";
 import * as ExtremePage from "@/app/(site)/was-tun-gegen-extreme-parteien/page";
 import * as AktivWerdenPage from "@/app/(site)/aktiv-werden/page";
 import sitemap from "@/app/sitemap";
@@ -166,5 +168,42 @@ describe("/was-tun-gegen-extreme-parteien", () => {
     expect(sitemap().some((e) => e.url.endsWith("/was-tun-gegen-extreme-parteien"))).toBe(true);
     const html = render(AktivWerdenPage as unknown as PageModule);
     expect(html).toContain('href="/was-tun-gegen-extreme-parteien"');
+  });
+});
+
+describe("/politiker-kontaktieren", () => {
+  const mod = PolitikerPage as unknown as PageModule;
+
+  it("carries the schreiben keyword in title and description within snippet limits", () => {
+    expect(keywordTitle(mod.metadata).startsWith("Politiker kontaktieren")).toBe(true);
+    expect(keywordTitle(mod.metadata)).toContain("schreiben");
+    expect(String(mod.metadata.description)).toMatch(/Politiker(n)? (an)?schreiben/);
+    expectSnippetLimits(mod.metadata);
+  });
+
+  it("renders H1, H2, mid-page CTA and fresh dateModified without dashes", () => {
+    const html = render(mod);
+    expect(html).toMatch(/<h1[^>]*>[^<]*Politiker kontaktieren[^<]*schreiben/);
+    expect(html).toMatch(/<h2[^>]*>[^<]*Politikern schreiben/);
+    expect(hasAnchor(html, "/app", /Brief starten/)).toBe(true);
+    expect(html).toContain("2026-12-12");
+    expect(html).not.toMatch(DASHES);
+  });
+});
+
+describe("inbound links to /politiker-kontaktieren", () => {
+  const pages: [string, PageModule][] = [
+    ["/abgeordneten-schreiben", AbgeordnetenPage as unknown as PageModule],
+    [
+      "/wie-schreibt-man-einen-brief-an-einen-abgeordneten",
+      WieSchreibtPage as unknown as PageModule,
+    ],
+    ["/lohnt-sich-brief-an-politiker", LohntSichPage as unknown as PageModule],
+  ];
+
+  it.each(pages)("%s links with a Politiker schreiben anchor", (_slug, mod) => {
+    const html = render(mod);
+    expect(hasAnchor(html, "/politiker-kontaktieren", /Politiker(n)? (an)?schreiben/)).toBe(true);
+    expect(html).not.toMatch(DASHES);
   });
 });

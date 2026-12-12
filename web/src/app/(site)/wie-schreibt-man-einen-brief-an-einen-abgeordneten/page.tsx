@@ -130,7 +130,7 @@ export default function Page() {
 
           <h2>Wie finde ich den richtigen Abgeordneten?</h2>
           <p>
-            Prüfe zuerst, auf welcher Ebene dein Thema entschieden wird. Eine Postleitzahl allein beantwortet diese Frage noch nicht, sie hilft aber beim Finden des Wahlkreises. Bei Bundestagsthemen ist dein Wahlkreisabgeordneter ein guter erster Kontakt. Bei Landes- und kommunalen Themen brauchst du oft eine andere Adresse.
+            Prüfe zuerst, auf welcher Ebene dein Thema entschieden wird. Eine Postleitzahl allein beantwortet diese Frage noch nicht, sie hilft aber beim Finden des Wahlkreises. Bei Bundestagsthemen ist dein Wahlkreisabgeordneter ein guter erster Kontakt. Bei Landes- und kommunalen Themen brauchst du oft eine andere Adresse. Alle Wege im Überblick findest du unter <Link href="/politiker-kontaktieren" className="text-waldgruen hover:underline">Politiker schreiben und kontaktieren: alle Wege</Link>.
           </p>
           <p>
             Wenn du diese Suche abkürzen möchtest, kannst du bei <Link href="/app" className="text-waldgruen hover:underline">Brief-nach-Berlin kostenlos starten</Link>. Du beschreibst dein Anliegen, gibst deine Postleitzahl ein und bekommst Hilfe beim Finden der zuständigen Abgeordneten. Der Text wird als Vorschlag formuliert, den du selbst prüfen, von Hand schreiben und verschicken kannst.

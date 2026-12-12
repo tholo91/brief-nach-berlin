@@ -265,6 +265,17 @@ export default function LohntSichPage() {
             </li>
           </ul>
 
+          <p>
+            Wie du konkret vorgehst, steht unter{" "}
+            <Link
+              href="/politiker-kontaktieren"
+              className="text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
+            >
+              Politikern schreiben: so gehst du vor
+            </Link>
+            .
+          </p>
+
           <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
             Was es dir selbst bringt
           </h2>

@@ -242,7 +242,15 @@ export default function AbgeordnetenSchreibenPage() {
           </p>
           <p>
             Brief-nach-Berlin findet über deine Postleitzahl automatisch die
-            zuständige Adresse für Bund, Land und Kommune.
+            zuständige Adresse für Bund, Land und Kommune. Wenn du Brief, E-Mail
+            und Telefon abwägen willst, hilft dir{" "}
+            <Link
+              href="/politiker-kontaktieren"
+              className="text-waldgruen hover:underline"
+            >
+              Politiker anschreiben: alle Wege im Vergleich
+            </Link>
+            .
           </p>
 
           <h2

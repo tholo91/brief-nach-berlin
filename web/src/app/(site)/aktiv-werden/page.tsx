@@ -237,6 +237,15 @@ export default function AktivWerdenPage() {
               </Link>
             </p>
             <p>
+              Wenn dir extreme Parteien Sorgen machen:{" "}
+              <Link
+                href="/was-tun-gegen-extreme-parteien"
+                className="text-waldgruen hover:underline"
+              >
+                Was tun gegen extreme Parteien?
+              </Link>
+            </p>
+            <p>
               Oder:{" "}
               <Link
                 href="/lohnt-sich-brief-an-politiker"

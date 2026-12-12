@@ -19,6 +19,9 @@ import * as AbgeordnetenPage from "@/app/(site)/abgeordneten-schreiben/page";
 import * as BesuchPage from "@/app/(site)/bundestag-besuch-kostenlos/page";
 import * as LohntSichPage from "@/app/(site)/lohnt-sich-brief-an-politiker/page";
 import * as WerDarfPage from "@/app/(site)/wer-darf-mdb-schreiben/page";
+import * as ExtremePage from "@/app/(site)/was-tun-gegen-extreme-parteien/page";
+import * as AktivWerdenPage from "@/app/(site)/aktiv-werden/page";
+import sitemap from "@/app/sitemap";
 
 const DASHES = /[\u2013\u2014]/;
 
@@ -116,5 +119,52 @@ describe("/lohnt-sich-brief-an-politiker", () => {
     const html = render(mod);
     expect(html).toContain('href="/stats"');
     expect(html).not.toMatch(DASHES);
+  });
+});
+
+function hasAnchor(html: string, href: string, text: RegExp): boolean {
+  const re = new RegExp(
+    `<a [^>]*href="${href}"[^>]*>(?:(?!</a>)[\\s\\S])*?${text.source}`,
+    text.flags,
+  );
+  return re.test(html);
+}
+
+describe("/was-tun-gegen-extreme-parteien", () => {
+  const mod = ExtremePage as unknown as PageModule;
+
+  it("leads with the search question within snippet limits", () => {
+    expect(keywordTitle(mod.metadata).startsWith("Was tun gegen extreme Parteien?")).toBe(true);
+    expectSnippetLimits(mod.metadata);
+  });
+
+  it("renders H1, JSON-LD, CTA to the wizard and internal links", () => {
+    const html = render(mod);
+    expect(html).toMatch(/<h1[^>]*>[^<]*Was tun gegen extreme Parteien/);
+    expect(html).toContain('"@type":"FAQPage"');
+    expect(html).toContain('"@type":"Article"');
+    expect(hasAnchor(html, "/app", /Brief starten/)).toBe(true);
+    expect(html).toContain('href="/was-tun-gegen-politische-ohnmacht"');
+    expect(html).toContain('href="/aktiv-werden"');
+    expect(html).toContain('href="/politiker-kontaktieren"');
+  });
+
+  it("stays party-politically neutral", () => {
+    const html = render(mod);
+    expect(html).not.toMatch(/\b(AfD|CDU|CSU|SPD|FDP|BSW|NPD)\b/);
+    expect(html).not.toMatch(/\b(Grünen?|Linken?|Freie Wähler|Werteunion)\b/);
+    expect(html).not.toMatch(/(rechts|links)(extrem|radikal|popul)/i);
+  });
+
+  it("speaks as a solo project without dashes", () => {
+    const html = render(mod);
+    expect(html).not.toMatch(/\b(wir|uns|unser\w*)\b/i);
+    expect(html).not.toMatch(DASHES);
+  });
+
+  it("is listed in the sitemap and linked from /aktiv-werden", () => {
+    expect(sitemap().some((e) => e.url.endsWith("/was-tun-gegen-extreme-parteien"))).toBe(true);
+    const html = render(AktivWerdenPage as unknown as PageModule);
+    expect(html).toContain('href="/was-tun-gegen-extreme-parteien"');
   });
 });

@@ -122,7 +122,12 @@ type AlternativeKey =
   | "searching"
   | "countLine"
   | "constituencyLine"
-  | "more";
+  | "more"
+  | "adoptiveAfdOnlyToggle"
+  | "adoptiveNoMdbTitle"
+  | "adoptiveLead"
+  | "adoptiveBadge"
+  | "adoptiveGroupAria";
 
 type RathausKey =
   | "officialHeading"
@@ -383,6 +388,13 @@ const de: WizardCopy = {
     countLine: "{count} von {total} Personen",
     constituencyLine: "Wahlkreis {id} · {name}",
     more: "Weitere anzeigen",
+    adoptiveAfdOnlyToggle:
+      "In deinem Wahlkreis sitzen nur Abgeordnete einer Partei. Lieber jemandem aus dem Nachbarwahlkreis schreiben?",
+    adoptiveNoMdbTitle: "Abgeordnete aus deiner Nachbarschaft",
+    adoptiveLead:
+      "Das ist nicht direkt dein Wahlkreis, aber diese Abgeordneten kommen aus deiner Nähe und können dein Anliegen genauso im Bundestag einbringen.",
+    adoptiveBadge: "Nachbarwahlkreis",
+    adoptiveGroupAria: "Abgeordnete aus Nachbarwahlkreisen",
   },
   rathaus: {
     officialHeading: "Amtliche Postanschrift",
@@ -571,6 +583,13 @@ const en: WizardCopy = {
     countLine: "{count} of {total} people",
     constituencyLine: "Constituency {id} · {name}",
     more: "Show more",
+    adoptiveAfdOnlyToggle:
+      "Your constituency is only represented by members of one party. Would you rather write to someone from a neighbouring constituency?",
+    adoptiveNoMdbTitle: "Members of parliament from your neighbourhood",
+    adoptiveLead:
+      "This is not directly your constituency, but these members of parliament are from your area and can raise your concern in the Bundestag just as well.",
+    adoptiveBadge: "Neighbouring constituency",
+    adoptiveGroupAria: "Members of parliament from neighbouring constituencies",
   },
   rathaus: {
     officialHeading: "Official postal address",
@@ -759,6 +778,13 @@ const tr: WizardCopy = {
     countLine: "{count} / {total} kişi",
     constituencyLine: "Seçim bölgesi {id} · {name}",
     more: "Daha fazla gösterin",
+    adoptiveAfdOnlyToggle:
+      "Seçim bölgenizde yalnızca tek bir partinin milletvekilleri var. Bunun yerine komşu bir seçim bölgesindeki birine yazmak ister misiniz?",
+    adoptiveNoMdbTitle: "Çevrenizden milletvekilleri",
+    adoptiveLead:
+      "Burası doğrudan sizin seçim bölgeniz değil, ancak bu milletvekilleri yakın çevrenizden ve konunuzu Bundestag'da aynı şekilde gündeme getirebilir.",
+    adoptiveBadge: "Komşu seçim bölgesi",
+    adoptiveGroupAria: "Komşu seçim bölgelerinden milletvekilleri",
   },
   rathaus: {
     officialHeading: "Resmi posta adresi",

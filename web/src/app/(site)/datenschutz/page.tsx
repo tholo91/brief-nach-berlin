@@ -186,6 +186,21 @@ export default function Datenschutz() {
               </a>
               , ODbL 1.0.
             </p>
+            <p className="mt-2 text-sm">
+              Wahlkreisgeometrien: &copy; Die Bundeswahlleiterin,
+              Statistisches Bundesamt, Wiesbaden 2024, Wahlkreiskarte für die
+              Wahl zum 21. Deutschen Bundestag; Grundlage der Geoinformationen
+              &copy; Geobasis-DE / BKG 2024,{" "}
+              <a
+                href="https://www.govdata.de/dl-de/by-2-0"
+                className="underline"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                dl-de/by-2-0
+              </a>
+              .
+            </p>
           </div>
 
           <div>

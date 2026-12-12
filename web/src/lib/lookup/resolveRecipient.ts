@@ -14,6 +14,7 @@ import {
   getBundeskanzlerRecipient,
   isBundeskanzlerCampaignSlug,
 } from "./bundeskanzlerRecipient";
+import { findAdoptiveBundestag, type AdoptionReason } from "./adoptiveBundestag";
 import { getLandesregierungRecipient } from "./landesregierungRecipient";
 import { getLandesministerRecipient } from "./landesministerRecipient";
 import type { CampaignFixedRecipientRecipient } from "./campaignFixedRecipient";
@@ -24,6 +25,8 @@ export type ResolveRecipientResult =
       recipient: Recipient;
       availableCount: number;
       relation: RecipientRelation;
+      /** Nur Bund-MdB-Pfad: Adoptiv-MdB aus Nachbarwahlkreis (serverseitig abgeleitet). */
+      adoption?: AdoptionReason;
     }
   | { ok: false; reason: "not_found" | "kommune_not_applicable" };
 
@@ -87,13 +90,19 @@ export function resolveRecipientSelection(
       : getAllBundestagPoliticians();
     const match = politicians.find((p) => p.id === selection.selectedPoliticianId);
     if (!match) return { ok: false, reason: "not_found" };
+    const isLocal = localPoliticians.some((politician) => politician.id === match.id);
+    // Adoptiv-Flag nie vom Client: nur aus PLZ + gewählter ID, nie bei Kampagnen
+    let adoption: AdoptionReason | undefined;
+    if (!isCampaign && !isLocal) {
+      const suggestion = findAdoptiveBundestag(plz);
+      if (suggestion?.politicians.some((p) => p.id === match.id)) adoption = suggestion.reason;
+    }
     return {
       ok: true,
       recipient: { ...match, kind: "mdb" },
       availableCount: politicians.length,
-      relation: localPoliticians.some((politician) => politician.id === match.id)
-        ? "local"
-        : "outside_constituency",
+      relation: isLocal ? "local" : "outside_constituency",
+      ...(adoption ? { adoption } : {}),
     };
   }
 

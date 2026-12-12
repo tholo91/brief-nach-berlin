@@ -12,6 +12,7 @@ import type {
   MdlRecipient,
   RathausRecipient,
 } from "@/lib/lookup/rathausRecipient";
+import type { Politician } from "@/lib/types/politician";
 import type { LandesministerRecipient } from "@/lib/lookup/landesministerRecipient";
 import type { LandesregierungRecipient } from "@/lib/lookup/landesregierungRecipient";
 import { getLandesregierungRecipient } from "@/lib/lookup/landesregierungRecipient";
@@ -28,6 +29,7 @@ import { formatPartyShort } from "@/lib/formatParty";
 import { formatSourceStand } from "@/lib/formatSourceStand";
 import { rathausSearchUrl } from "@/lib/lookup/recipientEnvelope";
 import { RathausCandidateList, RathausSearchButton } from "./RathausHinweise";
+import { AdoptiveRecipientHint } from "./AdoptiveRecipientHint";
 import {
   FOUNDER_EMAIL,
   FOUNDER_FEEDBACK_URL,
@@ -288,6 +290,12 @@ export function Step3Success({
     result && "disambiguationNeeded" in result && result.disambiguationNeeded
       ? result.campaignTargetCount ?? politicians.length
       : politicians.length;
+
+  // Adoptiv-MdB (nur normaler Flow, nie bei Kampagnen)
+  const adoptiveSuggestion =
+    result && "disambiguationNeeded" in result && result.disambiguationNeeded && !campaignSlug
+      ? result.adoptiveBundestag ?? null
+      : null;
 
   const hasNoLocalMdb =
     selectedLevel === "Bund" && politicians.length === 0 && !bundeskanzler;
@@ -552,6 +560,14 @@ export function Step3Success({
       } as MdbRecipient | MdlRecipient;
       setAlternativePolitician(recipient);
       handleCardSelect(recipient.id);
+    },
+    [handleCardSelect]
+  );
+
+  const handleAdoptiveSelect = useCallback(
+    (politician: Politician) => {
+      setAlternativePolitician({ ...politician, kind: "mdb" } as MdbRecipient);
+      handleCardSelect(politician.id);
     },
     [handleCardSelect]
   );
@@ -2224,6 +2240,14 @@ export function Step3Success({
           !bundeskanzler &&
           selectedLevel === "Bund" && (
             <div className={politicians.length > 0 ? "mt-5" : "mt-6"}>
+              {adoptiveSuggestion && (
+                <AdoptiveRecipientHint
+                  reason={adoptiveSuggestion.reason}
+                  politicians={adoptiveSuggestion.politicians}
+                  selectedId={alternativePolitician?.kind === "mdb" ? selectedPoliticianId : null}
+                  onSelect={handleAdoptiveSelect}
+                />
+              )}
               {politicians.length > 0 && (
                 <button
                   type="button"

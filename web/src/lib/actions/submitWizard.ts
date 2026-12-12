@@ -44,6 +44,7 @@ import {
 import { DEFAULT_LETTER_LENGTH } from "@/lib/config";
 import { getLandesregierungRecipient } from "@/lib/lookup/landesregierungRecipient";
 import { getCampaignFixedRecipient } from "@/lib/lookup/campaignFixedRecipient";
+import { findAdoptiveBundestag } from "@/lib/lookup/adoptiveBundestag";
 import {
   campaignAllowedPoliticianIds,
   campaignBackupRecipient,
@@ -381,6 +382,10 @@ export async function submitWizardAction(
       });
     }
 
+    // Adoptiv-MdB: nur normaler Flow (keine Kampagne, kein Schulmodus)
+    const adoptiveBundestag =
+      !data.campaign?.slug && !schoolRecipient ? findAdoptiveBundestag(data.plz) : null;
+
     // 4. Always route through the politician picker. Even for a single
     // Wahlkreis there are typically 4-5 candidates (1 Direktmandat + list
     // candidates) and the user benefits from being able to (a) see who
@@ -401,6 +406,7 @@ export async function submitWizardAction(
       ...(campaignTarget ? { campaignTargetLevel: campaignTarget.targetLevel } : {}),
       ...(featuredRecipient ? { featuredRecipient } : {}),
       ...(schoolRecipient ? { schoolRecipient } : {}),
+      ...(adoptiveBundestag ? { adoptiveBundestag } : {}),
       ...(campaignEnded ? { campaignEnded: true as const } : {}),
     };
   } catch (error) {

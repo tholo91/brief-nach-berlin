@@ -2,6 +2,7 @@ import { mistral, MistralStageError, withMistralRetry, MISTRAL_MODELS } from "@/
 import type { GenerateLetterInput, GenerateLetterResult, MdbContext, RecipientLevel } from "@/lib/types/wizard";
 import type { PoliticalLevel } from "@/lib/types/politician";
 import type { Recipient } from "@/lib/lookup/rathausRecipient";
+import type { AdoptionReason } from "@/lib/lookup/adoptiveBundestag";
 import { bundestagRolle } from "@/lib/lookup/bundestagRolle";
 import { lowercaseAfterSalutation } from "@/lib/generation/lowercaseAfterSalutation";
 import { findRuleViolations, replaceDashes, ruleRetryDirective } from "@/lib/generation/letterRules";
@@ -253,6 +254,19 @@ Nutze, wenn möglich, Stadtteil, Straße oder Ortsteil aus dem Input ("ich wohne
 
 const OUTSIDE_CONSTITUENCY_BLOCK = `WAHLKREIS-BEZUG BEI NICHTLOKALER PERSON (nicht verhandelbar):
 Die ausgewählte Person vertritt NICHT den Wahlkreis des Absenders. Behaupte niemals, sie sei die zuständige, lokale oder direkt gewählte Vertretung des Absenders. Ein Ort aus dem <transkript> darf als Lebensrealität des Absenders genannt werden, aber nie als gemeinsame Wahlkreisbeziehung.`;
+
+function adoptionBlock(reason: AdoptionReason): string {
+  const sentence =
+    reason === "afd_only"
+      ? "Mein Wahlkreis ist nur durch die AfD vertreten, deshalb schreibe ich Ihnen."
+      : "Mein Wahlkreis hat derzeit kein eigenes Mandat im Bundestag, deshalb wende ich mich an Sie als Vertretung aus dem Nachbarwahlkreis.";
+  const situation =
+    reason === "afd_only"
+      ? "Der Absender schreibt bewusst an eine Person aus einem Nachbarwahlkreis."
+      : "Der Wahlkreis des Absenders hat derzeit kein eigenes Mandat im Bundestag. Der Absender schreibt bewusst an eine Person aus einem Nachbarwahlkreis.";
+  return `ADOPTIV-ABGEORDNETE (nicht verhandelbar):
+${situation} Übernimm diesen Satz wörtlich in den ersten Absatz: „${sentence}“ Bleib bei dieser sachlichen Begründung, ohne sie zu kommentieren oder zu bewerten.`;
+}
 
 const MDB_LATER_ZUSTAENDIGKEIT_BLOCK = `ZUSTÄNDIGKEITSHINWEIS:
 Der konkrete Empfänger steht noch nicht fest. Der Entwurf richtet sich allgemein an ein Mitglied des Deutschen Bundestages. Behaupte keine persönliche, parteipolitische, Ausschuss- oder Wahlkreisbeziehung und erfinde keine Zuständigkeit.`;
@@ -538,7 +552,11 @@ export function buildSystemPrompt(input: GenerateLetterInput): string {
   }
 
   if (input.recipientRelation === "outside_constituency") {
-    prompt = prompt.replace(BUND_WAHLKREIS_BLOCK, OUTSIDE_CONSTITUENCY_BLOCK);
+    const adoption =
+      input.recipientAdoption && isBundMdbPath
+        ? `\n\n${adoptionBlock(input.recipientAdoption)}`
+        : "";
+    prompt = prompt.replace(BUND_WAHLKREIS_BLOCK, `${OUTSIDE_CONSTITUENCY_BLOCK}${adoption}`);
   }
 
   if (

@@ -10,6 +10,7 @@ import type { LandesregierungRecipient } from "@/lib/lookup/landesregierungRecip
 import type { LandesministerRecipient } from "@/lib/lookup/landesministerRecipient";
 import type { BundeskanzlerRecipient } from "@/lib/lookup/bundeskanzlerRecipient";
 import type { CampaignFixedRecipientRecipient } from "@/lib/lookup/campaignFixedRecipient";
+import type { AdoptionReason, AdoptiveBundestagSuggestion } from "@/lib/lookup/adoptiveBundestag";
 import type { LetterLength } from "@/lib/config";
 import type { Locale } from "@/lib/i18n/locale";
 import type { TopicSignal } from "@/lib/topics/topicTaxonomy";
@@ -130,6 +131,8 @@ export interface GenerateLetterInput {
   campaignFixedRecipient?: CampaignFixedRecipientRecipient;
   /** Serverseitig abgeleitete Beziehung zwischen PLZ und Empfänger. */
   recipientRelation?: RecipientRelation;
+  /** Serverseitig abgeleitet: Adoptiv-MdB aus Nachbarwahlkreis, Grund für den Erklärsatz im Brief. */
+  recipientAdoption?: AdoptionReason;
   /**
    * Gesetzt, wenn der User bewusst eine andere Ebene als die empfohlene
    * gewählt hat — der Brief macht den Kompetenz-Mismatch transparent.
@@ -196,6 +199,8 @@ export type WizardActionResult =
       featuredRecipient?: BundeskanzlerRecipient;
       /** Nur im Schulmodus: fester Empfänger statt Personenauswahl. */
       schoolRecipient?: SchoolRecipientPayload;
+      /** Bund, nur normaler Flow: MdBs aus Nachbarwahlkreisen, wenn der eigene Wahlkreis nur AfD oder kein Mandat hat. */
+      adoptiveBundestag?: AdoptiveBundestagSuggestion;
     }
   | { error: "generation_failed"; message: string }
   | { error: "plz_not_found"; message: string }

@@ -375,6 +375,7 @@ export async function POST(req: NextRequest) {
         recipient.kind === "bundeskanzler" ? recipient : undefined,
       mdbLater: recipient.kind === "mdb_later" ? recipient : undefined,
       recipientRelation: resolved.relation,
+      recipientAdoption: resolved.adoption,
       mismatchRecommendedLevel,
       preclassifiedTopic: campaign?.topic,
       fromCampaign: !!campaign,

@@ -10,6 +10,11 @@
  * Run:    npm run fetch:politicians
  * Output: web/data/politicians-cache.json
  * Source: https://www.abgeordnetenwatch.de/api/v2 (CC0, no auth)
+ *
+ * Note: neighbouring constituencies for Adoptiv-MdBs come from
+ * web/data/wahlkreis-nachbarn.json (scripts/build-wahlkreis-nachbarn.ts). That
+ * order is purely geometric: do NOT rebuild it after a politician refresh.
+ * Eligibility (party, mandate) is decided at runtime from politicians-cache.json.
  */
 
 import * as fs from "fs";

@@ -6,14 +6,15 @@ import { FAQAccordion } from "@/components/FAQAccordion";
 import { PullQuote } from "@/components/editorial/PullQuote";
 import { FactCallout } from "@/components/editorial/FactCallout";
 import { Figure } from "@/components/editorial/Figure";
+import { StartLetterCta } from "@/components/editorial/StartLetterCta";
 
 const URL_PATH = "/was-tun-gegen-politische-ohnmacht";
 const PUBLISHED = "2026-05-19";
-const MODIFIED = "2026-09-09";
+const MODIFIED = "2026-12-12";
 const TITLE =
   "Was tun gegen politische Ohnmacht? Sechs konkrete Schritte | Brief-nach-Berlin";
 const DESCRIPTION =
-  "Politisch ohnmächtig fühlen, aber nicht wissen, was du konkret tun kannst? Sechs demokratische Schritte, mit dem persönlichen Brief als niedrigschwelligem Einstieg.";
+  "Politisch ohnmächtig oder von den Nachrichten überfordert? Sechs demokratische Schritte, mit dem persönlichen Brief als niedrigschwelligem Einstieg.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -50,6 +51,10 @@ const faqs = [
   {
     q: "Ich habe schon mal geschrieben und nichts gehört. Bringt das was?",
     a: "Eine ausbleibende Antwort beweist nicht, dass dein Brief ignoriert wurde. Eine Antwort ist aber relevant: Forschung deutet darauf hin, dass erlebte Reaktion das Verhältnis zur konkret antwortenden politischen Vertretung verbessern kann. Wenn du nichts hörst, kannst du nach einigen Wochen freundlich im Wahlkreisbüro nachfragen.",
+  },
+  {
+    q: "Die Nachrichten überfordern mich. Was kann ich tun?",
+    a: "Die Sängerin und Bürgerrechtsaktivistin Joan Baez sagte: „Action is the antidote to despair.“ Auf Deutsch: Handeln ist das Gegenmittel gegen Verzweiflung. Such dir ein einziges Thema aus den Nachrichten, das dein Leben berührt, und mach daraus einen kleinen, konkreten Schritt. Ein handgeschriebener Brief an deine Abgeordnete oder deinen Abgeordneten ist so ein Schritt. Das ist keine Therapie, aber ein Weg vom Zuschauen ins Tun.",
   },
   {
     q: "Welcher Schritt ist der einfachste Einstieg?",
@@ -121,7 +126,7 @@ export default function OhnmachtPage() {
           kann. Der erste Hebel darf klein sein.
         </p>
         <p className="font-typewriter text-xs uppercase tracking-widest text-warmgrau/50 mb-12">
-          8 Minuten Lesezeit
+          9 Minuten Lesezeit
         </p>
 
         <Prose>
@@ -179,6 +184,40 @@ export default function OhnmachtPage() {
             source="Bundestag, Wahlperiode 21"
           />
 
+          <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
+            Nachrichten überfordern mich: Was kann ich tun?
+          </h2>
+          <p>
+            Eine Schlagzeile folgt auf die nächste. Alles passiert weit weg,
+            und zu keiner gibt es einen Schritt, den du selbst gehen könntest.
+            Genau dort beginnt das Gedankenkarussell: Du liest weiter, fühlst
+            dich schlechter und tust trotzdem nichts.
+          </p>
+
+          <PullQuote attribution="Joan Baez, Sängerin und Bürgerrechtsaktivistin">
+            Action is the antidote to despair.
+          </PullQuote>
+
+          <p>
+            Auf Deutsch: „Handeln ist das Gegenmittel gegen Verzweiflung.“
+            Ein kleiner Schritt hilft, weil er aus einer diffusen Sorge eine
+            Aufgabe mit einem Ende macht. Du suchst dir ein Thema aus, eine
+            Person, einen Abend. Das ist ein Gedanke aus der Alltagserfahrung,
+            kein wissenschaftlicher Befund und keine Therapie.
+          </p>
+          <p>
+            Ein handgeschriebener Brief ist so ein Schritt: ein Thema aus den
+            Nachrichten, das dein Leben berührt, deine Abgeordnete oder dein
+            Abgeordneter, eine Seite von Hand.
+          </p>
+        </Prose>
+
+        <StartLetterCta eyebrow="Ein kleiner Schritt für heute" className="my-10">
+          Such dir ein Thema, das dich beschäftigt, und mach daraus einen
+          Brief an die richtige Person.
+        </StartLetterCta>
+
+        <Prose>
           <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
             Sechs Dinge, die du diese Woche tun kannst
           </h2>
@@ -454,6 +493,14 @@ export default function OhnmachtPage() {
                 className="font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
               >
                 Was du sonst noch tun kannst
+              </Link>
+            </li>
+            <li>
+              <Link
+                href="/was-tun-gegen-extreme-parteien"
+                className="font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
+              >
+                Was tun gegen extreme Parteien?
               </Link>
             </li>
           </ul>

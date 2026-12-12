@@ -21,6 +21,7 @@ import * as LohntSichPage from "@/app/(site)/lohnt-sich-brief-an-politiker/page"
 import * as WerDarfPage from "@/app/(site)/wer-darf-mdb-schreiben/page";
 import * as PolitikerPage from "@/app/(site)/politiker-kontaktieren/page";
 import * as WieSchreibtPage from "@/app/(site)/wie-schreibt-man-einen-brief-an-einen-abgeordneten/page";
+import * as OhnmachtPage from "@/app/(site)/was-tun-gegen-politische-ohnmacht/page";
 import * as ExtremePage from "@/app/(site)/was-tun-gegen-extreme-parteien/page";
 import * as AktivWerdenPage from "@/app/(site)/aktiv-werden/page";
 import sitemap from "@/app/sitemap";
@@ -204,6 +205,27 @@ describe("inbound links to /politiker-kontaktieren", () => {
   it.each(pages)("%s links with a Politiker schreiben anchor", (_slug, mod) => {
     const html = render(mod);
     expect(hasAnchor(html, "/politiker-kontaktieren", /Politiker(n)? (an)?schreiben/)).toBe(true);
+    expect(html).not.toMatch(DASHES);
+  });
+});
+
+describe("/was-tun-gegen-politische-ohnmacht", () => {
+  const mod = OhnmachtPage as unknown as PageModule;
+
+  it("has the news overwhelm section with the attributed Baez quote", () => {
+    const html = render(mod);
+    expect(html).toContain("Joan Baez");
+    expect(html).toContain("Action is the antidote to despair");
+    expect(html).toContain("Handeln ist das Gegenmittel gegen Verzweiflung");
+    expect(html).toMatch(/<h2[^>]*>[^<]*Nachrichten/);
+    expect(hasAnchor(html, "/app", /Brief starten/)).toBe(true);
+  });
+
+  it("feeds the new FAQ entry into the FAQPage JSON-LD and links the extreme parties page", () => {
+    const html = render(mod);
+    expect(html).toMatch(/"@type":"Question","name":"[^"]*Nachrichten/);
+    expect(html).toContain('href="/was-tun-gegen-extreme-parteien"');
+    expect(html).toContain('"dateModified":"2026-12-12"');
     expect(html).not.toMatch(DASHES);
   });
 });

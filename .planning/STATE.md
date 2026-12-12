@@ -275,6 +275,7 @@ Recent decisions affecting current work:
 | 261210-q0p | Meilenstein-Bild: langer Titel zweizeilig, Motiv sichtbarer | 2026-12-10 | dda97c3 | [261210-q0p-meilenstein-bild-langer-titel-zweizeilig](./quick/261210-q0p-meilenstein-bild-langer-titel-zweizeilig/) |
 | 261211-v8k | Follow-up-Mail: Hinweis eigenes Anliegen bei Kampagnenbriefen | 2026-12-11 | 39780ce | [261211-v8k-follow-up-mail-hinweis-eigenes-anliegen-](./quick/261211-v8k-follow-up-mail-hinweis-eigenes-anliegen-/) |
 | 261211-vk4 | Briefprompt: Regierungsfraktion vs. Opposition | 2026-12-11 | a5676f5 | [261211-vk4-briefprompt-regierung-vs-opposition](./quick/261211-vk4-briefprompt-regierung-vs-opposition/) |
+| 261212-k3a | Brief anpassen: Anrede nicht doppelt/weg, Kürzung aus Freitext | 2026-12-12 | 37b136c | [261212-k3a-brief-anpassen-anrede-und-kuerzung](./quick/261212-k3a-brief-anpassen-anrede-und-kuerzung/) |
 
 ## Session Continuity
 

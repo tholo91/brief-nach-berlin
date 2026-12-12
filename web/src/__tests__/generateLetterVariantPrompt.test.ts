@@ -47,6 +47,7 @@ describe("letter variant prompt", () => {
     const prompt = buildVariantUserPrompt({
       originalLetter: "Sehr geehrte Frau Mustermann,\n\nbitte setzen Sie sich für sichere Radwege ein.\n\nMit freundlichen Grüßen,\nMax",
       toneLevel: 4,
+      letterLength: "1",
       changeRequest: "Bitte sachlicher und kürzer.",
     });
 
@@ -228,5 +229,44 @@ describe("Eigene Stimme bleibt", () => {
 
   it("contains no em or en dash characters", () => {
     expect(VARIANT_SYSTEM_PROMPT).not.toMatch(/[—–]/);
+  });
+});
+
+describe("Anrede und Kürzung beim Anpassen (HeySpeak 12/2026)", () => {
+  const body = (n: number, w = "Radweg") => Array.from({ length: n }, (_, i) => `${w}${i}`).join(" ");
+  const mockLetter = (letter: string) =>
+    (mistral.chat.complete as jest.Mock).mockResolvedValueOnce({
+      choices: [{ message: { content: JSON.stringify({ preservation_check: "ok", letter }) } }],
+    });
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it("ersetzt eine leicht veränderte Anrede statt sie doppelt zu setzen", async () => {
+    mockLetter(`Sehr geehrter Herr Müller,\n\n${body(210, "Neu")}\n\nMit freundlichen Grüßen\nMax`);
+    const result = await generateLetterVariant({
+      originalLetter: `Sehr geehrter Herr Dr. Müller,\n\n${body(210)}\n\nMit freundlichen Grüßen\nMax`,
+      toneLevel: 1,
+    });
+    expect(result.letter.match(/Sehr geehrter/g)).toHaveLength(1);
+    expect(result.letter.startsWith("Sehr geehrter Herr Dr. Müller,")).toBe(true);
+  });
+
+  it("schützt die Anrede auch, wenn davor Ort und Datum stehen", async () => {
+    mockLetter(`${body(210, "Neu")}\n\nMit freundlichen Grüßen\nMax`);
+    const result = await generateLetterVariant({
+      originalLetter: `Schwarzenbek, 12.12.2026\n\nSehr geehrte Frau Schmidt,\n\n${body(210)}\n\nMit freundlichen Grüßen\nMax`,
+      toneLevel: 1,
+    });
+    expect(result.letter.startsWith("Sehr geehrte Frau Schmidt,")).toBe(true);
+  });
+
+  it("macht den Brief kürzer, wenn der Freitext das verlangt und keine Länge gewählt wurde", () => {
+    const prompt = buildVariantUserPrompt({ originalLetter: body(230), changeRequest: "Bitte deutlich kürzen" });
+    expect(prompt).toContain("deutlich kürzer als bisher, also 138 bis 184 Wörter");
+  });
+
+  it("hält sich an eine ausdrücklich gewählte Länge", () => {
+    const prompt = buildVariantUserPrompt({ originalLetter: body(230), changeRequest: "kürzer", letterLength: "1" });
+    expect(prompt).not.toContain("deutlich kürzer als bisher");
   });
 });

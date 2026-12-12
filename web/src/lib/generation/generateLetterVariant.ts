@@ -70,13 +70,41 @@ Antworte ausschließlich im JSON-Format:
   "letter": "<vollständiger umformulierter Brief>"
 }`;
 
+const SHORTER_REQUEST = /k(ü|ue)rz|knapper|zu lang/i;
+
+interface TargetWindow {
+  lengthKey: LetterLength;
+  minWords: number;
+  maxWords: number;
+  lengthPhrase: string;
+  custom: boolean;
+}
+
+/** Wortfenster für die Variante. Wünscht der Freitext "kürzer" und wurde keine Länge gewählt, wird der Brief spürbar kürzer. */
+export function resolveTargetWindow(input: GenerateLetterVariantInput): TargetWindow {
+  const originalWordCount = countWords(input.originalLetter);
+  const lengthKey = input.letterLength ?? letterLengthFromWordCount(originalWordCount);
+  if (input.wordWindow) {
+    return { lengthKey, minWords: input.wordWindow.min, maxWords: input.wordWindow.max, lengthPhrase: "etwa so lang wie bisher", custom: true };
+  }
+  if (!input.letterLength && SHORTER_REQUEST.test(input.changeRequest ?? "")) {
+    return {
+      lengthKey,
+      minWords: Math.round(originalWordCount * 0.6),
+      maxWords: Math.round(originalWordCount * 0.8),
+      lengthPhrase: "deutlich kürzer als bisher",
+      custom: true,
+    };
+  }
+  const { min, max, label } = LETTER_LENGTHS[lengthKey];
+  return { lengthKey, minWords: min, maxWords: max, lengthPhrase: label, custom: false };
+}
+
 export function buildVariantUserPrompt(input: GenerateLetterVariantInput): string {
   const toneLevel = input.toneLevel ?? 3;
   const changeRequest = input.changeRequest?.trim();
   const originalWordCount = countWords(input.originalLetter);
-  const lengthKey = input.letterLength ?? letterLengthFromWordCount(originalWordCount);
-  const { min: minWords, max: maxWords } = input.wordWindow ?? LETTER_LENGTHS[lengthKey];
-  const lengthPhrase = input.wordWindow ? "etwa so lang wie bisher" : LETTER_LENGTHS[lengthKey].label;
+  const { minWords, maxWords, lengthPhrase } = resolveTargetWindow(input);
 
   return `<tonalitaet>
 ${tonalityBlock(toneLevel)}
@@ -100,9 +128,17 @@ interface ParsedVariant {
   letter: string;
 }
 
-function extractSalutation(text: string): string | undefined {
-  const firstLine = text.trim().split(/\r?\n/).map((line) => line.trim()).find(Boolean);
-  return firstLine && /^Sehr geehrte|^Sehr geehrter|^Guten Tag/i.test(firstLine) ? firstLine : undefined;
+const SALUTATION_LINE = /^(Sehr geehrte[rn]?|Guten Tag|Liebe[rn]?|Hallo)\b/i;
+const SALUTATION_SEARCH_LINES = 6;
+
+function findSalutationLine(text: string): string | undefined {
+  return text
+    .trim()
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+    .slice(0, SALUTATION_SEARCH_LINES)
+    .find((line) => line.length <= 80 && SALUTATION_LINE.test(line));
 }
 
 function extractClosing(text: string): string | undefined {
@@ -115,11 +151,15 @@ function extractClosing(text: string): string | undefined {
   return undefined;
 }
 
-function preserveOriginalSalutation(originalLetter: string, variantLetter: string): string {
-  const salutation = extractSalutation(originalLetter);
+export function preserveOriginalSalutation(originalLetter: string, variantLetter: string): string {
+  const salutation = findSalutationLine(originalLetter);
   if (!salutation) return variantLetter;
   if (variantLetter.toLowerCase().includes(salutation.toLowerCase())) {
     return variantLetter;
+  }
+  const changedSalutation = findSalutationLine(variantLetter);
+  if (changedSalutation) {
+    return variantLetter.replace(changedSalutation, salutation);
   }
   return `${salutation}\n\n${variantLetter.trim()}`;
 }
@@ -202,9 +242,7 @@ async function requestVariantCompletion(
 export async function generateLetterVariant(
   input: GenerateLetterVariantInput
 ): Promise<GenerateLetterVariantResult> {
-  const originalWordCount = countWords(input.originalLetter);
-  const lengthKey = input.letterLength ?? letterLengthFromWordCount(originalWordCount);
-  const { min: minWords, max: maxWords } = input.wordWindow ?? LETTER_LENGTHS[lengthKey];
+  const { lengthKey, minWords, maxWords, custom } = resolveTargetWindow(input);
   const maxTokens = Math.min(4500, Math.max(900, Math.ceil(maxWords * 2.6) + 400));
   const generationStart = Date.now();
 
@@ -228,7 +266,7 @@ export async function generateLetterVariant(
   }
 
   letter = lowercaseAfterSalutation(letter);
-  wordCount = assertCompleteVariant(letter, input.wordWindow ? Math.floor(minWords * 0.7) : 140);
+  wordCount = assertCompleteVariant(letter, custom ? Math.floor(minWords * 0.7) : 140);
   const wordCountInRange = wordCount >= minWords && wordCount <= maxWords;
 
   if (!wordCountInRange) {

@@ -111,7 +111,7 @@ export function VariantForm() {
       originalLetter: trimmedLetter,
       toneLevel,
       originalToneLevel,
-      letterLength: effectiveLetterLength,
+      letterLength: letterLengthTouched ? letterLength : undefined,
       changeRequest: changeRequest.trim() || undefined,
     };
 

@@ -159,7 +159,7 @@ export default function ExtremeParteienPage() {
               Bundestagswahl, entscheiden aber viel über deinen Alltag.
             </li>
             <li>
-              Hör zu und widersprech, wenn es nötig ist. Wenn am Küchentisch
+              Hör zu und widersprich, wenn es nötig ist. Wenn am Küchentisch
               oder im Chat Menschen abgewertet werden, reicht oft ein Satz:
               „So sehe ich das nicht.“ Mit der Person selbst kannst du
               danach ruhig weiterreden.

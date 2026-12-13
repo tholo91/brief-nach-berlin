@@ -255,13 +255,10 @@ export function Step2Issue({
   const [phFont, setPhFont] = useState("");
 
   // Hinweis "kein Brieftext nötig": erscheint ca. 1 Sekunde nach der letzten
-  // Eingabe, wenn das Feld wie ein fertiger Brief aussieht. Kein Schließen, kein State.
+  // Eingabe, wenn das Feld wie ein fertiger Brief aussieht. Kein Schließen.
   const [showLetterHint, setShowLetterHint] = useState(false);
   useEffect(() => {
-    if (!looksLikeFinishedLetter(issueText)) {
-      setShowLetterHint(false);
-      return;
-    }
+    if (!looksLikeFinishedLetter(issueText)) return;
     const timer = setTimeout(() => setShowLetterHint(true), 1000);
     return () => clearTimeout(timer);
   }, [issueText]);
@@ -307,6 +304,7 @@ export function Step2Issue({
     if (defaultValue === lastDefaultValueRef.current) return;
     lastDefaultValueRef.current = defaultValue;
     setIssueText(defaultValue ?? "");
+    setShowLetterHint(false);
   }, [defaultValue]);
 
   const handleVoiceStateChange = useCallback((state: VoiceRecorderState) => {
@@ -430,12 +428,16 @@ export function Step2Issue({
   useIsoLayoutEffect(() => {
     if (!isLanding) return;
     const saved = readLandingDraft();
-    if (saved) setIssueText(saved);
+    if (saved && saved !== issueText) {
+      setIssueText(saved);
+      setShowLetterHint(false);
+    }
     // Nur einmal beim Mount; isLanding ist stabil.
   }, [isLanding]);
 
   const handleTextChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
+    setShowLetterHint(false);
     setIssueText(value);
     // Nur bei echter Nutzereingabe persistieren (nie beim Mount), damit der
     // Restore-Effect oben nicht überschrieben wird.
@@ -444,6 +446,7 @@ export function Step2Issue({
 
   const handleTranscription = (text: string) => {
     usedVoiceRef.current = true;
+    setShowLetterHint(false);
     setIssueText((prev) => {
       // Funktionale Form unverändert (wird auch im Wizard genutzt); für die
       // Landing zusätzlich den maßgeblichen neuen Wert persistieren.
@@ -687,7 +690,7 @@ export function Step2Issue({
             {copy.language.turkishTypingNotice}
           </p>
         )}
-        {showLetterHint && (
+        {showLetterHint && looksLikeFinishedLetter(issueText) && (
           <p
             role="status"
             className="mt-2 font-body text-xs leading-snug text-warmgrau/65"

@@ -4,10 +4,10 @@ milestone: v1.0
 current_phase: 05
 status: verifying
 stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-12-12T20:42:56.962Z"
-last_activity: 2026-12-12
-last_activity_desc: Quick 261013-wuq lokal implementiert und geprüft; manueller Release offen
-state_head: 7833040b2e7c1423043844236c7e3b0dda851b83
+last_updated: "2026-12-13T07:14:07.503Z"
+last_activity: 2026-12-13
+last_activity_desc: Stats-/Presse-Redesign umgesetzt, Datenschutz-Schwelle und Lint-Fix geprüft
+state_head: d732e7972006124e7752d8903f5a05a74773c168
 progress:
   total_phases: 33
   completed_phases: 4
@@ -49,7 +49,7 @@ Der level-aware E-Mail-Betreff ist dagegen bereits implementiert und getestet; d
 Phase: 05 — EXECUTING
 Plan: 4 of 4
 Status: Phase complete — ready for verification
-Last activity: 2026-12-12 - Deps: npm-audit-Lücken geschlossen (sharp, zod, ws)
+Last activity: 2026-12-13 - Stats-/Presse-Redesign umgesetzt, Datenschutz-Schwelle und Lint-Fix geprüft
 
 Progress: [███████░░░] 68%
 
@@ -278,6 +278,7 @@ Recent decisions affecting current work:
 | 261212-k3a | Brief anpassen: Anrede nicht doppelt/weg, Kürzung aus Freitext | 2026-12-12 | 37b136c | [261212-k3a-brief-anpassen-anrede-und-kuerzung](./quick/261212-k3a-brief-anpassen-anrede-und-kuerzung/) |
 | 261212-oz7 | SEO: Politiker schreiben schärfen, Nachrichten-Überforderung, Seite gegen extreme Parteien | 2026-12-12 | 8b29079 | [261212-oz7-seo-politiker-kontaktieren-sch-rfen-nach](./quick/261212-oz7-seo-politiker-kontaktieren-sch-rfen-nach/) |
 | 152 | Deps: npm-audit-Lücken geschlossen, csv-parse nach devDependencies | 2026-12-12 | 7833040 | — |
+| 261213-b5k | Hide public press cohort counts below 30 and fix existing main lint error | 2026-12-13 | d732e79 | [261213-b5k-hide-public-press-cohort-counts-below-30](./quick/261213-b5k-hide-public-press-cohort-counts-below-30/) |
 
 ## Session Continuity
 

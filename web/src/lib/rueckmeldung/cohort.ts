@@ -183,3 +183,84 @@ export function buildLastcallCohort(
     alreadyMailedCount: mailedDropped.size,
   };
 }
+
+const MONTH_NAMES = [
+  "Januar", "Februar", "März", "April", "Mai", "Juni",
+  "Juli", "August", "September", "Oktober", "November", "Dezember",
+] as const;
+
+const BERLIN_MONTH_PARTS = new Intl.DateTimeFormat("de-DE", {
+  timeZone: "Europe/Berlin",
+  year: "numeric",
+  month: "numeric",
+});
+
+type YearMonth = { year: number; month: number };
+
+function monthIndex(value: YearMonth): number {
+  return value.year * 12 + (value.month - 1);
+}
+
+function berlinYearMonth(iso: string): YearMonth | null {
+  const time = Date.parse(iso);
+  if (!Number.isFinite(time)) return null;
+  const parts = BERLIN_MONTH_PARTS.formatToParts(new Date(time));
+  const year = Number(parts.find((part) => part.type === "year")?.value);
+  const month = Number(parts.find((part) => part.type === "month")?.value);
+  return Number.isFinite(year) && Number.isFinite(month) ? { year, month } : null;
+}
+
+/** "Oktober 2026" für einen ISO-Zeitpunkt (Europe/Berlin). */
+export function monthYearLabel(iso: string): string | null {
+  const value = berlinYearMonth(iso);
+  return value ? `${MONTH_NAMES[value.month - 1]} ${value.year}` : null;
+}
+
+function spanLabel(from: YearMonth, to: YearMonth): string {
+  const start = monthIndex(from) <= monthIndex(to) ? from : to;
+  const end = monthIndex(from) <= monthIndex(to) ? to : from;
+  if (monthIndex(start) === monthIndex(end)) return `${MONTH_NAMES[end.month - 1]} ${end.year}`;
+  if (start.year === end.year) return `${MONTH_NAMES[start.month - 1]} bis ${MONTH_NAMES[end.month - 1]} ${end.year}`;
+  return `${MONTH_NAMES[start.month - 1]} ${start.year} bis ${MONTH_NAMES[end.month - 1]} ${end.year}`;
+}
+
+/** Monat des Briefzeitraums aus letterWindowLabel ("April bis 12.08.2026", "01.10. bis 31.10.2026"). */
+function letterWindowSpan(windowLabel: string): { from: YearMonth; to: YearMonth } | null {
+  const end = windowLabel.match(/(\d{1,2})\.(\d{1,2})\.(\d{4})\s*$/);
+  if (!end) return null;
+  const to = { year: Number(end[3]), month: Number(end[2]) };
+  const startName = MONTH_NAMES.findIndex((name) => windowLabel.startsWith(name));
+  const startNumeric = windowLabel.match(/^(\d{1,2})\.(\d{1,2})\./);
+  const startMonth = startName >= 0 ? startName + 1 : startNumeric ? Number(startNumeric[2]) : to.month;
+  return { from: { year: to.year, month: startMonth }, to };
+}
+
+/**
+ * Datiert Briefzeitraum und Befragungsmonat getrennt, z. B.
+ * "Briefe aus Oktober 2026 · nachgefragt im Dezember 2026". Mehrere Befragungen
+ * ergeben eine Spanne ("Briefe aus April bis Oktober 2026 · nachgefragt von Oktober bis Dezember 2026").
+ */
+export function outcomePeriodLabel(
+  rounds: ReadonlyArray<Pick<OutcomeRound, "sentAt" | "letterWindowLabel">>,
+): string | null {
+  const letterSpans = rounds.map((round) => letterWindowSpan(round.letterWindowLabel));
+  const surveyMonths = rounds.map((round) => berlinYearMonth(round.sentAt));
+  if (letterSpans.some((span) => !span) || surveyMonths.some((month) => !month) || rounds.length === 0) return null;
+  const spans = letterSpans as { from: YearMonth; to: YearMonth }[];
+  const months = surveyMonths as YearMonth[];
+  const byIndex = (a: YearMonth, b: YearMonth) => monthIndex(a) - monthIndex(b);
+  const letterFrom = spans.map((span) => span.from).sort(byIndex)[0];
+  const letterTo = spans.map((span) => span.to).sort(byIndex).reverse()[0];
+  const sortedMonths = [...months].sort(byIndex);
+  const surveyFrom = sortedMonths[0];
+  const surveyTo = sortedMonths[sortedMonths.length - 1];
+  const surveyText = monthIndex(surveyFrom) === monthIndex(surveyTo)
+    ? `nachgefragt im ${spanLabel(surveyFrom, surveyTo)}`
+    : `nachgefragt von ${spanLabel(surveyFrom, surveyTo)}`;
+  return `Briefe aus ${spanLabel(letterFrom, letterTo)} · ${surveyText}`;
+}
+
+/** Presse-Fassung eines Befragungsnamens ohne das Wort "Runde": "Runde Oktober 2026" -> "Nachbefragung Oktober 2026". */
+export function pressRoundLabel(label: string): string {
+  return label.replace(/^Runde\s+/, "Nachbefragung ");
+}

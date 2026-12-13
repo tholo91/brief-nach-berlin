@@ -154,7 +154,7 @@ function landing(figures: KeyFigures | null) {
 }
 
 describe("PublicStatsLanding", () => {
-  it("zeigt Streifen vor Zugangsbox vor Passwortfeld", () => {
+  it("zeigt Streifen vor Passwortfeld vor Zugang anfragen", () => {
     const html = landing(fullFigures());
     for (const label of [
       "Briefentwürfe mit Brief-nach-Berlin",
@@ -170,8 +170,8 @@ describe("PublicStatsLanding", () => {
     const access = html.indexOf("Zugang anfragen");
     const password = html.indexOf('id="stats-password"');
     expect(strip).toBeGreaterThan(html.indexOf("<h1"));
-    expect(strip).toBeLessThan(access);
-    expect(access).toBeLessThan(password);
+    expect(strip).toBeLessThan(password);
+    expect(password).toBeLessThan(access);
   });
 
   it("zeigt ohne belastbare Anteile nur die Briefzahl", () => {
@@ -206,7 +206,8 @@ describe("keyFigureQuoteLines", () => {
     expect(lines[1]).toContain("18 von 30");
     expect(lines[2]).toContain("75 %");
     expect(lines[2]).toContain("30 von 40");
-    expect(lines[2]).toContain("Runde Test");
+    expect(lines[2]).toContain("Nachbefragung Test");
+    expect(lines[2]).not.toContain("Runde");
     expect(lines[3]).toContain("4,5 von 5 Sternen");
     for (const line of lines) {
       expect(line).not.toContain("—");

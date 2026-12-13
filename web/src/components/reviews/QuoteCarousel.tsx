@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { StarBar } from "@/components/reviews/RatingStat";
 import type { SpreadQuote } from "@/lib/reviews/pickSpreadQuotes";
 
@@ -17,11 +17,31 @@ function Arrow({ direction }: { direction: "left" | "right" }) {
 
 export function QuoteCarousel({ quotes }: { quotes: SpreadQuote[] }) {
   const [index, setIndex] = useState(0);
-  if (quotes.length === 0) return null;
+  const [expanded, setExpanded] = useState(false);
+  const [truncated, setTruncated] = useState(false);
+  const textRef = useRef<HTMLQuoteElement>(null);
 
   const total = quotes.length;
-  const current = quotes[Math.min(index, total - 1)];
-  const go = (step: number) => setIndex((value) => (value + step + total) % total);
+  const safeIndex = Math.min(index, Math.max(total - 1, 0));
+
+  useLayoutEffect(() => {
+    const element = textRef.current;
+    if (!element) return;
+    const measure = () => {
+      if (!expanded) setTruncated(element.scrollHeight > element.clientHeight + 1);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [safeIndex, expanded]);
+
+  if (total === 0) return null;
+
+  const current = quotes[safeIndex];
+  const go = (step: number) => {
+    setExpanded(false);
+    setIndex((value) => (value + step + total) % total);
+  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === "ArrowLeft") {
@@ -41,15 +61,35 @@ export function QuoteCarousel({ quotes }: { quotes: SpreadQuote[] }) {
       onKeyDown={onKeyDown}
       className="rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-waldgruen"
     >
-      <div aria-live="polite" aria-atomic="true" className="min-h-56 rounded-2xl bg-surface px-5 py-6 sm:min-h-52 sm:px-8 sm:py-8">
-        <figure className="flex h-full flex-col justify-between gap-5">
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className={`rounded-2xl bg-surface px-5 py-6 sm:px-8 sm:py-8 ${
+          expanded ? "min-h-[22rem] sm:min-h-[18rem]" : "h-[22rem] sm:h-[18rem]"
+        }`}
+      >
+        <figure className="flex h-full flex-col justify-between gap-4">
           <div>
-            <span aria-hidden="true" className="block h-10 font-handwriting text-5xl leading-none text-airmail-rot/70">
-              „
-            </span>
-            <blockquote className="font-body text-lg leading-relaxed text-warmgrau sm:text-xl">
+            <blockquote
+              ref={textRef}
+              className={`font-body text-lg leading-relaxed text-warmgrau sm:text-xl ${
+                expanded ? "" : "line-clamp-6 sm:line-clamp-4"
+              }`}
+            >
               {current.body}
             </blockquote>
+            <div className="mt-2 min-h-8">
+              {(truncated || expanded) && (
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  onClick={() => setExpanded((value) => !value)}
+                  className="font-body text-sm font-semibold text-waldgruen-dark underline underline-offset-4 hover:text-waldgruen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen"
+                >
+                  {expanded ? "Weniger anzeigen" : "Weiterlesen"}
+                </button>
+              )}
+            </div>
           </div>
           <figcaption className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <span className="font-typewriter text-sm font-bold text-waldgruen-dark">
@@ -68,7 +108,7 @@ export function QuoteCarousel({ quotes }: { quotes: SpreadQuote[] }) {
 
       <div className="mt-4 flex items-center justify-between gap-4">
         <p className="font-body text-sm tabular-nums text-warmgrau/80">
-          {Math.min(index, total - 1) + 1} von {total}
+          {safeIndex + 1} von {total}
         </p>
         <div className="flex gap-3">
           <button type="button" aria-label="Vorherige Stimme" onClick={() => go(-1)} className={buttonClass}>

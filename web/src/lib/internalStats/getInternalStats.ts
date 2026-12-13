@@ -21,8 +21,9 @@ import {
 import { sentOutcomeRounds, testEmailExclusionList } from "@/lib/rueckmeldung/cohort";
 import { getReviewStats } from "@/lib/reviews/getReviewStats";
 import { buildKeyFigures, type KeyFigures } from "./keyFigures";
+import { buildPressFigures, type PressFigures } from "./pressFigures";
 
-type InternalStatsRows = {
+export type InternalStatsRows = {
   reviews: InternalReviewRow[];
   signals: InternalLetterSignalRow[];
   letterCount: number;
@@ -64,14 +65,17 @@ export async function getInternalStatsWithBaseline(
   return { stats, baseline, outcomes };
 }
 
-/** Pressefähige Aggregate ohne geladene Freitexte oder Rückmelde-Identitäten. */
-export async function getPressStats(filter: StatsFilter): Promise<{
+export type PressStatsResult = {
   stats: InternalStats;
   outcomes: OutcomeRoundStats[];
   regions: Record<string, number>;
   topicSignalCount: number;
   keyFigures: KeyFigures;
-}> {
+  pressFigures: PressFigures;
+};
+
+/** Pressefähige Aggregate ohne geladene Freitexte oder Rückmelde-Identitäten. */
+export async function getPressStats(filter: StatsFilter): Promise<PressStatsResult> {
   const [rows, reviewStats] = await Promise.all([
     fetchInternalStatsRows({
       includePrivateOutcomeFields: false,
@@ -79,7 +83,16 @@ export async function getPressStats(filter: StatsFilter): Promise<{
     }),
     getReviewStats(),
   ]);
-  const fetchedAt = new Date().toISOString();
+  return buildPressStatsFromRows(rows, filter, new Date().toISOString(), reviewStats);
+}
+
+/** Reine Berechnung ohne Datenbank: aus Rohzeilen das Ergebnis von getPressStats (auch für Vorschau und Tests). */
+export function buildPressStatsFromRows(
+  rows: InternalStatsRows,
+  filter: StatsFilter,
+  fetchedAt: string,
+  reviewStats: { averageRating: number; totalCount: number },
+): PressStatsResult {
   const stats = aggregateRows(rows, filter, fetchedAt);
   // Kernzahlen sind immer ungefiltert, damit Presse- und Öffentlichkeitsansicht übereinstimmen.
   const globalStats =
@@ -98,6 +111,7 @@ export async function getPressStats(filter: StatsFilter): Promise<{
     regions: regionBaseline.letterSignals.bundeslandCounts,
     topicSignalCount: stats.letterSignals.signalCount,
     keyFigures: buildKeyFigures(globalStats, outcomes, reviewStats),
+    pressFigures: buildPressFigures(globalStats, outcomes),
   };
 }
 

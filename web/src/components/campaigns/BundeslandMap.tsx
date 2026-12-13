@@ -22,14 +22,18 @@ type Props = {
   selected?: string | null;
   /** Creator-Ansicht: Länder unter der Mindestzahl bleiben grau und werden erklärt. */
   hideSmallStates?: boolean;
+  /** Einheit der Zahlen, Standard Brief/Briefe (Presseansicht: Freigabe/Freigaben). */
+  unit?: readonly [singular: string, plural: string];
 };
 
 const numberFormatter = new Intl.NumberFormat("de-DE");
 const LIGHT = [189, 205, 195] as const;
 const DARK = [27, 67, 50] as const;
 
-function lettersLabel(count: number) {
-  return count === 1 ? "1 Brief" : `${numberFormatter.format(count)} Briefe`;
+const DEFAULT_UNIT = ["Brief", "Briefe"] as const;
+
+function lettersLabel(count: number, unit: readonly [string, string] = DEFAULT_UNIT) {
+  return count === 1 ? `1 ${unit[0]}` : `${numberFormatter.format(count)} ${unit[1]}`;
 }
 
 function percentLabel(count: number, total: number) {
@@ -83,6 +87,7 @@ export function BundeslandMap({
   hrefs,
   selected = null,
   hideSmallStates = false,
+  unit = DEFAULT_UNIT,
 }: Props) {
   const [hovered, setHovered] = useState<BundeslandKey | null>(null);
   const [expanded, setExpanded] = useState(false);
@@ -111,7 +116,7 @@ export function BundeslandMap({
   const focused = focusKey ? (byKey.get(focusKey) ?? null) : null;
   const summary = top.length
     ? `Karte der Bundesländer, eingefärbt nach Anteil der Briefe. Am meisten: ${top
-        .map((region) => `${region.label} ${lettersLabel(region.count)}, ${percentLabel(region.count, total)}`)
+        .map((region) => `${region.label} ${lettersLabel(region.count, unit)}, ${percentLabel(region.count, total)}`)
         .join("; ")}.`
     : "Karte der Bundesländer, eingefärbt nach Anteil der Briefe.";
 
@@ -160,7 +165,7 @@ export function BundeslandMap({
                 key={key}
                 href={href}
                 label={
-                  region ? `${region.label}: ${lettersLabel(region.count)}` : BUNDESLAND_NAMES[key]
+                  region ? `${region.label}: ${lettersLabel(region.count, unit)}` : BUNDESLAND_NAMES[key]
                 }
                 current={selectedKey === key}
                 onFocus={() => setHovered(key)}
@@ -247,7 +252,7 @@ export function BundeslandMap({
           {hideSmallStates && !otherListed && (
             <p aria-hidden="true" className="mt-3 flex items-center gap-2 font-body text-xs text-warmgrau/60">
               <span className="size-3 shrink-0 rounded-sm bg-warmgrau/12" />
-              grau = unter 5 Briefe
+              grau = unter 5 {unit[1]}
             </p>
           )}
         </div>
@@ -260,7 +265,7 @@ export function BundeslandMap({
         {focused ? (
           <>
             <span className="font-semibold text-waldgruen-dark">{focused.label}:</span>{" "}
-            {lettersLabel(focused.count)} · {percentLabel(focused.count, total)}
+            {lettersLabel(focused.count, unit)} · {percentLabel(focused.count, total)}
           </>
         ) : (
           <span className="text-warmgrau/55">Für die genaue Zahl auf ein Land zeigen.</span>
@@ -271,7 +276,7 @@ export function BundeslandMap({
         <ul className="sr-only">
           {regions.map((region) => (
             <li key={region.key ?? region.label}>
-              {region.label}: {lettersLabel(region.count)}, {percentLabel(region.count, total)}
+              {region.label}: {lettersLabel(region.count, unit)}, {percentLabel(region.count, total)}
             </li>
           ))}
         </ul>

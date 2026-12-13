@@ -2,6 +2,7 @@ import { formatDecimal, formatNumber } from "@/lib/formatNumber";
 import type { InternalStats } from "@/lib/internalStats/aggregate";
 import type { OutcomeRoundStats } from "@/lib/internalStats/outcomes";
 import { SHARE_PERCENT_MIN_BASE } from "@/lib/internalStats/view";
+import { pressRoundLabel } from "@/lib/rueckmeldung/cohort";
 
 export type KeyShare = {
   positive: number;
@@ -79,7 +80,7 @@ export function keyFigureQuoteLines(figures: KeyFigures): string[] {
   }
   if (writeAgain.percent !== null) {
     const source = writeAgain.roundLabel
-      ? `freiwillige Nachbefragung, ${writeAgain.roundLabel}`
+      ? `freiwillige Nachbefragung, ${pressRoundLabel(writeAgain.roundLabel)}`
       : "freiwillige Nachbefragung";
     lines.push(
       `${writeAgain.percent} % würden wieder einen Brief schreiben oder haben es schon getan (${countText(writeAgain)} Antworten, ${source}).`,

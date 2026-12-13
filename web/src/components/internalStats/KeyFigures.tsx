@@ -57,7 +57,7 @@ export function KeyFigures({ figures, headingId = "key-figures", action }: KeyFi
         key="again"
         value={`${writeAgain.percent} %`}
         label="würden wieder schreiben oder haben es schon getan"
-        note={`aus ${formatNumber(writeAgain.base)} Antworten der Nachbefragung${writeAgain.roundLabel ? ` (${writeAgain.roundLabel})` : ""}`}
+        note={`aus ${formatNumber(writeAgain.base)} Antworten der Nachbefragung${writeAgain.roundLabel ? ` ${writeAgain.roundLabel.replace(/^Runde\s+/, "")}` : ""}`}
       />,
     );
   }

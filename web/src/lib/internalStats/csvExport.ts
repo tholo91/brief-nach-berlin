@@ -16,8 +16,10 @@ import {
 } from "@/lib/internalStats/aggregate";
 import type { WeeklyDraftsResult } from "@/lib/internalStats/getWeeklyDrafts";
 import type { KeyFigures } from "@/lib/internalStats/keyFigures";
+import { pressRoundLabel } from "@/lib/rueckmeldung/cohort";
 import { OUTCOME_LABELS, type OutcomeRoundStats } from "@/lib/internalStats/outcomes";
-import { SEND_SIGNAL_LABEL } from "@/lib/internalStats/pressCopy";
+import { formatPressDate, pressFigureEntries, SEND_SIGNAL_LABEL } from "@/lib/internalStats/pressCopy";
+import type { PressFigures } from "@/lib/internalStats/pressFigures";
 import {
   activeFilterChips,
   bucketCounterTimeline,
@@ -218,6 +220,8 @@ export type PressExportData = {
   regions: Record<string, number>;
   topicSignalCount: number;
   keyFigures: KeyFigures;
+  /** Zentrale Pressekennzahlen; Quelle für Kopiertext und CSV. */
+  pressFigures?: PressFigures;
 };
 
 function keyFigureRows(figures: KeyFigures): CsvRow[] {
@@ -246,7 +250,7 @@ function keyFigureRows(figures: KeyFigures): CsvRow[] {
     share(
       "Würden wieder schreiben oder haben es schon getan",
       figures.writeAgain,
-      figures.writeAgain.roundLabel ?? "",
+      figures.writeAgain.roundLabel ? pressRoundLabel(figures.writeAgain.roundLabel) : "",
     ),
   ];
   if (figures.rating.average !== null) {
@@ -262,10 +266,39 @@ function keyFigureRows(figures: KeyFigures): CsvRow[] {
   return rows;
 }
 
+function pressFigureRows(figures: PressFigures): CsvRow[] {
+  const bereich = "Pressekennzahlen";
+  const rows = pressFigureEntries(figures).map(({ title, figure }) =>
+    csvRow({
+      bereich,
+      kennzahl: title,
+      gruppe: figure.period,
+      anzahl: figure.positive,
+      basis: figure.base,
+      anteil: figure.percent === null ? "" : String(figure.percent),
+      wert: [
+        figure.selfReported ? "Selbstauskunft" : null,
+        figure.percent === null ? figure.reason : null,
+        `Stand ${formatPressDate(figure.asOf)}`,
+      ].filter(Boolean).join(", "),
+    }),
+  );
+  rows.push(
+    csvRow({
+      bereich,
+      kennzahl: "Briefentwürfe insgesamt, einschließlich Kampagnen",
+      gruppe: figures.letterDrafts.period,
+      anzahl: figures.letterDrafts.count,
+      wert: `Stand ${formatPressDate(figures.letterDrafts.asOf)}`,
+    }),
+  );
+  return rows;
+}
+
 function pressOutcomeRows(outcomes: OutcomeRoundStats[]): CsvRow[] {
   const rows: CsvRow[] = [];
   for (const round of [...outcomes].reverse()) {
-    const bereich = `Nachbefragung: ${round.label}`;
+    const bereich = `Nachbefragung: ${pressRoundLabel(round.label).replace(/^Nachbefragung /, "")}`;
     rows.push(...efficacyByReplyRows(bereich, round));
     for (const [kennzahl, count] of [
       ["Bereits erneut geschrieben", round.writeAgainCounts.already_did],
@@ -295,7 +328,10 @@ export function buildPressStatsCsv({
   filter: StatsFilter;
 }): string {
   const { stats } = press;
-  const rows: CsvRow[] = [...keyFigureRows(press.keyFigures)];
+  const rows: CsvRow[] = [
+    ...(press.pressFigures ? pressFigureRows(press.pressFigures) : []),
+    ...keyFigureRows(press.keyFigures),
+  ];
 
   rows.push(
     csvRow({

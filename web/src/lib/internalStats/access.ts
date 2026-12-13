@@ -49,3 +49,13 @@ export function isInternalStatsOwnerCookieValid(
   if (!cookieValue || !ownerPassword || ownerPassword === pressPassword) return false;
   return safeEqual(cookieValue, digest(ownerPassword).toString("hex"));
 }
+
+export function internalStatsCookieOptions(path: string) {
+  return {
+    httpOnly: true,
+    maxAge: INTERNAL_STATS_COOKIE_MAX_AGE,
+    path,
+    sameSite: "lax" as const,
+    secure: process.env.NODE_ENV === "production",
+  };
+}

@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   createInternalStatsCookieValue,
-  INTERNAL_STATS_COOKIE_MAX_AGE,
+  internalStatsCookieOptions,
   INTERNAL_STATS_OWNER_COOKIE,
   isInternalStatsOwnerPasswordValid,
 } from "./access";
@@ -26,13 +26,7 @@ export async function unlockInternalStatsOwner(formData: FormData) {
   (await cookies()).set(
     INTERNAL_STATS_OWNER_COOKIE,
     createInternalStatsCookieValue(password),
-    {
-      httpOnly: true,
-      maxAge: INTERNAL_STATS_COOKIE_MAX_AGE,
-      path: "/stats/intern",
-      sameSite: "lax",
-      secure: process.env.NODE_ENV === "production",
-    },
+    internalStatsCookieOptions("/stats/intern"),
   );
   redirect("/stats/intern");
 }

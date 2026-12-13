@@ -8,6 +8,19 @@ import { Prose } from "@/components/editorial/Prose";
 import { FAQAccordion } from "@/components/FAQAccordion";
 import { PullQuote } from "@/components/editorial/PullQuote";
 import { PressContactButton } from "@/components/PressContactButton";
+import { LiveFigures } from "@/components/presse/LiveFigures";
+import { getPublicPressFigures } from "@/lib/internalStats/publicTeaser";
+import {
+  DATA_MAIL_BODY,
+  DATA_MAIL_SUBJECT,
+  DATA_SENTENCE,
+  INTERVIEW_MAIL_BODY,
+  INTERVIEW_MAIL_SUBJECT,
+  RICCI_TEXT,
+  RICCI_TITLE,
+  TOPICS,
+  WHO_I_AM,
+} from "@/lib/presse/content";
 
 const URL_PATH = "/presse";
 const REPO_URL = "https://github.com/tholo91/brief-nach-berlin";
@@ -193,7 +206,7 @@ const articleJsonLd = {
 };
 
 export default async function PressePage() {
-  const letterCount = await getLetterCount();
+  const [letterCount, pressData] = await Promise.all([getLetterCount(), getPublicPressFigures()]);
   const formattedLetterCount = formatNumber(letterCount);
 
   return (
@@ -257,6 +270,141 @@ export default async function PressePage() {
             Aktuelle Zahlen zu Briefen und Themen &rarr;
           </Link>
         </div>
+
+
+        {/* Wer ich bin (führt den früheren Abschnitt „Wer dahinter steht“ mit zusammen) */}
+        <section id="wer-dahinter-steht" aria-labelledby="wer-ich-bin" className="mb-16 scroll-mt-24">
+          <h2 id="wer-ich-bin" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-6">
+            Wer ich bin
+          </h2>
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+            <figure className="shrink-0">
+              <Image
+                src="/images/thomas-portrait.webp"
+                alt="Porträt von Thomas Lorenz"
+                width={400}
+                height={360}
+                sizes="(min-width: 640px) 192px, 60vw"
+                className="h-auto w-48 rounded-sm"
+              />
+              <figcaption className="mt-2 font-body text-sm text-warmgrau/70">
+                {FOUNDER_NAME}, Bremen
+              </figcaption>
+            </figure>
+            <div>
+              <p className="font-body text-lg md:text-xl text-warmgrau leading-relaxed text-pretty">{WHO_I_AM}</p>
+              <p className="font-body text-base text-warmgrau/80 leading-relaxed mt-4">
+                Das Projekt ist kostenlos und bleibt kostenlos. Es ist Open Source und steht keiner Partei und
+                keiner Organisation nahe. Mehr zur Person, zum Quellcode und zu weiteren Projekten:
+              </p>
+            </div>
+          </div>
+          <PullQuote decorative attribution="Thomas Lorenz im Weser-Kurier">
+            Ich wollte ein niedrigschwelliges Angebot schaffen, damit es eine
+            Ausrede weniger gibt, nicht politisch aktiv zu werden.
+          </PullQuote>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a
+              href={FOUNDER_HOMEPAGE}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Website: thomas-lorenz.eu"
+              className="inline-flex items-center gap-2 rounded-full border border-waldgruen/20 px-4 py-2 font-body text-sm text-waldgruen-dark hover:border-waldgruen/50 hover:bg-waldgruen/5 active:translate-y-px transition-colors"
+            >
+              <GlobeIcon className="w-4 h-4 text-waldgruen" />
+              thomas-lorenz.eu
+            </a>
+            <a
+              href={FOUNDER_LINKEDIN}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="LinkedIn-Profil von Thomas Lorenz"
+              className="inline-flex items-center gap-2 rounded-full border border-waldgruen/20 px-4 py-2 font-body text-sm text-waldgruen-dark hover:border-waldgruen/50 hover:bg-waldgruen/5 active:translate-y-px transition-colors"
+            >
+              <LinkedInIcon className="w-4 h-4 text-waldgruen" />
+              LinkedIn
+            </a>
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Quellcode auf GitHub (Open Source)"
+              className="inline-flex items-center gap-2 rounded-full border border-waldgruen/20 px-4 py-2 font-body text-sm text-waldgruen-dark hover:border-waldgruen/50 hover:bg-waldgruen/5 active:translate-y-px transition-colors"
+            >
+              <GitHubIcon className="w-4 h-4 text-waldgruen" />
+              Open Source
+            </a>
+          </div>
+        </section>
+
+        <LiveFigures data={pressData} />
+
+        <section aria-labelledby="beispiel-ricci" className="mb-16">
+          <h2 id="beispiel-ricci" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-6">
+            {RICCI_TITLE}
+          </h2>
+          <p className="font-body text-lg text-warmgrau leading-relaxed text-pretty">{RICCI_TEXT}</p>
+          <div className="mt-6 flex items-center gap-4">
+            <figure className="shrink-0">
+              <Image
+                src="/images/erste-nutzerin-brief-nach-berlin.webp"
+                alt="Illustration: Meine Mutter mit einem handgeschriebenen Brief in ihrer Wohnung in Duisburg-Homberg, während eine Mitarbeiterin aus dem Bundestagsbüro zu Besuch kommt."
+                width={1376}
+                height={768}
+                sizes="144px"
+                className="h-auto w-36 rounded-sm"
+              />
+              <figcaption className="mt-1 font-body text-xs text-warmgrau/60">Illustration</figcaption>
+            </figure>
+            <Link
+              href="/brief-schreiben-wirkt"
+              className="font-body text-base text-waldgruen-dark underline underline-offset-4 decoration-waldgruen/40 hover:decoration-waldgruen-dark"
+            >
+              Die ganze Geschichte &rarr;
+            </Link>
+          </div>
+        </section>
+
+        <section aria-labelledby="themen" className="mb-16">
+          <h2 id="themen" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-6">
+            Worüber ich spreche
+          </h2>
+          <ul className="space-y-4 mb-8">
+            {TOPICS.map((topic) => (
+              <li key={topic.title} className="font-body text-lg text-warmgrau leading-snug">
+                <strong className="font-bold text-waldgruen-dark">{topic.title}</strong> {topic.text}
+              </li>
+            ))}
+          </ul>
+          <div className="sm:max-w-xs">
+            <PressContactButton subject={INTERVIEW_MAIL_SUBJECT} body={INTERVIEW_MAIL_BODY} label="Interview anfragen" />
+          </div>
+        </section>
+
+        <section aria-labelledby="pressemappe" className="mb-16">
+          <h2 id="pressemappe" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-3">
+            Presse-PDF
+          </h2>
+          <p className="font-body text-base text-warmgrau/80 mb-5">
+            Zahlen, Geschichte, Themen und Kontakt auf einer Seite, mit denselben Werten wie oben.
+          </p>
+          <a
+            href="/presse/pressemappe.pdf"
+            className="inline-block font-body font-bold text-waldgruen-dark border-2 border-waldgruen-dark/30 hover:border-waldgruen-dark hover:bg-waldgruen/5 px-6 py-3 rounded-sm transition-colors"
+          >
+            Pressemappe als PDF (1 Seite) &darr;
+          </a>
+        </section>
+
+        <section aria-labelledby="forschung" className="mb-16">
+          <h2 id="forschung" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-3">
+            Daten für Recherche oder Forschung
+          </h2>
+          <p className="font-body text-lg text-warmgrau leading-relaxed mb-5">{DATA_SENTENCE}</p>
+          <div className="sm:max-w-xs">
+            <PressContactButton subject={DATA_MAIL_SUBJECT} body={DATA_MAIL_BODY} label="Daten anfragen" />
+          </div>
+        </section>
 
         <Prose>
           <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
@@ -366,56 +514,6 @@ export default async function PressePage() {
               Wenn das eigene Projekt zur Schlagzeile wird.
             </figcaption>
           </figure>
-
-          <h2
-            id="wer-dahinter-steht"
-            className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4 scroll-mt-24"
-          >
-            Wer dahinter steht
-          </h2>
-          <PullQuote decorative attribution="Thomas Lorenz im Weser-Kurier">
-            Ich wollte ein niedrigschwelliges Angebot schaffen, damit es eine
-            Ausrede weniger gibt, nicht politisch aktiv zu werden.
-          </PullQuote>
-          <p>
-            Ich bin {FOUNDER_NAME}, unabhängiger Produktentwickler aus Bremen.
-            Brief-nach-Berlin baue ich allein, in meiner Freizeit. Das Projekt
-            ist kostenlos und bleibt kostenlos. Es ist Open Source, steht keiner
-            Partei und keiner Organisation nahe. Mehr zur Person, zum Quellcode
-            und zu weiteren Projekten:
-          </p>
-          <div className="not-prose flex flex-wrap gap-3">
-            <a
-              href={FOUNDER_HOMEPAGE}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Website: thomas-lorenz.eu"
-              className="inline-flex items-center gap-2 rounded-full border border-waldgruen/20 px-4 py-2 font-body text-sm text-waldgruen-dark hover:border-waldgruen/50 hover:bg-waldgruen/5 active:translate-y-px transition-colors"
-            >
-              <GlobeIcon className="w-4 h-4 text-waldgruen" />
-              thomas-lorenz.eu
-            </a>
-            <a
-              href={FOUNDER_LINKEDIN}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn-Profil von Thomas Lorenz"
-              className="inline-flex items-center gap-2 rounded-full border border-waldgruen/20 px-4 py-2 font-body text-sm text-waldgruen-dark hover:border-waldgruen/50 hover:bg-waldgruen/5 active:translate-y-px transition-colors"
-            >
-              <LinkedInIcon className="w-4 h-4 text-waldgruen" />
-              LinkedIn
-            </a>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Quellcode auf GitHub (Open Source)"
-              className="inline-flex items-center gap-2 rounded-full border border-waldgruen/20 px-4 py-2 font-body text-sm text-waldgruen-dark hover:border-waldgruen/50 hover:bg-waldgruen/5 active:translate-y-px transition-colors"
-            >
-              <GitHubIcon className="w-4 h-4 text-waldgruen" />
-              Open Source
-            </a>
-          </div>
 
           <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
             Häufige Fragen

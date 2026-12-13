@@ -13,6 +13,7 @@ import {
 } from "@/lib/internalStats/aggregate";
 import { aggregateOutcomes, type InternalOutcomeRow } from "@/lib/internalStats/outcomes";
 import { buildKeyFigures } from "@/lib/internalStats/keyFigures";
+import { buildPressFigures } from "@/lib/internalStats/pressFigures";
 import { getInternalStatsWithBaseline, getPressStats } from "@/lib/internalStats/getInternalStats";
 import { getWeeklyDrafts, type WeeklyDraftsResult } from "@/lib/internalStats/getWeeklyDrafts";
 import { LASTCALL_COHORT, LASTCALL_COHORT_2026_11, sentOutcomeRounds } from "@/lib/rueckmeldung/cohort";
@@ -173,6 +174,7 @@ function pressFixture({ reviews, signals, filter = DEFAULT_STATS_FILTER }: Press
     regions: stats.letterSignals.bundeslandCounts,
     topicSignalCount: stats.letterSignals.signalCount,
     keyFigures: buildKeyFigures(globalStats, outcomes, { averageRating: 4.6, totalCount: 66 }),
+    pressFigures: buildPressFigures(globalStats, outcomes),
     reviewRows,
     signalList,
   };
@@ -403,6 +405,34 @@ describe("GET /stats/export", () => {
     const response = await GET(pressRequest("?quelle=campaign", pressCookie()));
     expect(response.status).toBe(400);
     expect(getPressStats).not.toHaveBeenCalled();
+  });
+
+  it("keeps campaign internals out with manipulated filters and a press cookie", async () => {
+    for (const query of [
+      `?quelle=campaign&kampagne=${CAMPAIGN_SLUG}`,
+      "?quelle=campaign&kampagne=../../etc",
+      "?quelle=campaign&bundesland=XX&ansicht=absolut",
+    ]) {
+      const response = await GET(pressRequest(query, pressCookie()));
+      expect(response.status).toBe(400);
+      expect(await response.text()).not.toContain(CAMPAIGN_TITLE);
+    }
+    expect(getPressStats).not.toHaveBeenCalled();
+
+    const manipulated = await GET(
+      pressRequest(`?quelle=all&kampagne=${CAMPAIGN_SLUG}&bundesland=Nirgendwo&ansicht=absolut`, pressCookie()),
+    );
+    expect(manipulated.status).toBe(200);
+    expect(jest.mocked(getPressStats)).toHaveBeenCalledWith({
+      timeRange: "all",
+      source: { kind: "all" },
+      bundesland: null,
+    });
+    const body = await manipulated.text();
+    for (const secret of [CAMPAIGN_TITLE, CAMPAIGN_SLUG, SECRET_LETTER_ID, SECRET_EMAIL, SECRET_PLZ, SECRET_KEYWORD, SECRET_FREE_TEXT, SECRET_NAME]) {
+      expect(body).not.toContain(secret);
+    }
+    expect(body).not.toMatch(/Runde/);
   });
 
   it("answers 503 when the read fails", async () => {

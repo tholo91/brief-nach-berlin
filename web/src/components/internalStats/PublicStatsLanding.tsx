@@ -48,46 +48,57 @@ export function PublicStatsLanding({ configured, error, figures, quotes }: Publi
           </section>
         )}
 
-        <section className="mt-12 rounded-2xl border-2 border-waldgruen/20 bg-white/60 p-6 sm:p-8">
-          <h2 className="font-typewriter text-xl font-bold text-waldgruen-dark sm:text-2xl">
+        <section
+          aria-labelledby="stats-access"
+          className="mt-12 rounded-2xl border-2 border-waldgruen/20 bg-white/60 p-6 sm:mt-14 sm:p-8"
+        >
+          <h2 id="stats-access" className="font-typewriter text-xl font-bold text-waldgruen-dark sm:text-2xl">
             Mehr Zahlen für Ihren Artikel?
           </h2>
-          <p className="mt-2 max-w-xl font-body leading-relaxed text-warmgrau/80">
-            Schreiben Sie mir kurz, für welches Medium Sie berichten. Ich schicke Ihnen einen Link,
-            mit dem Sie die Presse-Statistik öffnen können.
-          </p>
-          <div className="mt-5 max-w-xs">
-            <PressContactButton subject={ACCESS_MAIL_SUBJECT} body={ACCESS_MAIL_BODY} label="Zugang anfragen" />
-          </div>
-        </section>
-
-        <section className="mt-8 max-w-md">
-          <h2 className="font-body text-sm font-semibold text-warmgrau/80">Sie haben schon ein Passwort?</h2>
           {configured ? (
-            <form action="/stats/unlock" method="post" className="mt-3 flex flex-col gap-3 sm:flex-row">
-              <label htmlFor="stats-password" className="sr-only">
-                Passwort
-              </label>
-              <input
-                id="stats-password"
-                name="password"
-                type="password"
-                autoComplete="current-password"
-                placeholder="Passwort"
-                required
-                className="flex-1 rounded-md border border-warmgrau/20 bg-white px-3 py-2 font-body text-warmgrau outline-none focus:border-waldgruen focus:ring-2 focus:ring-waldgruen/20"
-              />
-              <button
-                type="submit"
-                className="rounded-md border-2 border-waldgruen-dark/30 px-4 py-2 font-body font-semibold text-waldgruen-dark transition-colors hover:border-waldgruen-dark hover:bg-waldgruen/5"
-              >
-                Statistik öffnen
-              </button>
-            </form>
+            <>
+              <p className="mt-2 max-w-xl font-body leading-relaxed text-warmgrau/80">
+                Mit dem Passwort, das ich Ihnen geschickt habe, öffnen Sie die Statistik.
+              </p>
+              <form action="/stats/unlock" method="post" className="mt-4 flex flex-col gap-3 sm:flex-row">
+                <label htmlFor="stats-password" className="sr-only">
+                  Passwort
+                </label>
+                <input
+                  id="stats-password"
+                  name="password"
+                  type="password"
+                  autoComplete="current-password"
+                  placeholder="Passwort"
+                  required
+                  aria-invalid={error || undefined}
+                  aria-describedby={error ? "stats-password-error" : undefined}
+                  className="min-w-0 flex-1 rounded-md border border-warmgrau/30 bg-white px-3 py-2.5 font-body text-warmgrau outline-none focus-visible:border-waldgruen focus-visible:ring-2 focus-visible:ring-waldgruen/40"
+                />
+                <button
+                  type="submit"
+                  className="rounded-md border-2 border-waldgruen-dark bg-waldgruen-dark px-5 py-2.5 font-body font-semibold text-creme transition-colors hover:bg-waldgruen focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen"
+                >
+                  Statistik öffnen
+                </button>
+              </form>
+              {error && (
+                <p id="stats-password-error" role="alert" className="mt-2 font-body text-sm text-airmail-rot">
+                  Das Passwort stimmt nicht.
+                </p>
+              )}
+            </>
           ) : (
             <p className="mt-2 font-body text-sm text-warmgrau/70">Der Zugang ist noch nicht eingerichtet.</p>
           )}
-          {error && <p className="mt-2 font-body text-sm text-airmail-rot">Das Passwort stimmt nicht.</p>}
+          <div className="mt-6 border-t border-waldgruen/15 pt-5">
+            <p className="max-w-xl font-body leading-relaxed text-warmgrau/80">
+              Noch kein Passwort? Schreiben Sie mir kurz, für welches Medium Sie berichten.
+            </p>
+            <div className="mt-3 max-w-xs">
+              <PressContactButton subject={ACCESS_MAIL_SUBJECT} body={ACCESS_MAIL_BODY} label="Zugang anfragen" />
+            </div>
+          </div>
         </section>
       </div>
     </div>

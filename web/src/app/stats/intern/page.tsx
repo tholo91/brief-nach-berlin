@@ -11,6 +11,10 @@ import { SubtopicClusters } from "@/components/internalStats/SubtopicClusters";
 import { CopyButton } from "@/components/internalStats/CopyButton";
 import { CsvExportLink } from "@/components/internalStats/CsvExportLink";
 import { SectionNav } from "@/components/internalStats/SectionNav";
+import { GrowthLine } from "@/components/internalStats/GrowthLine";
+import { LeadQuoteRing } from "@/components/internalStats/LeadQuoteRing";
+import { AreaSection, MoreDetails, OpenOnDemand, Scope } from "@/components/internalStats/intern/AreaSection";
+import { DraftGrowthSummary } from "@/components/internalStats/intern/DraftGrowthSummary";
 import { BundeslandMap } from "@/components/campaigns/BundeslandMap";
 import { BUNDESLAND_KEYS, BUNDESLAND_NAMES, type BundeslandKey } from "@/lib/campaigns/schema";
 import { formatDecimal, formatNumber } from "@/lib/formatNumber";
@@ -23,6 +27,9 @@ import {
 } from "@/lib/internalStats/access";
 import { csvExportHref } from "@/lib/internalStats/csvExport";
 import { getInternalStatsWithBaseline } from "@/lib/internalStats/getInternalStats";
+import { getDraftOverview } from "@/lib/internalStats/getWeeklyDrafts";
+import { buildPressFigures, type PressFigure } from "@/lib/internalStats/pressFigures";
+import { pressGrowthPoints } from "@/lib/presse/growth";
 import { BarTrack } from "@/components/internalStats/BarTrack";
 import { StatInfo } from "@/components/internalStats/StatInfo";
 import { Briefweg } from "@/components/internalStats/Briefweg";
@@ -138,20 +145,6 @@ function formatDateTime(value: string): string {
   return `${dateFormatter.format(date)}, ${timeFormatter.format(date)} Uhr`;
 }
 
-function SectionHeading({ eyebrow, title, detail }: { eyebrow: string; title: string; detail?: string }) {
-  return (
-    <div className="mb-6">
-      <p className="font-typewriter text-[11px] font-bold uppercase tracking-[0.18em] text-waldgruen/65">
-        {eyebrow}
-      </p>
-      <h2 className="mt-2 font-typewriter text-2xl font-bold leading-tight text-waldgruen-dark sm:text-3xl">
-        {title}
-      </h2>
-      {detail && <p className="mt-2 font-body text-sm leading-relaxed text-warmgrau/65">{detail}</p>}
-    </div>
-  );
-}
-
 function EmptyState({ children = "Noch keine freigegebenen Signale." }: { children?: string }) {
   return <p className="rounded-lg bg-warmgrau/5 px-4 py-5 font-body text-sm leading-relaxed text-warmgrau/60">{children}</p>;
 }
@@ -174,40 +167,11 @@ function BasisBadge() {
 
 const SECTION_LINKS = [
   { id: "ueberblick", label: "Überblick" },
+  { id: "menschen", label: "Menschen" },
   { id: "wirkung", label: "Wirkung" },
   { id: "nach-dem-brief", label: "Nach dem Brief" },
-  { id: "themen", label: "Themen" },
-  { id: "verlauf", label: "Verlauf" },
-  { id: "feedback", label: "Feedback" },
-  { id: "alter", label: "Alter" },
-  { id: "erstschreiber", label: "Erstschreiber" },
-  { id: "definitionen", label: "Definitionen" },
+  { id: "produkt", label: "Produkt" },
 ] as const;
-
-function Section({
-  id,
-  accent = "neutral",
-  children,
-}: {
-  id: string;
-  accent?: "neutral" | "rot" | "gruen";
-  children: ReactNode;
-}) {
-  const border =
-    accent === "rot"
-      ? "border-airmail-rot/15"
-      : accent === "gruen"
-        ? "border-waldgruen/15"
-        : "border-warmgrau/10";
-  return (
-    <section
-      id={id}
-      className={`mt-8 scroll-mt-16 rounded-2xl border ${border} bg-white/75 p-5 shadow-[0_16px_36px_rgba(27,67,50,0.06)] sm:mt-10 sm:p-8`}
-    >
-      {children}
-    </section>
-  );
-}
 
 /** Hinweiszeile mit (i) für Karten, deren Titel nicht selbst die Frage trägt. */
 function InfoNote({ title, question }: { title: string; question: StatQuestionKey }) {
@@ -248,18 +212,20 @@ function SubHeading({
 
 /** Zugeklappter Nebenbereich; spart auf dem Handy Scrollweg. */
 function Collapsible({
+  id,
   summary,
   detail,
   defaultOpen = false,
   children,
 }: {
+  id?: string;
   summary: string;
   detail?: string;
   defaultOpen?: boolean;
   children: ReactNode;
 }) {
   return (
-    <details className="group/collapsible" open={defaultOpen || undefined}>
+    <details id={id} className="group/collapsible" open={defaultOpen || undefined}>
       <summary className="cursor-pointer list-none [&::-webkit-details-marker]:hidden">
         <span className="inline-flex items-center gap-2 font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark underline-offset-2 hover:underline">
           <svg
@@ -358,7 +324,15 @@ function BundeslandMapPanel({
       buildPrivateStatsHref(query, { bundesland: activeKey === key ? null : key }),
     ]),
   ) as Record<BundeslandKey, string>;
-  return <BundeslandMap regions={regions} total={total} hrefs={hrefs} selected={activeKey ?? null} />;
+  return (
+    <BundeslandMap
+      regions={regions}
+      total={total}
+      hrefs={hrefs}
+      selected={activeKey ?? null}
+      unit={["Freigabe", "Freigaben"]}
+    />
+  );
 }
 
 function RankedBars({
@@ -371,8 +345,13 @@ function RankedBars({
   baselineTotal,
   hrefFor,
   activeKey,
+  limit = 12,
+  colorClassName,
 }: {
   values: Record<string, number>;
+  /** Anzahl sichtbarer Zeilen, sortiert nach Wert. */
+  limit?: number;
+  colorClassName?: string;
   labels?: (key: string) => string;
   total?: number;
   mode?: ViewMode;
@@ -384,7 +363,7 @@ function RankedBars({
   hrefFor?: (key: string, isActive: boolean) => string;
   activeKey?: string | null;
 }) {
-  const entries = Object.entries(values).sort((a, b) => b[1] - a[1]).slice(0, 12);
+  const entries = Object.entries(values).sort((a, b) => b[1] - a[1]).slice(0, limit);
   if (!entries.length) return <EmptyState />;
   const shareBased = total !== undefined && total > 0;
   const share = (value: number) => (shareBased ? (value / total) * 100 : value);
@@ -420,7 +399,7 @@ function RankedBars({
                 </span>
               )}
             </div>
-            <BarTrack value={share(value)} scale={scale} baseline={baselineShare(key)} />
+            <BarTrack value={share(value)} scale={scale} baseline={baselineShare(key)} colorClassName={colorClassName} />
           </>
         );
         if (!hrefFor) return <div key={key}>{body}</div>;
@@ -766,12 +745,10 @@ function ImpactMetric({
  * Basis klein ist und aus Selbstauskünften stammt.
  */
 function ImpactBlock({
-  stats,
   impact,
   baselineImpact,
   mode,
 }: {
-  stats: InternalStats;
   impact: ImpactSummary;
   baselineImpact: ImpactSummary | null;
   mode: ViewMode;
@@ -781,17 +758,7 @@ function ImpactBlock({
     "rounded-2xl border border-warmgrau/10 bg-white/75 p-5 shadow-[0_16px_36px_rgba(27,67,50,0.07)] sm:p-6";
   const columnTitle = "font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark";
   return (
-    <div className="mt-6 grid gap-4">
-      <article className="rounded-2xl border border-waldgruen-dark/20 bg-waldgruen-dark px-5 py-5 text-creme shadow-[0_16px_36px_rgba(27,67,50,0.07)] sm:px-8 sm:py-6">
-        <p className="font-typewriter text-3xl font-bold tabular-nums sm:text-5xl">
-          {formatNumber(stats.letterCount)} Briefe
-        </p>
-        <p className="mt-2 font-body text-sm leading-relaxed text-creme/75">
-          seit Produktstart über Brief-nach-Berlin erstellt, ca.{" "}
-          {formatNumber(estimateLettersWithoutDuplicates(stats.letterCount))} ohne Doppelte
-        </p>
-      </article>
-
+    <div className="grid gap-4">
       <div className="grid gap-4 md:grid-cols-2">
         <article className={cardClass}>
           <h2 className={`${columnTitle} mb-4`}>Bei den Schreibenden</h2>
@@ -1005,12 +972,15 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
   let stats: InternalStats;
   let baseline: InternalStats | null;
   let outcomes: OutcomeRoundStats[];
+  // Die Tageszählung wirft nie und läuft parallel zur Statistik.
+  const overviewPromise = getDraftOverview(filter.timeRange, filter.source.kind === "free");
   try {
     ({ stats, baseline, outcomes } = await getInternalStatsWithBaseline(filter));
   } catch (error) {
     console.error("[internal-stats] read failed", error);
     return <DataError />;
   }
+  const overview = await overviewPromise;
   const latestRound = outcomes[outcomes.length - 1];
   const chips = activeFilterChips(query, stats.campaignLabels, "/stats/intern");
   const campaignSignalCounts = stats.letterSignals.sourceCounts.campaign;
@@ -1141,6 +1111,13 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
       `Häufigstes Thema: ${topicCategoryLabel(topCategory[0])} mit ${shareParts(topCategory[1], stats.letterSignals.signalCount).shareText} % der ${formatNumber(stats.letterSignals.signalCount)} freiwillig geteilten Themensignale.`,
     );
   }
+  const figures = buildPressFigures(stats, outcomes);
+  const baselineLead = baseline ? buildPressFigures(baseline, outcomes).leadQuote : null;
+  const growthPoints = pressGrowthPoints({
+    weekly: overview.cumulative,
+    letterDrafts: figures.letterDrafts,
+    asOf: stats.fetchedAt,
+  });
   const impact = buildImpactSummary(stats, outcomes);
   const baselineImpact = baseline ? buildImpactSummary(baseline, []) : null;
   const statements = buildStatements(stats, outcomes);
@@ -1154,6 +1131,41 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
     );
   }
   const quoteText = `${quoteLines.join("\n")}\n\nQuelle: Brief-nach-Berlin, interne Auswertung (${rangeLabel}, ${sourceLabel}). Selbstauskünfte, nur Aggregate.`;
+
+  const regionScope = filter.bundesland ? bundeslandName(filter.bundesland) : "bundesweit";
+  const sourceScope =
+    filter.source.kind === "free"
+      ? "freie Anliegen"
+      : filter.source.kind === "campaign"
+        ? `Kampagne: ${stats.campaignLabels[kampagneRaw ?? ""] ?? kampagneRaw ?? "alle"}`
+        : "alle Quellen";
+  const filterScope = `${regionScope} · ${rangeLabel} · ${sourceScope}`;
+  const globalScope = "bundesweit · gesamter Zeitraum";
+  const surveyScope = "bundesweit · alle Nachbefragungen · Filter wirken hier nicht";
+  const selectedKey = BUNDESLAND_KEYS.find((key) => key === filter.bundesland) ?? null;
+  const resetRegionHref = buildPrivateStatsHref(query, { bundesland: null });
+  const regionCounts = filter.bundesland && baseline ? baseline.letterSignals.bundeslandCounts : stats.letterSignals.bundeslandCounts;
+  const regionTotal = filter.bundesland && baseline ? baseline.letterSignals.signalCount : stats.letterSignals.signalCount;
+  const lead = figures.leadQuote;
+  const leadBaseline = baselineLead && baselineLead.base > 0 ? baselineLead : null;
+  const critique = NEGATIVE_FEEDBACK_TAGS.map((tag) => ({
+    key: tag.slug,
+    label: tag.label,
+    total: stats.feedbackTagStats[tag.slug]?.total ?? 0,
+  }))
+    .filter((tag) => tag.total > 0)
+    .sort((a, b) => b.total - a.total || a.label.localeCompare(b.label, "de"))
+    .slice(0, 3);
+  const critiqueMax = Math.max(1, ...critique.map((tag) => tag.total));
+  const sortedPowerlessness = [...powerlessnessOptions].sort(
+    (a, b) =>
+      (activation.powerlessnessDistribution[b.key] ?? 0) - (activation.powerlessnessDistribution[a.key] ?? 0),
+  );
+  const weeklyDraftsLabel = filter.source.kind === "free" ? "ohne Kampagnen" : "mit Kampagnen";
+  const campaignLetters = (window: { total: number; campaign: number }) => ({
+    campaign: window.campaign,
+    free: window.total - window.campaign,
+  });
 
   return (
     <div id="top" className="flex-1 bg-creme text-warmgrau">
@@ -1231,107 +1243,749 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
           </p>
         )}
 
-        <div id="ueberblick" className="scroll-mt-16">
-          <ImpactBlock stats={stats} impact={impact} baselineImpact={baselineImpact} mode={mode} />
-
-          <div className="mt-4 rounded-2xl border border-waldgruen/15 bg-white/75 p-5 shadow-[0_16px_36px_rgba(27,67,50,0.06)] sm:p-6">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <p className="font-typewriter text-[11px] font-bold uppercase tracking-[0.18em] text-waldgruen/65">
-                  Zahlen zum Zitieren
-                </p>
-                <p className="mt-1 font-body text-xs leading-relaxed text-warmgrau/60">
-                  Fertige Sätze für Presseanfragen und Posts · Filter werden übernommen · Quelle hängt am Ende dran
-                </p>
+        <AreaSection
+          id="ueberblick"
+          eyebrow="1 · Überblick"
+          title="Wie viele schreiben, wie kommt es an?"
+          lead="Das Wichtigste in einem Blick. Die Zahlen oben gelten bundesweit, die Bewertung folgt dem Filter."
+        >
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-12">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="font-body text-sm font-semibold text-waldgruen-dark">Briefentwürfe insgesamt</p>
+                <Scope>{globalScope} · mit Kampagnen</Scope>
               </div>
-              <CopyButton text={quoteText} label="Alle kopieren" />
+              <p className="mt-2 font-typewriter text-5xl font-bold leading-none tabular-nums text-waldgruen-dark sm:text-6xl">
+                {formatNumber(stats.letterCount)}
+              </p>
+              <p className="mt-2 max-w-md font-body text-sm leading-relaxed text-warmgrau/75">
+                seit Produktstart über Brief-nach-Berlin erstellt, ca.{" "}
+                {formatNumber(estimateLettersWithoutDuplicates(stats.letterCount))} ohne Doppelte. Entwürfe, keine Aussage über Personen oder versendete Briefe.
+              </p>
+              <GrowthLine points={growthPoints} className="mt-5" />
             </div>
-            <ol className="mt-4 grid gap-2">
-              {quoteLines.map((line) => (
-                <li
-                  key={line}
-                  className="rounded-lg border border-warmgrau/10 bg-creme/60 px-4 py-2.5 font-body text-sm leading-relaxed text-waldgruen-dark"
-                >
-                  {line}
-                </li>
-              ))}
-            </ol>
+            <div className="grid gap-6 lg:border-l lg:border-warmgrau/10 lg:pl-10">
+              <DraftGrowthSummary
+                growth={overview.growth}
+                unavailable={overview.cumulative.status === "unavailable"}
+                regionalFilter={Boolean(filter.bundesland)}
+              />
+              <div className="border-t border-warmgrau/10 pt-6">
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <p className="font-body text-sm font-semibold text-waldgruen-dark">Bewertung der Briefe</p>
+                  <InfoFor title="Bewertung" question="rating" />
+                  <Scope tone="filter">{filterScope}</Scope>
+                </div>
+                {stats.reviewCount === 0 ? (
+                  <p className="font-body text-sm text-warmgrau/70">Noch keine Bewertungen.</p>
+                ) : (
+                  <>
+                    <p className="font-typewriter text-4xl font-bold tabular-nums leading-none text-waldgruen-dark sm:text-5xl">
+                      {formatDecimal(stats.averageRating)}
+                      <span className="ml-2 font-body text-lg font-normal text-warmgrau/70">von 5 Sternen</span>
+                    </p>
+                    <p className="mt-2 font-body text-sm leading-relaxed text-warmgrau/75">
+                      aus {formatNumber(stats.reviewCount)} Bewertungen
+                      {isSmallBasis(stats.reviewCount) && <BasisBadge />}
+                    </p>
+                    {baseline && baseline.reviewCount > 0 && (
+                      <BaselineLine>
+                        {formatDecimal(baseline.averageRating)} von 5 · {formatNumber(baseline.reviewCount)} Bewertungen
+                      </BaselineLine>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
           </div>
-        </div>
 
-        <Section id="wirkung" accent="gruen">
-          <SectionHeading
-            eyebrow="Politische Selbstwirksamkeit"
-            title="Vom Betroffensein ins Handeln"
-            detail="Selbstauskunft direkt im Review. Die Werte zeigen ein wahrgenommenes Gefühl, keine tatsächlich beobachtete spätere Handlung."
-          />
-          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-            <article>
-              <SubHeading
-                info={{ title: "Handlungsfähiger durch den Brief", question: "efficacy" }}
-                detail="Nur Nutzer:innen, die ihren Brief verschicken, sehen diese Frage."
-              >
-                Handlungsfähiger durch den Brief
-              </SubHeading>
-              <Statement statements={statements} id="efficacy" />
-              {activation.selfEfficacyAnswerCount === 0 ? (
-                <EmptyState>Noch keine Antworten zur politischen Handlungsfähigkeit.</EmptyState>
-              ) : (
-                <>
-                  <div className="flex flex-wrap gap-6">
-                    <div className="flex-1">
-                      <span className="block">
-                        <RateValue rate={impact.writers.efficacy} mode={mode} unit="Antworten" />
-                      </span>
-                      <p className="mt-2 font-body text-xs leading-relaxed text-warmgrau/60">
-                        „Ja, deutlich“ oder „Eher ja“ · „Kann ich noch nicht sagen“ zählt in der Basis mit
-                      </p>
+          <OpenOnDemand>
+            <MoreDetails
+              id="verlauf"
+              summary="Wochensäulen und Zeitverlauf"
+              detail="Entwürfe pro Woche aus der Tageszählung, Brief-Erstellungen im Zeitraum, Themensignale und Reviews."
+            >
+              <div>
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">
+                    Briefentwürfe pro Kalenderwoche
+                  </h3>
+                  <Scope>bundesweit · {weeklyDraftsLabel}</Scope>
+                </div>
+                {overview.weekly.status === "ready" ? (
+                  <>
+                    <p className="mb-1 font-body text-xs text-warmgrau/60">
+                      Letzte {overview.weekly.points.length} vollständig erfasste Kalenderwochen, ohne die laufende Woche.
+                    </p>
+                    <ColumnChart
+                      data={overview.weekly.points}
+                      unit="Entwürfe"
+                      axisLabel="Kalenderwoche"
+                      tableSummary="Entwürfe je Kalenderwoche als Tabelle"
+                    />
+                  </>
+                ) : (
+                  <EmptyState>
+                    {overview.weekly.status === "collecting"
+                      ? "Die Wochensäulen erscheinen, sobald vier vollständige Wochen erfasst sind."
+                      : "Die Tageszählung ist gerade nicht lesbar."}
+                  </EmptyState>
+                )}
+              </div>
+
+              <div className="border-t border-warmgrau/10 pt-6">
+                <SubHeading
+                  detail={`Seit dem ${counterSinceLabel ?? "Start der Briefnummer"} trägt jeder freigegebene Themenbeitrag die laufende Briefnummer. Aus der Differenz zwischen zwei Abschnitten ergibt sich das Volumen aller Briefe, nicht nur der Opt-ins. Der Quellenfilter wirkt hier nicht.`}
+                >
+                  Brief-Erstellungen · {granularityLabel}
+                </SubHeading>
+                {counterPoints.length === 0 ? (
+                  <EmptyState>
+                    Noch keine Briefnummern im gewählten Zeitraum. Der Verlauf füllt sich automatisch, sobald Nutzer:innen nach dem Start der Briefnummer ihr Thema freigeben.
+                  </EmptyState>
+                ) : (
+                  <>
+                    <ColumnChart
+                      data={counterPoints}
+                      unit="Briefe"
+                      axisLabel={granularity === "day" ? "Tag" : granularity === "week" ? "Kalenderwoche" : "Monat"}
+                      tableSummary="Briefe je Abschnitt als Tabelle"
+                    />
+                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                      <MiniStat label="Briefe im Zeitraum" value={formatNumber(lettersInCounterPeriod)} />
+                      {counterPeak && (
+                        <MiniStat label={`Spitze · ${counterPeak.label}`} value={`${formatNumber(counterPeak.count)} Briefe`} />
+                      )}
+                      {signalCoverage !== null && (
+                        <MiniStat
+                          label="Themensignal-Abdeckung"
+                          value={`${formatDecimal(signalCoverage)} %`}
+                          detail={`${formatNumber(stats.letterSignals.numberedSignalCount)} Signale mit Briefnummer`}
+                        />
+                      )}
                     </div>
-                    <div className="grid min-w-40 gap-2 self-start">
-                      <p className="flex items-baseline justify-between gap-3 rounded-md bg-creme/70 px-3 py-2 font-body text-sm text-waldgruen-dark">
-                        Ja <span className="font-typewriter text-base font-bold tabular-nums">{formatNumber(sePositive)}</span>
+                    {counterTimeline.some((point) => point.partial) && (
+                      <p className="mt-3 font-body text-xs leading-relaxed text-warmgrau/55">
+                        Der erste Abschnitt (blass) hat keinen Vorwert und zeigt nur eine Untergrenze.
                       </p>
-                      <p className="flex items-baseline justify-between gap-3 rounded-md bg-creme/70 px-3 py-2 font-body text-sm text-waldgruen-dark">
-                        Nein <span className="font-typewriter text-base font-bold tabular-nums">{formatNumber(seNegative)}</span>
-                      </p>
-                      <p className="flex items-baseline justify-between gap-3 rounded-md bg-creme/70 px-3 py-2 font-body text-sm text-waldgruen-dark">
-                        Unsicher <span className="font-typewriter text-base font-bold tabular-nums">{formatNumber(seUnsure)}</span>
-                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <div className="border-t border-warmgrau/10 pt-6">
+                <Collapsible
+                  summary="Themensignale und Reviews im Zeitverlauf"
+                  detail="Freiwillige Themensignale und Bewertungen, jeweils pro Abschnitt."
+                >
+                  <div className="grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
+                    <div>
+                      <SubHeading detail="Nach Zeitpunkt der freiwilligen Einwilligung. Signale ohne generated_at bleiben enthalten.">
+                        Themensignale · {granularityLabel}
+                      </SubHeading>
+                      {signalTimeline.length === 0 ? (
+                        <EmptyState />
+                      ) : (
+                        <ColumnChart data={signalTimeline} unit="Signale" tableSummary="Signale als Tabelle" />
+                      )}
+                      {signalPeak && signalTimeline.length > 1 && (
+                        <p className="mt-2 font-typewriter text-[11px] text-warmgrau/55">
+                          Spitze: {signalPeak.label} mit {formatNumber(signalPeak.count)} Signalen
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <SubHeading detail="Nach Erstellung der Bewertung, Kurzbewertungen eingeschlossen.">
+                        Reviews · {granularityLabel}
+                      </SubHeading>
+                      {reviewTimeline.length === 0 ? (
+                        <EmptyState />
+                      ) : (
+                        <ColumnChart
+                          data={reviewTimeline}
+                          unit="Reviews"
+                          color="#D4A017"
+                          emphasisColor="#C1121F"
+                          tableSummary="Reviews als Tabelle"
+                        />
+                      )}
                     </div>
                   </div>
-                  <div className="mt-6">
-                    <SurveyDistributionBars
-                      values={activation.selfEfficacyDistribution}
-                      options={selfEfficacyOptions}
-                      total={activation.selfEfficacyAnswerCount}
-                      color="#2D6A4F"
-                      mode={mode}
-                      baselineValues={baseline?.politicalActivation.selfEfficacyDistribution}
-                      baselineTotal={baseline?.politicalActivation.selfEfficacyAnswerCount}
+                </Collapsible>
+              </div>
+              <BasisNote>
+                Basis: {formatNumber(stats.letterSignals.signalCount)} Themensignale · {formatNumber(stats.reviewCount)} Reviews ·
+                Briefnummern seit {counterSinceLabel ?? "—"} · Abschnitte ohne Beobachtung werden dem nächsten Abschnitt zugeschlagen
+              </BasisNote>
+            </MoreDetails>
+
+            <MoreDetails
+              id="anteile"
+              summary="Anteile mit und ohne Kampagne"
+              detail="Tageszählung der letzten Wochen und freigegebene Themenbeiträge nach Quelle."
+            >
+              <div>
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">
+                    Briefentwürfe nach Quelle
+                  </h3>
+                  <Scope>bundesweit · Tageszählung</Scope>
+                </div>
+                {overview.growth && (overview.growth.recent.weeks > 0 || overview.growth.previous.weeks > 0) ? (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {([
+                      ["Letzte vier Wochen", overview.growth.recent],
+                      ["Vier Wochen davor", overview.growth.previous],
+                    ] as const).map(([label, window]) => {
+                      const split = campaignLetters(window);
+                      return (
+                        <div key={label} className="rounded-lg border border-warmgrau/10 bg-creme/60 px-4 py-3">
+                          <p className="font-typewriter text-[11px] font-bold uppercase tracking-[0.12em] text-warmgrau/55">{label}</p>
+                          {window.weeks === 0 ? (
+                            <p className="mt-1 font-body text-sm text-warmgrau/70">Noch nicht erfasst.</p>
+                          ) : (
+                            <>
+                              <p className="mt-1 font-typewriter text-xl font-bold tabular-nums text-waldgruen-dark">
+                                {formatNumber(window.total)} Entwürfe
+                              </p>
+                              <p className="mt-0.5 font-body text-xs leading-relaxed text-warmgrau/65">
+                                {formatNumber(split.campaign)} aus Kampagnen · {formatNumber(split.free)} freie Anliegen
+                                {window.total > 0 && ` (${shareParts(split.campaign, window.total).shareText} % Kampagnen)`}
+                              </p>
+                              {window.weeks < 4 && (
+                                <p className="mt-0.5 font-body text-xs text-warmgrau/55">Nur {window.weeks} von 4 Wochen erfasst.</p>
+                              )}
+                            </>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <EmptyState>Noch keine vollständig erfasste Woche in der Tageszählung.</EmptyState>
+                )}
+              </div>
+              <div className="border-t border-warmgrau/10 pt-6">
+                <div className="mb-3 flex flex-wrap items-center gap-2">
+                  <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">
+                    Freigegebene Themenbeiträge nach Quelle
+                  </h3>
+                  <Scope tone="filter">{filterScope}</Scope>
+                </div>
+                {stats.letterSignals.signalCount === 0 ? (
+                  <EmptyState />
+                ) : (
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <MiniStat
+                      label="Aus Kampagnen"
+                      value={formatNumber(signalCampaignTotal)}
+                      detail={`${shareParts(signalCampaignTotal, stats.letterSignals.signalCount).shareText} % von ${formatNumber(stats.letterSignals.signalCount)} Themensignalen`}
+                    />
+                    <MiniStat
+                      label="Freie Anliegen"
+                      value={formatNumber(stats.letterSignals.sourceCounts.free)}
+                      detail={`${shareParts(stats.letterSignals.sourceCounts.free, stats.letterSignals.signalCount).shareText} % von ${formatNumber(stats.letterSignals.signalCount)} Themensignalen`}
                     />
                   </div>
+                )}
+              </div>
+            </MoreDetails>
+
+            <MoreDetails
+              id="kernzahlen"
+              summary="Kernzahlen mit Basis und Zitate"
+              detail="Schreibende und Politik mit Basis, dazu fertige Sätze für Presseanfragen und Posts."
+            >
+              <ImpactBlock impact={impact} baselineImpact={baselineImpact} mode={mode} />
+              <div className="rounded-2xl border border-waldgruen/15 bg-white/75 p-5 shadow-[0_16px_36px_rgba(27,67,50,0.06)] sm:p-6">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-typewriter text-[11px] font-bold uppercase tracking-[0.18em] text-waldgruen/65">
+                      Zahlen zum Zitieren
+                    </p>
+                    <p className="mt-1 font-body text-xs leading-relaxed text-warmgrau/60">
+                      Fertige Sätze für Presseanfragen und Posts · Filter werden übernommen · Quelle hängt am Ende dran
+                    </p>
+                  </div>
+                  <CopyButton text={quoteText} label="Alle kopieren" />
+                </div>
+                <ol className="mt-4 grid gap-2">
+                  {quoteLines.map((line) => (
+                    <li
+                      key={line}
+                      className="rounded-lg border border-warmgrau/10 bg-creme/60 px-4 py-2.5 font-body text-sm leading-relaxed text-waldgruen-dark"
+                    >
+                      {line}
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </MoreDetails>
+
+            <MoreDetails
+              id="berechnung"
+              summary="Berechnungsgrundlage"
+              detail="Zeitraum, Zähler, Doppelte, Filter und kleine Basen."
+            >
+              <div className="grid gap-4 md:grid-cols-2">
+                <Definition
+                  title="Erhebungszeitraum"
+                  body={`${formatDate(stats.oldestReviewAt)} bis ${formatDate(stats.newestReviewAt)} · ${rangeLabel} · ${sourceLabel}. Abruf: ${formatDateTime(stats.fetchedAt)}.`}
+                />
+                <Definition
+                  title="Brief-Erstellungen im Verlauf"
+                  body={`Jeder freigegebene Themenbeitrag speichert seit dem ${counterSinceLabel ?? "Start der Briefnummer"} die laufende Briefnummer. Die Differenz der höchsten Nummern zweier Abschnitte ergibt das Volumen aller Briefe dazwischen. Abschnitte ohne Beitrag fallen weg und werden dem nächsten zugeschlagen.`}
+                />
+                <Definition title="Doppelte Briefe" body={DUPLICATE_LETTER_NOTE} />
+                <Definition
+                  title="Wachstum"
+                  body="Vier vollständig erfasste Kalenderwochen (Montag bis Sonntag, Berliner Zeit, ohne die laufende Woche) gegen die vier davor, aus der Tageszählung aller Entwürfe einschließlich Kampagnen. Eine Woche zählt erst nach der Installationswoche der Tageszählung. Ohne vollständige Basis oder bei null Entwürfen in der Vorperiode steht keine Prozentzahl. Die Tageszählung kennt keine Region, der Trend bleibt bundesweit."
+                />
+                <Definition
+                  title="Filter & Vergleich"
+                  body="Bundesland- und Quellenfilter wirken auf Signale und auf Reviews mit verknüpftem Signal; Reviews ohne Signal fallen bei aktivem Bundesland-Filter heraus. Die Vergleichsmarke zeigt denselben Wert ohne diese Filter im gleichen Zeitraum."
+                />
+                <Definition
+                  title="Kleine Basen"
+                  body="Werte mit weniger als 10 Beobachtungen sind markiert und werden nicht als belastbarer Haupterfolg hervorgehoben."
+                />
+              </div>
+            </MoreDetails>
+          </OpenOnDemand>
+        </AreaSection>
+
+        <AreaSection
+          id="menschen"
+          eyebrow="2 · Menschen"
+          title="Woher kommen welche Anliegen?"
+          lead={`${formatNumber(stats.letterSignals.signalCount)} freigegebene Themensignale · keine Brieftexte oder Einzelzeilen · keine Zählung aller Briefe, bis zu drei Themen je Beitrag.`}
+          accent="rot"
+        >
+          <div id="themen" className="scroll-mt-[var(--section-scroll-offset,8rem)]">
+            <div className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-2">
+              {selectedKey ? (
+                <>
+                  <Link
+                    href={resetRegionHref}
+                    scroll={false}
+                    aria-label={`Auswahl aufheben: ${bundeslandName(selectedKey)}`}
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-waldgruen-dark px-4 font-body text-sm font-semibold text-creme focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen"
+                  >
+                    {bundeslandName(selectedKey)}
+                    <span aria-hidden="true">✕</span>
+                  </Link>
+                  <Link
+                    href={resetRegionHref}
+                    scroll={false}
+                    className="inline-flex min-h-11 items-center font-body text-sm font-semibold text-waldgruen underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-waldgruen"
+                  >
+                    Auswahl aufheben
+                  </Link>
+                </>
+              ) : (
+                <p className="font-body text-sm text-warmgrau/70">
+                  Ein Land anklicken zeigt dessen freiwillig freigegebene Themen. Ein Klick auf die Auswahl hebt sie auf.
+                </p>
+              )}
+            </div>
+
+            {signalCampaignShare > 0.5 && dominantCampaign && (
+              <div className="mt-4 rounded-lg border border-bernstein/40 bg-bernstein/10 px-4 py-3">
+                <p className="font-body text-sm leading-relaxed text-warmgrau">
+                  <strong>Achtung:</strong> {Math.round(signalCampaignShare * 100)} % der Themensignale stammen
+                  aus Kampagnen (dominant: {stats.campaignLabels[dominantCampaign.slug] ?? dominantCampaign.slug},{" "}
+                  {formatNumber(dominantCampaign.count)} Signale). Die Themenverteilung ist damit kein allgemeines
+                  Stimmungsbild.
+                </p>
+              </div>
+            )}
+
+            {stats.letterSignals.signalCount === 0 && !selectedKey ? (
+              <div className="mt-4">
+                <EmptyState>Es gibt noch keine freigegebenen Themensignale. Diese Übersicht füllt sich erst nach dem freiwilligen Opt-in.</EmptyState>
+              </div>
+            ) : (
+              <div className="mt-4 grid items-start gap-x-10 gap-y-8 lg:grid-cols-2 [&>*]:min-w-0">
+                <div>
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">Bundesländer</h3>
+                    <Scope>bundesweit · {rangeLabel} · {sourceScope}</Scope>
+                  </div>
+                  <BundeslandMapPanel counts={regionCounts} total={regionTotal} query={query} activeKey={filter.bundesland} />
+                </div>
+                <div>
+                  <div className="mb-1 flex flex-wrap items-center gap-2">
+                    <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">
+                      Häufigste Themen · {selectedKey ? bundeslandName(selectedKey) : "bundesweit"}
+                    </h3>
+                    <Scope tone="filter">{filterScope}</Scope>
+                  </div>
+                  <p className="mb-4 font-body text-xs leading-relaxed text-warmgrau/60">
+                    Anteil an {formatNumber(stats.letterSignals.signalCount)} freigegebenen Signalen
+                    {selectedKey && baseline ? `, bundesweit ${formatNumber(baseline.letterSignals.signalCount)}` : ""} · Nennungen,
+                    bis zu drei Themen je Beitrag, die Anteile können über 100 % liegen.
+                  </p>
+                  <Statement statements={statements} id="topCategory" />
+                  {stats.letterSignals.signalCount === 0 ? (
+                    <EmptyState>Für diese Auswahl liegen keine freigegebenen Themensignale vor.</EmptyState>
+                  ) : (
+                    <RankedBars
+                      values={stats.letterSignals.categoryCounts}
+                      labels={topicCategoryLabel}
+                      total={stats.letterSignals.signalCount}
+                      mode={mode}
+                      baseline={baseline?.letterSignals.categoryCounts}
+                      baselineTotal={baseline?.letterSignals.signalCount}
+                      limit={6}
+                      colorClassName="bg-waldgruen"
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+          <BasisNote>
+            Basis: {formatNumber(stats.letterSignals.signalCount)} Themensignale · {formatNumber(signalCampaignTotal)}{" "}
+            aus Kampagnen · {formatNumber(stats.letterSignals.sourceCounts.free)} freie Anliegen · Erhebung ab{" "}
+            {formatDate(stats.oldestReviewAt)}
+          </BasisNote>
+
+          <OpenOnDemand>
+            <MoreDetails
+              summary="Unterthemen und Themen im Zeitverlauf"
+              detail="Unterthemen je Oberkategorie, Themen pro Abschnitt, Bewertung und Versandabsicht nach Oberkategorie."
+            >
+              {stats.letterSignals.signalCount === 0 ? (
+                <EmptyState>Es gibt noch keine freigegebenen Themensignale. Diese Übersicht füllt sich erst nach dem freiwilligen Opt-in.</EmptyState>
+              ) : (
+                <>
+              <div>
+                <SubHeading detail="Alle Oberkategorien nach Anteil an den gefilterten Signalen; oben stehen die sechs häufigsten.">Oberkategorien</SubHeading>
+                <RankedBars
+                  values={stats.letterSignals.categoryCounts}
+                  labels={topicCategoryLabel}
+                  total={stats.letterSignals.signalCount}
+                  mode={mode}
+                  baseline={baseline?.letterSignals.categoryCounts}
+                  baselineTotal={baseline?.letterSignals.signalCount}
+                  colorClassName="bg-waldgruen"
+                />
+              </div>
+              <div className="border-t border-warmgrau/10 pt-6">
+                <SubHeading detail="Die häufigsten neutralen Unterthemen je Oberkategorie. Zuordnung über die erste Oberkategorie eines Briefs.">
+                  Unterthemen je Oberkategorie
+                </SubHeading>
+                <SubtopicClusters
+                  clusters={subtopicClusters}
+                  categoryLabel={topicCategoryLabel}
+                  total={stats.letterSignals.signalCount}
+                />
+              </div>
+              <div className="border-t border-warmgrau/10 pt-6">
+                <SubHeading detail={`Signale je Oberkategorie und Abschnitt (${heatmapGranularityLabel}). Dunkler bedeutet mehr. Auf dem Handy horizontal wischen.`}>
+                  Themen im Zeitverlauf
+                </SubHeading>
+                {topicHeatmap.rows.length === 0 ? (
+                  <EmptyState />
+                ) : (
+                  <TopicHeatmap data={topicHeatmap} rowLabel={topicCategoryLabel} />
+                )}
+              </div>
+              <div className="border-t border-warmgrau/10 pt-6">
+                <Collapsible
+                  summary="Bewertung & Versandabsicht nach Oberkategorie"
+                  detail="Nur Briefe mit verknüpftem Review. Bewertungen, beantwortete Versandfragen und fehlende Angaben getrennt."
+                >
+                  {Object.keys(stats.letterSignals.reviewByCategory).length === 0 ? (
+                    <EmptyState>Noch keine verknüpften Reviews mit diesen Signalen.</EmptyState>
+                  ) : (
+                    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                      {TOPIC_CATEGORY_CODES.filter((code) => stats.letterSignals.reviewByCategory[code]).map((code) => {
+                        const item = stats.letterSignals.reviewByCategory[code];
+                        const average = item.ratings ? (item.ratingSum / item.ratings).toFixed(1).replace(".", ",") : "—";
+                        return (
+                          <div key={code} className="rounded-lg border border-warmgrau/10 bg-creme/60 px-4 py-3">
+                            <p className="font-body text-sm font-semibold text-waldgruen-dark">{topicCategoryLabel(code)}</p>
+                            <p className="mt-1 font-typewriter text-xs text-warmgrau/60">
+                              {item.reviews} Reviews · Ø {average} ({item.ratings} Bewertungen)
+                            </p>
+                            <p className="mt-0.5 font-typewriter text-[11px] leading-relaxed text-warmgrau/55">
+                              Versandfrage: {item.sent} von {item.knownSent} positiv · {item.noAnswer} ohne Angabe
+                            </p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </Collapsible>
+              </div>
                 </>
               )}
-              <BasisNote>
-                Basis: {formatNumber(activation.selfEfficacyAnswerCount)} beantwortet ·{" "}
-                {formatNumber(activation.selfEfficacyDirectionalCount)} gerichtet ·{" "}
-                {formatNumber(activation.selfEfficacyNoAnswerCount)} vollständige Reviews ohne diese Frage
-              </BasisNote>
-            </article>
+                        </MoreDetails>
 
-            <article>
-              <SubHeading
-                info={{ title: "Politische Ohnmacht im Alltag", question: "powerlessness" }}
-                detail="Wie oft politische Inhalte beschäftigen, ohne dass ein konkreter nächster Schritt klar ist."
-              >
-                Politische Ohnmacht im Alltag
-              </SubHeading>
+            <MoreDetails
+              id="regionen"
+              summary="Regionale Details"
+              detail="Alle Bundesländer als Liste, politische Ebene und PLZ-Regionen."
+            >
+              {stats.letterSignals.signalCount === 0 ? (
+                <EmptyState>Es gibt noch keine freigegebenen Themensignale. Diese Übersicht füllt sich erst nach dem freiwilligen Opt-in.</EmptyState>
+              ) : (
+                <>
+              <div>
+                <SubHeading detail="Klick setzt den Bundesland-Filter für die ganze Seite.">Bundesländer</SubHeading>
+                <RankedBars
+                  values={regionCounts}
+                  labels={bundeslandName}
+                  total={regionTotal}
+                  mode={mode}
+                  hrefFor={(key, isActive) => buildPrivateStatsHref(query, { bundesland: isActive ? null : key })}
+                  activeKey={filter.bundesland}
+                  colorClassName="bg-waldgruen"
+                />
+              </div>
+              <div className="grid gap-8 border-t border-warmgrau/10 pt-6 sm:grid-cols-2 [&>*]:min-w-0">
+                <div>
+                  <SubHeading>Politische Ebene</SubHeading>
+                  <RankedBars
+                    values={stats.letterSignals.levelCounts}
+                    total={stats.letterSignals.signalCount}
+                    mode={mode}
+                    baseline={baseline?.letterSignals.levelCounts}
+                    baselineTotal={baseline?.letterSignals.signalCount}
+                  />
+                </div>
+              </div>
+              <div className="border-t border-warmgrau/10 pt-6">
+                <Collapsible summary="PLZ-Regionen" detail="Zweistellige Postleitzahl-Regionen, höchstens zwölf.">
+                  <div className="sm:max-w-md">
+                    <RankedBars
+                      values={stats.letterSignals.plzPrefixCounts}
+                      labels={(key) => `${key} · Region`}
+                      total={stats.letterSignals.signalCount}
+                      mode={mode}
+                      baseline={baseline?.letterSignals.plzPrefixCounts}
+                      baselineTotal={baseline?.letterSignals.signalCount}
+                    />
+                  </div>
+                </Collapsible>
+              </div>
+                </>
+              )}
+                        </MoreDetails>
+
+            <MoreDetails
+              id="alter"
+              summary="Alter"
+              detail="Freiwillige Angabe im ausgefüllten Feedback. Die Prozente zählen nur Bewertungen mit Altersangabe."
+            >
+              <article>
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <Scope tone="filter">{filterScope}</Scope>
+                </div>
+                <SubHeading
+                  info={{ title: "Altersverteilung", question: "age" }}
+                  detail="Nur Bewertungen mit Angabe"
+                >
+                  Altersverteilung
+                </SubHeading>
+                {stats.ageGroups.answerCount === 0 ? (
+                  <EmptyState>Noch keine Altersangaben.</EmptyState>
+                ) : (
+                  <SurveyDistributionBars
+                    values={stats.ageGroups.distribution}
+                    options={ageGroupOptions}
+                    total={stats.ageGroups.answerCount}
+                    color="#2D6A4F"
+                    mode={mode}
+                    baselineValues={baseline?.ageGroups.distribution}
+                    baselineTotal={baseline?.ageGroups.answerCount}
+                  />
+                )}
+                <BasisNote>
+                  Basis: {formatNumber(stats.ageGroups.answerCount)} Bewertungen mit Altersangabe
+                </BasisNote>
+              </article>
+              <div className="border-t border-warmgrau/10 pt-6">
+                <Collapsible
+                  summary="Wie viele geben ihr Alter an"
+                  detail="Antwortquote ab der ersten Altersangabe."
+                >
+                  {stats.ageGroups.answeredSince === null ? (
+                    <EmptyState>Noch keine Altersangaben.</EmptyState>
+                  ) : (
+                    <>
+                      <ValueEmphasis
+                        mode={mode}
+                        value={stats.ageGroups.rateAnswerCount}
+                        total={stats.ageGroups.rateBase}
+                        unit="ausgefüllte Bewertungen"
+                      />
+                      <p className="mt-2 font-body text-xs leading-relaxed text-warmgrau/60">
+                        geben ihr Alter an (seit {formatDate(stats.ageGroups.answeredSince)})
+                      </p>
+                    </>
+                  )}
+                  <BasisNote>
+                    {stats.ageGroups.answeredSince === null
+                      ? "Basis: noch keine ausgefüllten Bewertungen mit Altersfrage"
+                      : `Basis: ${formatNumber(stats.ageGroups.rateBase)} ausgefüllte Bewertungen seit der ersten Altersangabe am ${formatDate(stats.ageGroups.answeredSince)} · die Filter oben wirken hier`}
+                  </BasisNote>
+                </Collapsible>
+              </div>
+            </MoreDetails>
+
+            <MoreDetails
+              id="erstschreiber"
+              summary="Schreiberfahrung und frühere Kontakte"
+              detail="Hat Brief-nach-Berlin Menschen zum ersten Mal zum Schreiben an Politiker:innen gebracht? Die Prozente zählen nur Bewertungen mit Antwort."
+            >
+              <article>
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <Scope tone="filter">{filterScope}</Scope>
+                </div>
+                <SubHeading
+                  info={{ title: "Erstschreiber", question: "letterHistory" }}
+                  detail="Erster Brief meint nur „Ja, das war mein erster Brief“. Die breitere interne Auswertung nimmt „bisher nur mit Brief-nach-Berlin“ dazu und heißt Erstschreiber."
+                >
+                  Kennzahlen
+                </SubHeading>
+                <Statement statements={statements} id="firstTimers" />
+                {stats.letterHistory.answerCount === 0 ? (
+                  <EmptyState>Noch keine Angaben.</EmptyState>
+                ) : (
+                  <div>
+                    <ShareLine
+                      label="Erster Brief (nur „Ja, das war mein erster Brief“)"
+                      percent={stats.letterHistory.answerCount > 0 ? Math.round((stats.letterHistory.distribution.first / stats.letterHistory.answerCount) * 100) : null}
+                      count={stats.letterHistory.distribution.first}
+                      total={stats.letterHistory.answerCount}
+                    />
+                    <ShareLine
+                      label="Vor Brief-nach-Berlin nie einen Brief geschrieben"
+                      percent={stats.letterHistory.neverBeforePercent}
+                      count={stats.letterHistory.neverBeforeCount}
+                      total={stats.letterHistory.answerCount}
+                    />
+                    <ShareLine
+                      label="Davon noch nie anders Kontakt zu Politiker:innen gehabt (nur mit Antwort auf die Folgefrage)"
+                      percent={stats.letterHistory.noPriorContactPercent}
+                      count={stats.letterHistory.noPriorContactCount}
+                      total={stats.letterHistory.priorContactAnswerCount}
+                      info={{ title: "Früherer Kontakt zu Politiker:innen", question: "priorContact" }}
+                    />
+                    <ShareLine
+                      label="Schon mehrfach mit Brief-nach-Berlin geschrieben"
+                      percent={stats.letterHistory.repeatPercent}
+                      count={stats.letterHistory.repeatCount}
+                      total={stats.letterHistory.answerCount}
+                    />
+                    <ShareLine
+                      label="Handlungsfähigkeit positiv, Erstschreiber („Ja, deutlich“ oder „Eher ja“)"
+                      percent={stats.letterHistory.efficacyFirstTimers.positivePercent}
+                      count={stats.letterHistory.efficacyFirstTimers.positive}
+                      total={stats.letterHistory.efficacyFirstTimers.answered}
+                    />
+                    <ShareLine
+                      label="Handlungsfähigkeit positiv, schon vorher geschrieben"
+                      percent={stats.letterHistory.efficacyExperienced.positivePercent}
+                      count={stats.letterHistory.efficacyExperienced.positive}
+                      total={stats.letterHistory.efficacyExperienced.answered}
+                    />
+                  </div>
+                )}
+                <BasisNote>
+                  Handlungsfähigkeit: Basis sind Antworten mit Angabe zur Handlungsfähigkeit, inklusive „Kann ich noch nicht sagen“. Bei kleinen Zahlen nicht überinterpretieren.
+                </BasisNote>
+              </article>
+              <div className="border-t border-warmgrau/10 pt-6">
+                <Collapsible summary="Verteilung der bisherigen Briefe" detail="Wie viele Briefe die Antwortenden vorher geschrieben hatten.">
+                  <SubHeading
+                    info={{ title: "Bisherige Briefe", question: "letterHistory" }}
+                    detail="Nur Bewertungen mit Angabe"
+                  >
+                    Verteilung
+                  </SubHeading>
+                  {stats.letterHistory.answerCount === 0 ? (
+                    <EmptyState>Noch keine Angaben.</EmptyState>
+                  ) : (
+                    <SurveyDistributionBars
+                      values={stats.letterHistory.distribution}
+                      options={letterHistoryOptions}
+                      total={stats.letterHistory.answerCount}
+                      color="#2D6A4F"
+                      mode={mode}
+                      baselineValues={baseline?.letterHistory.distribution}
+                      baselineTotal={baseline?.letterHistory.answerCount}
+                    />
+                  )}
+                  <BasisNote>
+                    {stats.letterHistory.answeredSince === null
+                      ? "Basis: noch keine Antworten auf die Frage"
+                      : `Basis: ${formatNumber(stats.letterHistory.answerCount)} Bewertungen mit Angabe · erfasst seit ${formatDate(stats.letterHistory.answeredSince)} · die Filter oben wirken hier`}
+                  </BasisNote>
+                </Collapsible>
+              </div>
+            </MoreDetails>
+          </OpenOnDemand>
+        </AreaSection>
+
+        <AreaSection
+          id="wirkung"
+          eyebrow="3 · Wirkung"
+          title="Vom Betroffensein ins Handeln"
+          lead="Selbstauskunft direkt im Review. Die Werte zeigen ein wahrgenommenes Gefühl, keine tatsächlich beobachtete spätere Handlung."
+          accent="gruen"
+        >
+          <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+            <div>
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">
+                  Aus der Ohnmacht ins Handeln
+                </h3>
+                <InfoFor title="Handlungsfähiger durch den Brief" question="efficacy" />
+                <Scope tone="filter">{filterScope}</Scope>
+              </div>
+              <div className="flex flex-wrap items-center gap-6">
+                <LeadQuoteRing
+                  percent={lead.percent}
+                  fallback={lead.reason ?? "Noch zu wenige Antworten."}
+                  centerLabel="eher in der Lage"
+                  ariaLabel={`${lead.percent ?? 0} Prozent, ${lead.positive} von ${lead.base} Antworten`}
+                />
+                <div className="min-w-0 flex-1 basis-56">
+                  <p className="font-body text-base leading-relaxed text-waldgruen-dark">
+                    {formatNumber(lead.positive)} von {formatNumber(lead.base)} Personen, die „oft“ oder „manchmal“ nicht wissen, was sie politisch tun können, fühlen sich durch den Brief eher in der Lage, sich einzubringen.
+                  </p>
+                  <p className="mt-2 font-body text-xs leading-relaxed text-warmgrau/65">
+                    „Ja, deutlich“ und „Eher ja“ zählen positiv, „Kann ich noch nicht sagen“ bleibt in der Basis. Die Frage sehen nur Nutzer:innen, die ihren Brief verschicken. Selbstauskunft.
+                  </p>
+                  {leadBaseline && (
+                    <BaselineLine>
+                      {leadBaseline.percent === null ? "—" : `${leadBaseline.percent} %`} · {formatNumber(leadBaseline.positive)} von {formatNumber(leadBaseline.base)}
+                    </BaselineLine>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <div className="mb-1 flex flex-wrap items-center gap-2">
+                <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">
+                  Wie oft kennen Menschen das Gefühl?
+                </h3>
+                <InfoFor title="Politische Ohnmacht im Alltag" question="powerlessness" />
+                <Scope tone="filter">{filterScope}</Scope>
+              </div>
+              <p className="mb-4 font-body text-xs leading-relaxed text-warmgrau/60">
+                Politisches beschäftigt, aber es ist unklar, was man konkret tun kann. Nach Häufigkeit der Antworten sortiert.
+              </p>
               {activation.powerlessnessAnswerCount === 0 ? (
                 <EmptyState>Noch keine freiwilligen Antworten zur politischen Ohnmacht.</EmptyState>
               ) : (
                 <SurveyDistributionBars
                   values={activation.powerlessnessDistribution}
-                  options={powerlessnessOptions}
+                  options={sortedPowerlessness}
                   total={activation.powerlessnessAnswerCount}
                   color="#C58B18"
                   mode={mode}
@@ -1343,434 +1997,376 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
                 Basis: {formatNumber(activation.powerlessnessAnswerCount)} freiwillig beantwortet ·{" "}
                 {formatNumber(activation.powerlessnessNoAnswerCount)} vollständige Reviews ohne Angabe
               </BasisNote>
-            </article>
-          </div>
-
-          <div className="mt-8 border-t border-warmgrau/10 pt-6">
-            <SubHeading
-              info={{ title: "Ohnmacht und Handlungsfähigkeit", question: "efficacy" }}
-              detail="Nur Reviews mit Antworten auf beide Fragen. „Kann ich noch nicht sagen“ bleibt sichtbar und zählt in der Basis mit."
-            >
-              Positive Selbstauskunft nach berichteter Ohnmachtsfrequenz
-            </SubHeading>
-            <Statement statements={statements} id="powerlessness" />
-            {!hasActivationCrossData ? (
-              <EmptyState>Noch keine gemeinsam auswertbaren Antworten.</EmptyState>
-            ) : (
-              <div className="grid gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
-                {POLITICAL_POWERLESSNESS_FREQUENCY_VALUES.map((frequency) => {
-                  const item = activation.efficacyByPowerlessness[frequency];
-                  const rate = item.answered > 0 ? Math.round((item.positive / item.answered) * 100) : null;
-                  return (
-                    <div
-                      key={frequency}
-                      className="rounded-lg border border-warmgrau/10 bg-creme/60 px-4 py-4"
-                    >
-                      <p className="font-body text-sm font-semibold text-waldgruen-dark">
-                        {POLITICAL_POWERLESSNESS_FREQUENCY_LABELS[frequency]}
-                      </p>
-                      {rate !== null ? (
-                        <p className="mt-2 font-typewriter text-2xl font-bold tabular-nums text-waldgruen-dark">
-                          {mode === "prozentual" ? `${rate} %` : formatNumber(item.positive)}
-                        </p>
-                      ) : (
-                        <p className="mt-2 font-typewriter text-2xl font-bold tabular-nums text-warmgrau/40">—</p>
-                      )}
-                      <p className="mt-1 font-typewriter text-[11px] leading-relaxed text-warmgrau/55">
-                        {formatNumber(item.positive)} von {formatNumber(item.answered)} Antworten
-                        {rate !== null && mode === "absolut" && ` (${rate} %)`} ·{" "}
-                        {formatNumber(item.unsure)} unsicher
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {voices.length > 0 && (
-            <div className="mt-8 border-t border-warmgrau/10 pt-6">
-              <SubHeading detail="Ausgewählte Rückmeldungen, nur mit Freigabe zur Veröffentlichung.">Stimmen</SubHeading>
-              <ul className="grid gap-3">
-                {voices.map((voice) => (
-                  <li key={voice.id}>
-                    <blockquote className="rounded-lg border-l-4 border-waldgruen/30 bg-creme/60 px-4 py-3">
-                      <p className="whitespace-pre-line font-body text-sm leading-relaxed text-warmgrau/90">{voice.text}</p>
-                      <footer className="mt-2 font-typewriter text-xs text-warmgrau/70">{voice.name}</footer>
-                    </blockquote>
-                  </li>
-                ))}
-              </ul>
             </div>
-          )}
-        </Section>
-
-        <Section id="nach-dem-brief" accent="rot">
-          <SectionHeading
-            eyebrow="Rückmeldungen nach dem Versand"
-            title="Was passiert nach dem Brief?"
-            detail="Antworten auf meine Mail nach dem Versand der Briefe. Die Filter oben wirken hier nicht."
-          />
-          <div className="-mt-3 mb-6">
-            <CsvExportLink href={csvExportHref(query, "/stats/intern/export", "rueckmeldungen")} label="Rückmeldungen" />
           </div>
+
+          <OpenOnDemand>
+            <MoreDetails
+              summary="Aufschlüsselung nach Häufigkeit und Schreiberfahrung"
+              detail="Positive Selbstauskunft je Häufigkeit des Gefühls und für Erstschreiber gegen Erfahrene."
+            >
+              <div>
+                <SubHeading
+                  info={{ title: "Ohnmacht und Handlungsfähigkeit", question: "efficacy" }}
+                  detail="Nur Reviews mit Antworten auf beide Fragen. „Kann ich noch nicht sagen“ bleibt sichtbar und zählt in der Basis mit."
+                >
+                  Positive Selbstauskunft nach berichteter Ohnmachtsfrequenz
+                </SubHeading>
+                <Statement statements={statements} id="powerlessness" />
+                {!hasActivationCrossData ? (
+                  <EmptyState>Noch keine gemeinsam auswertbaren Antworten.</EmptyState>
+                ) : (
+                  <div className="grid gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4">
+                    {POLITICAL_POWERLESSNESS_FREQUENCY_VALUES.map((frequency) => {
+                      const item = activation.efficacyByPowerlessness[frequency];
+                      const rate = item.answered > 0 ? Math.round((item.positive / item.answered) * 100) : null;
+                      return (
+                        <div
+                          key={frequency}
+                          className="rounded-lg border border-warmgrau/10 bg-creme/60 px-4 py-4"
+                        >
+                          <p className="font-body text-sm font-semibold text-waldgruen-dark">
+                            {POLITICAL_POWERLESSNESS_FREQUENCY_LABELS[frequency]}
+                          </p>
+                          {rate !== null ? (
+                            <p className="mt-2 font-typewriter text-2xl font-bold tabular-nums text-waldgruen-dark">
+                              {mode === "prozentual" ? `${rate} %` : formatNumber(item.positive)}
+                            </p>
+                          ) : (
+                            <p className="mt-2 font-typewriter text-2xl font-bold tabular-nums text-warmgrau/40">—</p>
+                          )}
+                          <p className="mt-1 font-typewriter text-[11px] leading-relaxed text-warmgrau/55">
+                            {formatNumber(item.positive)} von {formatNumber(item.answered)} Antworten
+                            {rate !== null && mode === "absolut" && ` (${rate} %)`} ·{" "}
+                            {formatNumber(item.unsure)} unsicher
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+              <div className="border-t border-warmgrau/10 pt-6">
+                <SubHeading detail="Handlungsfähigkeit positiv nach Schreiberfahrung. Erstschreiber umfasst „erster Brief“ und „bisher nur mit Brief-nach-Berlin“.">
+                  Nach Schreiberfahrung
+                </SubHeading>
+                {stats.letterHistory.answerCount === 0 ? (
+                  <EmptyState>Noch keine Angaben.</EmptyState>
+                ) : (
+                  <div className="grid gap-x-8 sm:grid-cols-2">
+                    <ShareLine
+                      label="Handlungsfähigkeit positiv, Erstschreiber"
+                      percent={stats.letterHistory.efficacyFirstTimers.positivePercent}
+                      count={stats.letterHistory.efficacyFirstTimers.positive}
+                      total={stats.letterHistory.efficacyFirstTimers.answered}
+                    />
+                    <ShareLine
+                      label="Handlungsfähigkeit positiv, schon vorher geschrieben"
+                      percent={stats.letterHistory.efficacyExperienced.positivePercent}
+                      count={stats.letterHistory.efficacyExperienced.positive}
+                      total={stats.letterHistory.efficacyExperienced.answered}
+                    />
+                  </div>
+                )}
+              </div>
+            </MoreDetails>
+
+            <MoreDetails
+              summary="Unsicherheit und genaue Verteilung"
+              detail="Ja, Nein und Unsicher bei der Handlungsfähigkeit, alle Antwortstufen mit Basis."
+            >
+              <article>
+                <SubHeading
+                  info={{ title: "Handlungsfähiger durch den Brief", question: "efficacy" }}
+                  detail="Nur Nutzer:innen, die ihren Brief verschicken, sehen diese Frage."
+                >
+                  Handlungsfähiger durch den Brief
+                </SubHeading>
+                <Statement statements={statements} id="efficacy" />
+                {activation.selfEfficacyAnswerCount === 0 ? (
+                  <EmptyState>Noch keine Antworten zur politischen Handlungsfähigkeit.</EmptyState>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap gap-6">
+                      <div className="flex-1">
+                        <span className="block">
+                          <RateValue rate={impact.writers.efficacy} mode={mode} unit="Antworten" />
+                        </span>
+                        <p className="mt-2 font-body text-xs leading-relaxed text-warmgrau/60">
+                          „Ja, deutlich“ oder „Eher ja“ · „Kann ich noch nicht sagen“ zählt in der Basis mit
+                        </p>
+                      </div>
+                      <div className="grid min-w-40 gap-2 self-start">
+                        <p className="flex items-baseline justify-between gap-3 rounded-md bg-creme/70 px-3 py-2 font-body text-sm text-waldgruen-dark">
+                          Ja <span className="font-typewriter text-base font-bold tabular-nums">{formatNumber(sePositive)}</span>
+                        </p>
+                        <p className="flex items-baseline justify-between gap-3 rounded-md bg-creme/70 px-3 py-2 font-body text-sm text-waldgruen-dark">
+                          Nein <span className="font-typewriter text-base font-bold tabular-nums">{formatNumber(seNegative)}</span>
+                        </p>
+                        <p className="flex items-baseline justify-between gap-3 rounded-md bg-creme/70 px-3 py-2 font-body text-sm text-waldgruen-dark">
+                          Unsicher <span className="font-typewriter text-base font-bold tabular-nums">{formatNumber(seUnsure)}</span>
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-6">
+                      <SurveyDistributionBars
+                        values={activation.selfEfficacyDistribution}
+                        options={selfEfficacyOptions}
+                        total={activation.selfEfficacyAnswerCount}
+                        color="#2D6A4F"
+                        mode={mode}
+                        baselineValues={baseline?.politicalActivation.selfEfficacyDistribution}
+                        baselineTotal={baseline?.politicalActivation.selfEfficacyAnswerCount}
+                      />
+                    </div>
+                  </>
+                )}
+                <BasisNote>
+                  Basis: {formatNumber(activation.selfEfficacyAnswerCount)} beantwortet ·{" "}
+                  {formatNumber(activation.selfEfficacyDirectionalCount)} gerichtet ·{" "}
+                  {formatNumber(activation.selfEfficacyNoAnswerCount)} vollständige Reviews ohne diese Frage
+                </BasisNote>
+              </article>
+            </MoreDetails>
+
+            <MoreDetails
+              summary="Genaue Fragen"
+              detail="Wortlaut der beiden Fragen und wer sie sieht."
+            >
+              <QuestionList keys={["efficacy", "powerlessness"]} />
+            </MoreDetails>
+          </OpenOnDemand>
+        </AreaSection>
+
+        <AreaSection
+          id="nach-dem-brief"
+          eyebrow="4 · Nach dem Brief"
+          title="Was passiert nach dem Brief?"
+          lead="Antworten auf meine Mail nach dem Versand der Briefe. Die Filter oben wirken hier nicht."
+          accent="rot"
+        >
           {outcomes.length === 0 ? (
             <EmptyState>Noch keine Rückmeldungen.</EmptyState>
           ) : (
-            <div className="grid gap-10">
-              {[...outcomes].reverse().map((round) => (
-                <OutcomeRoundBlock
-                  key={round.cohort}
-                  round={round}
-                  statements={round === latestRound ? statements : null}
-                />
-              ))}
-            </div>
-          )}
-        </Section>
-
-        <Section id="themen" accent="rot">
-          <SectionHeading
-            eyebrow="Freiwillige Themensignale"
-            title="Worüber wird geschrieben?"
-            detail={`${formatNumber(stats.letterSignals.signalCount)} freigegebene Signale · keine Brieftexte oder Einzelzeilen · bis zu drei Oberkategorien je Brief, deshalb kann die Summe der Anteile über 100 % liegen`}
-          />
-          <div className="-mt-3 mb-6">
-            <CsvExportLink href={csvExportHref(query, "/stats/intern/export", "themen")} label="Themensignale" />
-          </div>
-          {signalCampaignShare > 0.5 && dominantCampaign && (
-            <div className="mb-6 rounded-lg border border-bernstein/40 bg-bernstein/10 px-4 py-3">
-              <p className="font-body text-sm leading-relaxed text-warmgrau">
-                <strong>Achtung:</strong> {Math.round(signalCampaignShare * 100)} % der Themensignale stammen
-                aus Kampagnen (dominant: {stats.campaignLabels[dominantCampaign.slug] ?? dominantCampaign.slug},{" "}
-                {formatNumber(dominantCampaign.count)} Signale). Die Themenverteilung ist damit kein allgemeines
-                Stimmungsbild.
-              </p>
-            </div>
-          )}
-          {stats.letterSignals.signalCount === 0 ? (
-            <EmptyState>Es gibt noch keine freigegebenen Themensignale. Diese Übersicht füllt sich erst nach dem freiwilligen Opt-in.</EmptyState>
-          ) : (
-            <div className="grid gap-8 [&>*]:min-w-0">
-              <div className="grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
-                <div>
-                  <SubHeading detail="Anteil an allen gefilterten Signalen.">Oberkategorien</SubHeading>
-                  <Statement statements={statements} id="topCategory" />
-                  <RankedBars
-                    values={stats.letterSignals.categoryCounts}
-                    labels={topicCategoryLabel}
-                    total={stats.letterSignals.signalCount}
-                    mode={mode}
-                    baseline={baseline?.letterSignals.categoryCounts}
-                    baselineTotal={baseline?.letterSignals.signalCount}
-                  />
-                </div>
-                <div>
-                  <SubHeading detail="Klick setzt den Bundesland-Filter für die ganze Seite.">Bundesländer</SubHeading>
-                  <div className="mb-5">
-                    <BundeslandMapPanel
-                      counts={filter.bundesland && baseline ? baseline.letterSignals.bundeslandCounts : stats.letterSignals.bundeslandCounts}
-                      total={filter.bundesland && baseline ? baseline.letterSignals.signalCount : stats.letterSignals.signalCount}
-                      query={query}
-                      activeKey={filter.bundesland}
-                    />
-                  </div>
-                  <RankedBars
-                    values={filter.bundesland && baseline ? baseline.letterSignals.bundeslandCounts : stats.letterSignals.bundeslandCounts}
-                    labels={bundeslandName}
-                    total={filter.bundesland && baseline ? baseline.letterSignals.signalCount : stats.letterSignals.signalCount}
-                    mode={mode}
-                    hrefFor={(key, isActive) => buildPrivateStatsHref(query, { bundesland: isActive ? null : key })}
-                    activeKey={filter.bundesland}
-                  />
-                </div>
-              </div>
-
-              {hasCampaignSignals && campaignFilterActive && (
-                <div className="border-t border-warmgrau/10 pt-6">{campaignCard}</div>
-              )}
-
-              <div className="border-t border-warmgrau/10 pt-6">
-                <Collapsible
-                  summary="Weitere Themen-Details"
-                  detail="Unterthemen, Themen im Zeitverlauf, politische Ebene, Kampagnen, PLZ-Regionen und Bewertung nach Oberkategorie."
-                >
-                  <div className="grid gap-8 [&>*]:min-w-0">
-                    <div>
-                      <SubHeading detail="Die häufigsten neutralen Unterthemen je Oberkategorie. Zuordnung über die erste Oberkategorie eines Briefs.">
-                        Unterthemen je Oberkategorie
-                      </SubHeading>
-                      <SubtopicClusters
-                        clusters={subtopicClusters}
-                        categoryLabel={topicCategoryLabel}
-                        total={stats.letterSignals.signalCount}
-                      />
-                    </div>
-
-                    <div className="border-t border-warmgrau/10 pt-6">
-                      <SubHeading detail={`Signale je Oberkategorie und Abschnitt (${heatmapGranularityLabel}). Dunkler bedeutet mehr. Auf dem Handy horizontal wischen.`}>
-                        Themen im Zeitverlauf
-                      </SubHeading>
-                      {topicHeatmap.rows.length === 0 ? (
-                        <EmptyState />
-                      ) : (
-                        <TopicHeatmap data={topicHeatmap} rowLabel={topicCategoryLabel} />
-                      )}
-                    </div>
-
-                    <div className="grid gap-8 border-t border-warmgrau/10 pt-6 sm:grid-cols-2 [&>*]:min-w-0">
-                      <div>
-                        <SubHeading>Politische Ebene</SubHeading>
-                        <RankedBars
-                          values={stats.letterSignals.levelCounts}
-                          total={stats.letterSignals.signalCount}
-                          mode={mode}
-                          baseline={baseline?.letterSignals.levelCounts}
-                          baselineTotal={baseline?.letterSignals.signalCount}
-                        />
-                      </div>
-                      {hasCampaignSignals && !campaignFilterActive && <div>{campaignCard}</div>}
-                    </div>
-
-                    <div className="border-t border-warmgrau/10 pt-6">
-                      <Collapsible summary="PLZ-Regionen" detail="Zweistellige Postleitzahl-Regionen, höchstens zwölf.">
-                        <div className="sm:max-w-md">
-                          <RankedBars
-                            values={stats.letterSignals.plzPrefixCounts}
-                            labels={(key) => `${key} · Region`}
-                            total={stats.letterSignals.signalCount}
-                            mode={mode}
-                            baseline={baseline?.letterSignals.plzPrefixCounts}
-                            baselineTotal={baseline?.letterSignals.signalCount}
-                          />
-                        </div>
-                      </Collapsible>
-                    </div>
-
-                    <div className="border-t border-warmgrau/10 pt-6">
-                      <Collapsible
-                        summary="Bewertung & Versandabsicht nach Oberkategorie"
-                        detail="Nur Briefe mit verknüpftem Review. Bewertungen, beantwortete Versandfragen und fehlende Angaben getrennt."
-                      >
-                        {Object.keys(stats.letterSignals.reviewByCategory).length === 0 ? (
-                          <EmptyState>Noch keine verknüpften Reviews mit diesen Signalen.</EmptyState>
-                        ) : (
-                          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                            {TOPIC_CATEGORY_CODES.filter((code) => stats.letterSignals.reviewByCategory[code]).map((code) => {
-                              const item = stats.letterSignals.reviewByCategory[code];
-                              const average = item.ratings ? (item.ratingSum / item.ratings).toFixed(1).replace(".", ",") : "—";
-                              return (
-                                <div key={code} className="rounded-lg border border-warmgrau/10 bg-creme/60 px-4 py-3">
-                                  <p className="font-body text-sm font-semibold text-waldgruen-dark">{topicCategoryLabel(code)}</p>
-                                  <p className="mt-1 font-typewriter text-xs text-warmgrau/60">
-                                    {item.reviews} Reviews · Ø {average} ({item.ratings} Bewertungen)
-                                  </p>
-                                  <p className="mt-0.5 font-typewriter text-[11px] leading-relaxed text-warmgrau/55">
-                                    Versandfrage: {item.sent} von {item.knownSent} positiv · {item.noAnswer} ohne Angabe
-                                  </p>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </Collapsible>
-                    </div>
-                  </div>
-                </Collapsible>
-              </div>
-            </div>
-          )}
-          <BasisNote>
-            Basis: {formatNumber(stats.letterSignals.signalCount)} Themensignale · {formatNumber(signalCampaignTotal)}{" "}
-            aus Kampagnen · {formatNumber(stats.letterSignals.sourceCounts.free)} freie Anliegen · Erhebung ab{" "}
-            {formatDate(stats.oldestReviewAt)}
-          </BasisNote>
-        </Section>
-
-        <Section id="verlauf">
-          <SectionHeading
-            eyebrow="Entwicklung im Zeitverlauf"
-            title="Wann wurden Briefe geschrieben?"
-            detail="Briefvolumen aus dem globalen Zähler, dazu freiwillige Themensignale und Reviews. Die Spitze ist rot markiert."
-          />
-          <div className="-mt-3 mb-6">
-            <CsvExportLink href={csvExportHref(query, "/stats/intern/export", "briefe")} label="Briefe" />
-          </div>
-          <SubHeading
-            detail={`Seit dem ${counterSinceLabel ?? "Start der Briefnummer"} trägt jeder freigegebene Themenbeitrag die laufende Briefnummer. Aus der Differenz zwischen zwei Abschnitten ergibt sich das Volumen aller Briefe, nicht nur der Opt-ins. Der Quellenfilter wirkt hier nicht.`}
-          >
-            Brief-Erstellungen · {granularityLabel}
-          </SubHeading>
-          {counterPoints.length === 0 ? (
-            <EmptyState>
-              Noch keine Briefnummern im gewählten Zeitraum. Der Verlauf füllt sich automatisch, sobald Nutzer:innen nach dem Start der Briefnummer ihr Thema freigeben.
-            </EmptyState>
-          ) : (
             <>
-              <ColumnChart
-                data={counterPoints}
-                unit="Briefe"
-                axisLabel={granularity === "day" ? "Tag" : granularity === "week" ? "Kalenderwoche" : "Monat"}
-                tableSummary="Briefe je Abschnitt als Tabelle"
-              />
-              <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                <MiniStat label="Briefe im Zeitraum" value={formatNumber(lettersInCounterPeriod)} />
-                {counterPeak && (
-                  <MiniStat label={`Spitze · ${counterPeak.label}`} value={`${formatNumber(counterPeak.count)} Briefe`} />
-                )}
-                {signalCoverage !== null && (
-                  <MiniStat
-                    label="Themensignal-Abdeckung"
-                    value={`${formatDecimal(signalCoverage)} %`}
-                    detail={`${formatNumber(stats.letterSignals.numberedSignalCount)} Signale mit Briefnummer`}
-                  />
-                )}
+              <div className="mb-4 flex flex-wrap items-center gap-2">
+                <Scope>{surveyScope}</Scope>
+                <Scope>Selbstauskunft</Scope>
               </div>
-              {counterTimeline.some((point) => point.partial) && (
-                <p className="mt-3 font-body text-xs leading-relaxed text-warmgrau/55">
-                  Der erste Abschnitt (blass) hat keinen Vorwert und zeigt nur eine Untergrenze.
-                </p>
-              )}
+              <div className="grid gap-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-warmgrau/10 [&>*]:min-w-0 md:[&>*]:px-6 md:[&>*:first-child]:pl-0 md:[&>*:last-child]:pr-0">
+                <FigureStat
+                  figure={figures.sentAndResonance.sent}
+                  label="melden, dass ihr Brief verschickt ist oder gleich verschickt wird"
+                  title="Gemeldeter Versand"
+                  info={{ title: "Brief abgeschickt", question: "outcomeSent" }}
+                />
+                <FigureStat
+                  figure={figures.handwritten}
+                  label="der gemeldeten Sendungen mit bekannter Versandart wurden von Hand geschrieben"
+                  title="Handschrift"
+                  extra={
+                    figures.handwritten.unknownMethod > 0
+                      ? `${formatNumber(figures.handwritten.unknownMethod)} Sendungen ohne bekannte Versandart stehen separat.`
+                      : undefined
+                  }
+                />
+                <FigureStat
+                  figure={figures.sentAndResonance.reaction}
+                  label="der gemeldeten Sendungen bekamen eine Reaktion aus der Politik"
+                  title="Resonanz"
+                  info={{ title: "Reaktion auf den Brief", question: "briefweg" }}
+                />
+              </div>
+              <p className="mt-5 font-body text-xs leading-relaxed text-warmgrau/65">
+                Rücklauf der Befragung: {formatNumber(figures.sentAndResonance.responseRate.positive)} Antworten auf{" "}
+                {formatNumber(figures.sentAndResonance.responseRate.base)} zugestellte Befragungsmails
+                {figures.sentAndResonance.responseRate.percent !== null && ` (${figures.sentAndResonance.responseRate.percent} %)`}.
+              </p>
             </>
           )}
 
-          <div className="mt-8 border-t border-warmgrau/10 pt-6">
-          <Collapsible
-            summary="Themensignale und Reviews im Zeitverlauf"
-            detail="Freiwillige Themensignale und Bewertungen, jeweils pro Abschnitt."
-          >
-          <div className="grid gap-8 lg:grid-cols-2 [&>*]:min-w-0">
-            <div>
-              <SubHeading detail="Nach Zeitpunkt der freiwilligen Einwilligung. Signale ohne generated_at bleiben enthalten.">
-                Themensignale · {granularityLabel}
-              </SubHeading>
-              {signalTimeline.length === 0 ? (
-                <EmptyState />
+          <OpenOnDemand>
+            <MoreDetails
+              id="befragungen"
+              summary="Befragungen im Detail"
+              detail="Briefweg je Befragung, politische Ebene, Art der Reaktion, erneute Schreibbereitschaft, Versandhindernisse, Rücklauf pro Tag."
+            >
+              {outcomes.length === 0 ? (
+                <EmptyState>Noch keine Rückmeldungen.</EmptyState>
               ) : (
-                <ColumnChart data={signalTimeline} unit="Signale" tableSummary="Signale als Tabelle" />
+                <div className="grid gap-10">
+                  {[...outcomes].reverse().map((round) => (
+                    <OutcomeRoundBlock
+                      key={round.cohort}
+                      round={round}
+                      statements={round === latestRound ? statements : null}
+                    />
+                  ))}
+                </div>
               )}
-              {signalPeak && signalTimeline.length > 1 && (
-                <p className="mt-2 font-typewriter text-[11px] text-warmgrau/55">
-                  Spitze: {signalPeak.label} mit {formatNumber(signalPeak.count)} Signalen
+            </MoreDetails>
+
+            <MoreDetails
+              summary="Versandsignal aus dem Feedback"
+              detail="Selbstauskunft direkt nach dem Brief. „Ja, geht raus“ umfasst bereits verschickte und unmittelbar geplante Briefe, kein physischer Versandnachweis."
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <Scope tone="filter">{filterScope}</Scope>
+              </div>
+              <div>
+                <SubHeading detail="Prozentwerte gelten relativ zu allen Bewertungen; die Brief-Erstellungen sind ein Gesamtzähler ohne Verlauf und daher nicht prozentual verrechenbar.">
+                  Trichter
+                </SubHeading>
+                <Funnel stats={stats} />
+              </div>
+              <div className="border-t border-warmgrau/10 pt-6">
+                <SubHeading info={{ title: "Versandsignal", question: "sendSignal" }}>Versandsignal</SubHeading>
+                <StatsPie stats={stats} mode={mode} />
+                <p className="mt-4 font-typewriter text-xs leading-relaxed text-warmgrau/55">
+                  Positive Quote nur auf beantworteter Basis: {formatNumber(stats.sentCount)} von{" "}
+                  {formatNumber(stats.knownSendCount)} ({formatDecimal(stats.sendRatePercent)} %) —{" "}
+                  {formatNumber(stats.noAnswerCount)} ohne Angabe.
                 </p>
-              )}
-            </div>
-            <div>
-              <SubHeading detail="Nach Erstellung der Bewertung, Kurzbewertungen eingeschlossen.">
-                Reviews · {granularityLabel}
-              </SubHeading>
-              {reviewTimeline.length === 0 ? (
-                <EmptyState />
-              ) : (
-                <ColumnChart
-                  data={reviewTimeline}
-                  unit="Reviews"
-                  color="#D4A017"
-                  emphasisColor="#C1121F"
-                  tableSummary="Reviews als Tabelle"
-                />
-              )}
-            </div>
-          </div>
-          </Collapsible>
-          </div>
-          <BasisNote>
-            Basis: {formatNumber(stats.letterSignals.signalCount)} Themensignale · {formatNumber(stats.reviewCount)} Reviews ·
-            Briefnummern seit {counterSinceLabel ?? "—"} · Abschnitte ohne Beobachtung werden dem nächsten Abschnitt zugeschlagen
-          </BasisNote>
-        </Section>
+              </div>
+              <BasisNote>
+                Erhebungszeitraum: {formatDate(stats.oldestReviewAt)} bis {formatDate(stats.newestReviewAt)} · Basis:{" "}
+                {formatNumber(stats.reviewCount)} Feedbackzeilen · {formatNumber(stats.knownSendCount)} beantwortete
+                Versandfragen · {formatNumber(stats.noAnswerCount)} ohne Angabe · Feedback-Markierungen können sich überschneiden
+              </BasisNote>
+            </MoreDetails>
+          </OpenOnDemand>
+        </AreaSection>
 
-        <Section id="feedback">
-          <SectionHeading
-            eyebrow="Feedback & Versandsignal"
-            title="Wie kommt der Brief an?"
-            detail="Selbstauskunft aus dem Feedbackprozess. „Ja, geht raus“ umfasst bereits verschickte und unmittelbar geplante Briefe — es ist kein physischer Versandnachweis."
-          />
-          <div className="-mt-3 mb-6">
-            <CsvExportLink href={csvExportHref(query, "/stats/intern/export", "bewertungen")} label="Bewertungen" />
-          </div>
-          <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+        <AreaSection
+          id="produkt"
+          eyebrow="5 · Produkt"
+          title="Wie gut ist der Brief?"
+          lead="Zufriedenheit und Kritik der Schreibenden. Selbstauskunft aus dem Feedbackprozess."
+        >
+          <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
             <div>
-              <SubHeading info={{ title: "Bewertung", question: "rating" }}>
-                Bewertung ({formatDecimal(stats.averageRating)} / 5)
-              </SubHeading>
-              <Statement statements={statements} id="rating" />
-              <RatingBars stats={stats} mode={mode} baseline={baseline} />
-            </div>
-
-            <div>
-              <SubHeading detail="Zwischen Briefbewertung und Versandabsicht zeigt sich ein Zusammenhang. Das ist eine Korrelation, kein Kausalitätsnachweis.">
-                Qualität entscheidet mit
-              </SubHeading>
-              <Statement statements={statements} id="qualitySend" />
-              <p className="font-body text-xs font-semibold uppercase tracking-[0.1em] text-warmgrau/55">
-                Versandabsicht nach Bewertung
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">Zufriedenheit</h3>
+                <Scope tone="filter">{filterScope}</Scope>
+              </div>
+              <ImpactMetric
+                rate={impact.writers.topRatingShare}
+                mode={mode}
+                unit="Bewertungen"
+                label="geben 4 bis 5 Sterne"
+                info={{ title: "4 bis 5 Sterne", question: "rating" }}
+                baselineRate={baselineImpact?.writers.topRatingShare}
+              />
+              <p className="mt-3 font-body text-xs leading-relaxed text-warmgrau/60">
+                Durchschnitt {formatDecimal(stats.averageRating)} von 5 Sternen aus {formatNumber(stats.reviewCount)} Bewertungen.
               </p>
-              <div className="mt-4 grid gap-5">
-                {ratingBands.map((band) => {
-                  const values = sumRatingBreakdowns(stats, band.ratings);
-                  const baselineValues = baseline ? sumRatingBreakdowns(baseline, band.ratings) : null;
-                  return (
-                    <div key={band.label}>
+            </div>
+            <div>
+              <div className="mb-3 flex flex-wrap items-center gap-2">
+                <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">Häufigste Kritik</h3>
+                <InfoFor title="Markierungen im Feedback" question="tags" />
+                <Scope tone="filter">{filterScope}</Scope>
+              </div>
+              {critique.length === 0 ? (
+                <EmptyState>Noch keine Kritik-Markierungen im Feedback.</EmptyState>
+              ) : (
+                <ol className="grid gap-3">
+                  {critique.map((tag) => (
+                    <li key={tag.key}>
                       <div className="flex items-baseline justify-between gap-3">
                         <span className="font-body text-sm font-semibold text-waldgruen-dark">
-                          {band.label}
-                          {isSmallBasis(values.known) && <BasisBadge />}
+                          {tag.label}
+                          {isSmallBasis(tag.total) && <BasisBadge />}
                         </span>
-                        {values.known > 0 ? (
-                          <ShareStat mode={mode} value={values.sent} total={values.known} />
-                        ) : (
-                          <span className="font-typewriter text-xs tabular-nums text-warmgrau/60">—</span>
-                        )}
+                        <span className="font-typewriter text-sm font-bold tabular-nums text-waldgruen-dark">
+                          {formatNumber(tag.total)}×
+                        </span>
                       </div>
-                      <BarTrack
-                        value={values.ratePercent}
-                        scale={100}
-                        baseline={baselineValues && baselineValues.known > 0 ? baselineValues.ratePercent : null}
-                        color={band.color}
-                        height="md"
-                      />
-                      <p className="mt-1 font-typewriter text-[11px] text-warmgrau/55">
-                        {values.known > 0
-                          ? `${formatNumber(values.sent)} von ${formatNumber(values.known)} mit Angabe`
-                          : "Keine beantworteten Versandfragen"}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
+                      <BarTrack value={tag.total} scale={critiqueMax} color="#C1121F" />
+                    </li>
+                  ))}
+                </ol>
+              )}
+              <p className="mt-3 font-body text-xs leading-relaxed text-warmgrau/60">
+                Markierungen im ausgefüllten Feedback ({formatNumber(stats.fullFeedbackCount)} Formulare), Mehrfachnennung möglich.
+              </p>
             </div>
           </div>
 
-          <div className="mt-8 grid gap-6 border-t border-warmgrau/10 pt-6">
-            <Collapsible
-              summary="Vom Erstellen bis zum Versandsignal"
-              detail="Trichter und Versandsignal als Diagramm."
+          <OpenOnDemand>
+            <MoreDetails
+              id="kampagnen"
+              summary="Kampagnen"
+              detail="Signale je Kampagne. Klick setzt den Kampagnen-Filter."
+              defaultOpen={campaignFilterActive}
             >
-              <div className="grid gap-8 [&>*]:min-w-0">
+              {hasCampaignSignals ? campaignCard : <EmptyState>Noch keine Signale aus Kampagnen.</EmptyState>}
+            </MoreDetails>
+
+            <MoreDetails
+              id="feedback"
+              summary="Bewertungen"
+              detail="Sterneverteilung und Versandabsicht nach Bewertung. Selbstauskunft aus dem Feedbackprozess."
+            >
+              <div className="grid gap-8 lg:grid-cols-2 lg:gap-12 [&>*]:min-w-0">
                 <div>
-                  <SubHeading detail="Prozentwerte gelten relativ zu allen Bewertungen; die Brief-Erstellungen sind ein Gesamtzähler ohne Verlauf und daher nicht prozentual verrechenbar.">
-                    Trichter
+                  <SubHeading info={{ title: "Bewertung", question: "rating" }}>
+                    Bewertung ({formatDecimal(stats.averageRating)} / 5)
                   </SubHeading>
-                  <Funnel stats={stats} />
+                  <Statement statements={statements} id="rating" />
+                  <RatingBars stats={stats} mode={mode} baseline={baseline} />
                 </div>
-                <div className="border-t border-warmgrau/10 pt-6">
-                  <SubHeading info={{ title: "Versandsignal", question: "sendSignal" }}>Versandsignal</SubHeading>
-                  <StatsPie stats={stats} mode={mode} />
-                  <p className="mt-4 font-typewriter text-xs leading-relaxed text-warmgrau/55">
-                    Positive Quote nur auf beantworteter Basis: {formatNumber(stats.sentCount)} von{" "}
-                    {formatNumber(stats.knownSendCount)} ({formatDecimal(stats.sendRatePercent)} %) —{" "}
-                    {formatNumber(stats.noAnswerCount)} ohne Angabe.
+
+                <div>
+                  <SubHeading detail="Zwischen Briefbewertung und Versandabsicht zeigt sich ein Zusammenhang. Das ist eine Korrelation, kein Kausalitätsnachweis.">
+                    Qualität entscheidet mit
+                  </SubHeading>
+                  <Statement statements={statements} id="qualitySend" />
+                  <p className="font-body text-xs font-semibold uppercase tracking-[0.1em] text-warmgrau/55">
+                    Versandabsicht nach Bewertung
                   </p>
+                  <div className="mt-4 grid gap-5">
+                    {ratingBands.map((band) => {
+                      const values = sumRatingBreakdowns(stats, band.ratings);
+                      const baselineValues = baseline ? sumRatingBreakdowns(baseline, band.ratings) : null;
+                      return (
+                        <div key={band.label}>
+                          <div className="flex items-baseline justify-between gap-3">
+                            <span className="font-body text-sm font-semibold text-waldgruen-dark">
+                              {band.label}
+                              {isSmallBasis(values.known) && <BasisBadge />}
+                            </span>
+                            {values.known > 0 ? (
+                              <ShareStat mode={mode} value={values.sent} total={values.known} />
+                            ) : (
+                              <span className="font-typewriter text-xs tabular-nums text-warmgrau/60">—</span>
+                            )}
+                          </div>
+                          <BarTrack
+                            value={values.ratePercent}
+                            scale={100}
+                            baseline={baselineValues && baselineValues.known > 0 ? baselineValues.ratePercent : null}
+                            color={band.color}
+                            height="md"
+                          />
+                          <p className="mt-1 font-typewriter text-[11px] text-warmgrau/55">
+                            {values.known > 0
+                              ? `${formatNumber(values.sent)} von ${formatNumber(values.known)} mit Angabe`
+                              : "Keine beantworteten Versandfragen"}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
               </div>
-            </Collapsible>
+            </MoreDetails>
 
-            <Collapsible
-              summary="Das hilft beim Abschicken und das bremst"
-              detail="Markierungen aus dem Feedback-Formular, mit der Quote derer, die den Brief verschicken."
+            <MoreDetails
+              summary="Feedbackmerkmale"
+              detail="Das hilft beim Abschicken und das bremst: Markierungen aus dem Feedback-Formular, mit der Quote derer, die den Brief verschicken."
             >
-              <div className="mb-4">
+              <div>
                 <InfoNote title="Markierungen im Feedback" question="tags" />
               </div>
               <div className="grid gap-8 sm:grid-cols-2">
@@ -1791,215 +2387,103 @@ export default async function InternalStatsOwnerPage({ searchParams }: InternalS
                   </div>
                 </div>
               </div>
-            </Collapsible>
-          </div>
-          <BasisNote>
-            Erhebungszeitraum: {formatDate(stats.oldestReviewAt)} bis {formatDate(stats.newestReviewAt)} · Basis:{" "}
-            {formatNumber(stats.reviewCount)} Feedbackzeilen · {formatNumber(stats.knownSendCount)} beantwortete
-            Versandfragen · {formatNumber(stats.noAnswerCount)} ohne Angabe · Feedback-Markierungen können sich überschneiden
-          </BasisNote>
-        </Section>
+            </MoreDetails>
 
-        <Section id="alter">
-          <SectionHeading
-            eyebrow="Wer schreibt"
-            title="Alter"
-            detail="Freiwillige Angabe im ausgefüllten Feedback. Die Prozente zählen nur Bewertungen mit Altersangabe."
-          />
-          <article>
-            <SubHeading
-              info={{ title: "Altersverteilung", question: "age" }}
-              detail="Nur Bewertungen mit Angabe"
+            <MoreDetails
+              id="freitexte"
+              summary="Freitexte"
+              detail="Nur im geschützten Bereich: ausgewählte Stimmen und die Freitexte aus den Rückmeldungen, ohne E-Mail-Adressen."
             >
-              Altersverteilung
-            </SubHeading>
-            {stats.ageGroups.answerCount === 0 ? (
-              <EmptyState>Noch keine Altersangaben.</EmptyState>
-            ) : (
-              <SurveyDistributionBars
-                values={stats.ageGroups.distribution}
-                options={ageGroupOptions}
-                total={stats.ageGroups.answerCount}
-                color="#2D6A4F"
-                mode={mode}
-                baselineValues={baseline?.ageGroups.distribution}
-                baselineTotal={baseline?.ageGroups.answerCount}
-              />
-            )}
-            <BasisNote>
-              Basis: {formatNumber(stats.ageGroups.answerCount)} Bewertungen mit Altersangabe
-            </BasisNote>
-          </article>
-
-          <div className="mt-8 border-t border-warmgrau/10 pt-6">
-            <Collapsible
-              summary="Wie viele geben ihr Alter an"
-              detail="Antwortquote ab der ersten Altersangabe."
-            >
-              {stats.ageGroups.answeredSince === null ? (
-                <EmptyState>Noch keine Altersangaben.</EmptyState>
-              ) : (
-                <>
-                  <ValueEmphasis
-                    mode={mode}
-                    value={stats.ageGroups.rateAnswerCount}
-                    total={stats.ageGroups.rateBase}
-                    unit="ausgefüllte Bewertungen"
-                  />
-                  <p className="mt-2 font-body text-xs leading-relaxed text-warmgrau/60">
-                    geben ihr Alter an (seit {formatDate(stats.ageGroups.answeredSince)})
-                  </p>
-                </>
+              {voices.length > 0 && (
+                <div>
+                  <SubHeading detail="Ausgewählte Rückmeldungen, nur mit Freigabe zur Veröffentlichung.">Stimmen</SubHeading>
+                  <ul className="grid gap-3">
+                    {voices.map((voice) => (
+                      <li key={voice.id}>
+                        <blockquote className="rounded-lg border-l-4 border-waldgruen/30 bg-creme/60 px-4 py-3">
+                          <p className="whitespace-pre-line font-body text-sm leading-relaxed text-warmgrau/90">{voice.text}</p>
+                          <footer className="mt-2 font-typewriter text-xs text-warmgrau/70">{voice.name}</footer>
+                        </blockquote>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
-              <BasisNote>
-                {stats.ageGroups.answeredSince === null
-                  ? "Basis: noch keine ausgefüllten Bewertungen mit Altersfrage"
-                  : `Basis: ${formatNumber(stats.ageGroups.rateBase)} ausgefüllte Bewertungen seit der ersten Altersangabe am ${formatDate(stats.ageGroups.answeredSince)} · die Filter oben wirken hier`}
-              </BasisNote>
-            </Collapsible>
-          </div>
-        </Section>
+              {outcomes.length === 0 ? (
+                <EmptyState>Noch keine Freitexte.</EmptyState>
+              ) : (
+                <div className="grid gap-4">
+                  {[...outcomes].reverse().map((round) => (
+                    <OutcomeFreeTexts key={round.cohort} round={round} />
+                  ))}
+                </div>
+              )}
+            </MoreDetails>
 
-        <Section id="erstschreiber">
-          <SectionHeading
-            eyebrow="Wer schreibt"
-            title="Erstschreiber"
-            detail="Freiwillige Angabe im ausgefüllten Feedback: Hat Brief-nach-Berlin Menschen zum ersten Mal zum Schreiben an Politiker:innen gebracht? Die Prozente zählen nur Bewertungen mit Antwort."
-          />
-          <article>
-            <SubHeading
-              info={{ title: "Erstschreiber", question: "letterHistory" }}
-              detail="Erstschreiber sind alle, die vor Brief-nach-Berlin nie einen Brief geschrieben hatten (erster Brief oder bisher nur mit Brief-nach-Berlin)."
+            <MoreDetails
+              id="definitionen"
+              summary="Definitionen und Exporte"
+              detail="Worauf sich die Zahlen beziehen, dazu die vier CSV-Exporte."
             >
-              Kennzahlen
-            </SubHeading>
-            <Statement statements={statements} id="firstTimers" />
-            {stats.letterHistory.answerCount === 0 ? (
-              <EmptyState>Noch keine Angaben.</EmptyState>
-            ) : (
-              <div>
-                <ShareLine
-                  label="Vor Brief-nach-Berlin nie einen Brief geschrieben"
-                  percent={stats.letterHistory.neverBeforePercent}
-                  count={stats.letterHistory.neverBeforeCount}
-                  total={stats.letterHistory.answerCount}
+              <div className="grid gap-4 md:grid-cols-2">
+                <Definition
+                  title="Handlungsfähigkeit"
+                  body="Anteil „Ja, deutlich“ und „Eher ja“ an allen Antworten, „Kann ich noch nicht sagen“ zählt in der Basis mit. Die Frage sehen nur Nutzer:innen, die ihren Brief verschicken. In den Rückmeldungen Wochen später zählen ebenfalls nur Antworten derer, die den Brief abgeschickt haben."
                 />
-                <ShareLine
-                  label="Davon noch nie anders Kontakt zu Politiker:innen gehabt (nur mit Antwort auf die Folgefrage)"
-                  percent={stats.letterHistory.noPriorContactPercent}
-                  count={stats.letterHistory.noPriorContactCount}
-                  total={stats.letterHistory.priorContactAnswerCount}
-                  info={{ title: "Früherer Kontakt zu Politiker:innen", question: "priorContact" }}
+                <Definition
+                  title="„Ja, geht raus“"
+                  body="Umfasst bereits verschickte und unmittelbar geplante Briefe. Es ist eine Selbstauskunft, kein physischer Versandnachweis."
                 />
-                <ShareLine
-                  label="Schon mehrfach mit Brief-nach-Berlin geschrieben"
-                  percent={stats.letterHistory.repeatPercent}
-                  count={stats.letterHistory.repeatCount}
-                  total={stats.letterHistory.answerCount}
+                <Definition
+                  title="Themensignale"
+                  body={`${formatNumber(stats.letterSignals.signalCount)} freigegebene Signale nach freiwilliger Einwilligung · bis zu drei Oberkategorien und drei Unterthemen je Brief · Unterthemen werden der ersten Oberkategorie zugeordnet.`}
                 />
-                <ShareLine
-                  label="Handlungsfähigkeit positiv, Erstschreiber („Ja, deutlich“ oder „Eher ja“)"
-                  percent={stats.letterHistory.efficacyFirstTimers.positivePercent}
-                  count={stats.letterHistory.efficacyFirstTimers.positive}
-                  total={stats.letterHistory.efficacyFirstTimers.answered}
+                <Definition
+                  title="Altersangabe"
+                  body={`Freiwillig im ausgefüllten Feedback, erste Angabe am ${stats.ageGroups.answeredSince ? formatDate(stats.ageGroups.answeredSince) : "noch keine Angabe"}. Die Verteilung zählt nur Bewertungen mit Angabe. Die Antwortquote zählt ausgefüllte Bewertungen ab diesem Tag; ältere Bewertungen ohne die Frage bleiben außen vor.`}
                 />
-                <ShareLine
-                  label="Handlungsfähigkeit positiv, schon vorher geschrieben"
-                  percent={stats.letterHistory.efficacyExperienced.positivePercent}
-                  count={stats.letterHistory.efficacyExperienced.positive}
-                  total={stats.letterHistory.efficacyExperienced.answered}
+                <Definition
+                  title="Quellen"
+                  body={`In Reviews ohne verknüpfte Signal-Zeile fehlt die Kampagnen-Zuordnung (Bucket „ohne Signal“): ${formatNumber(stats.reviewSourceCounts.unknown)} Reviews.`}
+                />
+                <Definition
+                  title="Rückmeldungen"
+                  body={`Antworten auf meine Mail nach dem Versand der Briefe${latestRound ? ` (${formatNumber(latestRound.deliveredCount)} zugestellt laut Brevo, fester Wert)` : ""}. Der Klick in der Mail entscheidet die Hauptfrage, ein fertiges Formular geht vor. Alle Details kommen nur aus fertigen Formularen. Testadressen sind schon in der Abfrage ausgeschlossen. Unter ${SHARE_PERCENT_MIN_BASE} Antworten zeige ich absolute Zahlen, ab ${SHARE_PERCENT_MIN_BASE} Prozent mit n. Die Filter oben wirken nicht auf diesen Abschnitt.`}
+                />
+                <Definition
+                  title="Datenschutz"
+                  body="Aggregate · keine Brieftexte · keine E-Mail-Adressen · keine vollständigen PLZ. Einzige Ausnahme sind die Freitexte aus den Rückmeldungen, eingeklappt unter „Alle Antworten“ und ohne E-Mail-Adresse. Die Seite ist passwortgeschützt und für Suchmaschinen gesperrt (noindex)."
                 />
               </div>
-            )}
-            <BasisNote>
-              Handlungsfähigkeit: Basis sind Antworten mit Angabe zur Handlungsfähigkeit, inklusive „Kann ich noch nicht sagen“. Bei kleinen Zahlen nicht überinterpretieren.
-            </BasisNote>
-          </article>
-
-          <div className="mt-8 border-t border-warmgrau/10 pt-6">
-            <Collapsible summary="Verteilung der bisherigen Briefe" detail="Wie viele Briefe die Antwortenden vorher geschrieben hatten.">
-              <SubHeading
-                info={{ title: "Bisherige Briefe", question: "letterHistory" }}
-                detail="Nur Bewertungen mit Angabe"
-              >
-                Verteilung
-              </SubHeading>
-              {stats.letterHistory.answerCount === 0 ? (
-                <EmptyState>Noch keine Angaben.</EmptyState>
-              ) : (
-                <SurveyDistributionBars
-                  values={stats.letterHistory.distribution}
-                  options={letterHistoryOptions}
-                  total={stats.letterHistory.answerCount}
-                  color="#2D6A4F"
-                  mode={mode}
-                  baselineValues={baseline?.letterHistory.distribution}
-                  baselineTotal={baseline?.letterHistory.answerCount}
-                />
-              )}
-              <BasisNote>
-                {stats.letterHistory.answeredSince === null
-                  ? "Basis: noch keine Antworten auf die Frage"
-                  : `Basis: ${formatNumber(stats.letterHistory.answerCount)} Bewertungen mit Angabe · erfasst seit ${formatDate(stats.letterHistory.answeredSince)} · die Filter oben wirken hier`}
-              </BasisNote>
-            </Collapsible>
-          </div>
-        </Section>
-
-        <Section id="definitionen">
-          <SectionHeading
-            eyebrow="Datenqualität & Definitionen"
-            title="Worauf sich die Zahlen beziehen"
-            detail="Einheitliche Basis für die Einordnung der Werte auf dieser Seite."
-          />
-          <div className="grid gap-4 md:grid-cols-2">
-            <Definition
-              title="Erhebungszeitraum"
-              body={`${formatDate(stats.oldestReviewAt)} bis ${formatDate(stats.newestReviewAt)} · ${rangeLabel} · ${sourceLabel}. Abruf: ${formatDateTime(stats.fetchedAt)}.`}
-            />
-            <Definition
-              title="Brief-Erstellungen im Verlauf"
-              body={`Jeder freigegebene Themenbeitrag speichert seit dem ${counterSinceLabel ?? "Start der Briefnummer"} die laufende Briefnummer. Die Differenz der höchsten Nummern zweier Abschnitte ergibt das Volumen aller Briefe dazwischen. Abschnitte ohne Beitrag fallen weg und werden dem nächsten zugeschlagen.`}
-            />
-            <Definition title="Doppelte Briefe" body={DUPLICATE_LETTER_NOTE} />
-            <Definition
-              title="Handlungsfähigkeit"
-              body="Anteil „Ja, deutlich“ und „Eher ja“ an allen Antworten, „Kann ich noch nicht sagen“ zählt in der Basis mit. Die Frage sehen nur Nutzer:innen, die ihren Brief verschicken. In den Rückmeldungen Wochen später zählen ebenfalls nur Antworten derer, die den Brief abgeschickt haben."
-            />
-            <Definition
-              title="„Ja, geht raus“"
-              body="Umfasst bereits verschickte und unmittelbar geplante Briefe. Es ist eine Selbstauskunft, kein physischer Versandnachweis."
-            />
-            <Definition
-              title="Themensignale"
-              body={`${formatNumber(stats.letterSignals.signalCount)} freigegebene Signale nach freiwilliger Einwilligung · bis zu drei Oberkategorien und drei Unterthemen je Brief · Unterthemen werden der ersten Oberkategorie zugeordnet.`}
-            />
-            <Definition
-              title="Altersangabe"
-              body={`Freiwillig im ausgefüllten Feedback, erste Angabe am ${stats.ageGroups.answeredSince ? formatDate(stats.ageGroups.answeredSince) : "noch keine Angabe"}. Die Verteilung zählt nur Bewertungen mit Angabe. Die Antwortquote zählt ausgefüllte Bewertungen ab diesem Tag; ältere Bewertungen ohne die Frage bleiben außen vor.`}
-            />
-            <Definition
-              title="Filter & Vergleich"
-              body="Bundesland- und Quellenfilter wirken auf Signale und auf Reviews mit verknüpftem Signal; Reviews ohne Signal fallen bei aktivem Bundesland-Filter heraus. Die Vergleichsmarke zeigt denselben Wert ohne diese Filter im gleichen Zeitraum."
-            />
-            <Definition
-              title="Quellen"
-              body={`In Reviews ohne verknüpfte Signal-Zeile fehlt die Kampagnen-Zuordnung (Bucket „ohne Signal“): ${formatNumber(stats.reviewSourceCounts.unknown)} Reviews.`}
-            />
-            <Definition
-              title="Rückmeldungen"
-              body={`Antworten auf meine Mail nach dem Versand der Briefe${latestRound ? ` (${formatNumber(latestRound.deliveredCount)} zugestellt laut Brevo, fester Wert)` : ""}. Der Klick in der Mail entscheidet die Hauptfrage, ein fertiges Formular geht vor. Alle Details kommen nur aus fertigen Formularen. Testadressen sind schon in der Abfrage ausgeschlossen. Unter ${SHARE_PERCENT_MIN_BASE} Antworten zeige ich absolute Zahlen, ab ${SHARE_PERCENT_MIN_BASE} Prozent mit n. Die Filter oben wirken nicht auf diesen Abschnitt.`}
-            />
-            <Definition
-              title="Kleine Basen"
-              body="Werte mit weniger als 10 Beobachtungen sind markiert und werden nicht als belastbarer Haupterfolg hervorgehoben."
-            />
-            <Definition
-              title="Datenschutz"
-              body="Aggregate · keine Brieftexte · keine E-Mail-Adressen · keine vollständigen PLZ. Einzige Ausnahme sind die Freitexte aus den Rückmeldungen, eingeklappt unter „Alle Antworten“ und ohne E-Mail-Adresse. Die Seite ist passwortgeschützt und für Suchmaschinen gesperrt (noindex)."
-            />
-          </div>
-        </Section>
+              <div id="exporte" className="scroll-mt-[var(--section-scroll-offset,8rem)] border-t border-warmgrau/10 pt-6">
+                <SubHeading detail="Aggregierte Zahlen mit den aktuellen Filtern, keine Brieftexte und keine E-Mail-Adressen.">
+                  Exporte (CSV)
+                </SubHeading>
+                <ul className="grid gap-3 sm:grid-cols-2">
+                  {(
+                    [
+                      ["rueckmeldungen", "Rückmeldungen", "Nachbefragungen je Befragung"],
+                      ["themen", "Themensignale", "Freigegebene Themenbeiträge"],
+                      ["briefe", "Briefe", "Brief-Erstellungen im Verlauf"],
+                      ["bewertungen", "Bewertungen", "Bewertungen und Versandsignal"],
+                    ] as const
+                  ).map(([dataset, label, description]) => (
+                    <li
+                      key={dataset}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warmgrau/10 bg-creme/60 px-4 py-3"
+                    >
+                      <div>
+                        <p className="font-body text-sm font-semibold text-waldgruen-dark">{label}</p>
+                        <p className="font-body text-xs text-warmgrau/60">{description}</p>
+                      </div>
+                      <CsvExportLink href={csvExportHref(query, "/stats/intern/export", dataset)} label={label} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </MoreDetails>
+          </OpenOnDemand>
+        </AreaSection>
 
         <footer className="mt-8 grid gap-3 border-t border-warmgrau/10 pt-6 font-typewriter text-xs leading-relaxed text-warmgrau/55 sm:grid-cols-2">
           <p>
@@ -2394,6 +2878,20 @@ function OutcomeRoundBlock({
         </div>
       </Collapsible>
 
+      <BasisNote>
+        Basis: {formatNumber(round.respondentCount)} Rückmeldungen per Klick, {formatNumber(round.completedCount)} fertige
+        Formulare · Testadressen ausgeschlossen · {formatNumber(path.delivered)} zugestellt laut Brevo · Details nur aus
+        fertigen Formularen
+      </BasisNote>
+    </div>
+  );
+}
+
+/** Freitexte einer Befragung; nur im Produkt-Bereich unter dem Owner-Cookie eingebunden. */
+function OutcomeFreeTexts({ round }: { round: OutcomeRoundStats }) {
+  return (
+    <div>
+      <p className="mb-2 font-typewriter text-sm leading-relaxed text-warmgrau/80">{round.label}</p>
       <Collapsible
         summary={`Alle Antworten (${formatNumber(round.freeTexts.length)})`}
         detail="Freitexte aus fertigen Formularen, ohne E-Mail-Adressen. Texte mit Freigabe sind markiert."
@@ -2421,13 +2919,65 @@ function OutcomeRoundBlock({
           </ul>
         )}
       </Collapsible>
-
-      <BasisNote>
-        Basis: {formatNumber(round.respondentCount)} Rückmeldungen per Klick, {formatNumber(round.completedCount)} fertige
-        Formulare · Testadressen ausgeschlossen · {formatNumber(path.delivered)} zugestellt laut Brevo · Details nur aus
-        fertigen Formularen
-      </BasisNote>
     </div>
+  );
+}
+
+/** Eine Presse-Kennzahl der Nachbefragung: Anteil groß, Basis und Zeitraum klein, ohne Diagramm. */
+function FigureStat({
+  figure,
+  title,
+  label,
+  info,
+  extra,
+}: {
+  figure: PressFigure;
+  title: string;
+  label: string;
+  info?: { title: string; question: StatQuestionKey };
+  extra?: string;
+}) {
+  return (
+    <div>
+      <div className="flex min-h-11 items-center gap-1">
+        <h3 className="font-typewriter text-sm font-bold uppercase tracking-[0.12em] text-waldgruen-dark">{title}</h3>
+        {info && <InfoFor title={info.title} question={info.question} />}
+      </div>
+      {figure.base === 0 ? (
+        <p className="mt-2 font-body text-sm leading-relaxed text-warmgrau/70">Noch keine Antworten.</p>
+      ) : (
+        <>
+          <p className="mt-2 font-typewriter text-4xl font-bold leading-none tabular-nums text-waldgruen-dark sm:text-5xl">
+            {figure.percent !== null ? `${figure.percent} %` : `${formatNumber(figure.positive)} von ${formatNumber(figure.base)}`}
+          </p>
+          <p className="mt-2 font-body text-sm leading-relaxed text-warmgrau/80">
+            {figure.percent !== null ? `${formatNumber(figure.positive)} von ${formatNumber(figure.base)} ` : ""}
+            {label}
+          </p>
+          {figure.reason && <p className="mt-1 font-body text-xs leading-relaxed text-warmgrau/60">Keine Prozentzahl: {figure.reason}</p>}
+          <p className="mt-1 font-body text-xs leading-relaxed text-warmgrau/55">{figure.period}</p>
+          {extra && <p className="mt-1 font-body text-xs leading-relaxed text-warmgrau/55">{extra}</p>}
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Fragen im Wortlaut, ohne (i)-Dialog; für die genaue Einordnung einer Kennzahl. */
+function QuestionList({ keys }: { keys: readonly StatQuestionKey[] }) {
+  return (
+    <dl className="grid gap-4 sm:grid-cols-2">
+      {keys.map((key) => {
+        const info = STAT_QUESTIONS[key];
+        return (
+          <div key={key} className="rounded-lg border border-warmgrau/10 bg-creme/60 px-4 py-3">
+            <dt className="font-body text-sm font-semibold text-waldgruen-dark">„{info.question}“</dt>
+            {info.hint && <dd className="mt-1 font-body text-xs leading-relaxed text-warmgrau/65">{info.hint}</dd>}
+            <dd className="mt-1 font-body text-xs leading-relaxed text-warmgrau/65">Gefragt: {info.asked}</dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }
 

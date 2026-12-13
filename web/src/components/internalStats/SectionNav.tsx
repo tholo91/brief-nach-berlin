@@ -32,6 +32,7 @@ export function SectionNav({
     null,
   );
   const listRef = useRef<HTMLUListElement>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (variant !== "header") return;
@@ -56,6 +57,28 @@ export function SectionNav({
     observer.observe(anchor);
     return () => observer.disconnect();
   }, [stickyBelow]);
+
+  // Seitenvariante: Ziele bekommen genug Abstand unter Header und Leiste (CSS-Variable
+  // --section-scroll-offset, von scroll-margin-top der Abschnitte genutzt).
+  useEffect(() => {
+    if (variant !== "page") return;
+    const nav = navRef.current;
+    if (!nav) return;
+    const root = document.documentElement;
+    const update = () =>
+      root.style.setProperty(
+        "--section-scroll-offset",
+        `${Math.round((top ?? 0) + nav.getBoundingClientRect().height + 16)}px`,
+      );
+    update();
+    if (typeof ResizeObserver === "undefined") return () => root.style.removeProperty("--section-scroll-offset");
+    const observer = new ResizeObserver(update);
+    observer.observe(nav);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--section-scroll-offset");
+    };
+  }, [variant, top]);
 
   useEffect(() => {
     const sections = links
@@ -170,6 +193,7 @@ export function SectionNav({
 
   return (
     <nav
+      ref={navRef}
       aria-label="Abschnitte"
       style={top === null ? undefined : { top }}
       className="sticky top-0 z-30 -mx-5 border-b border-warmgrau/10 bg-creme/90 backdrop-blur sm:-mx-8 lg:-mx-10"

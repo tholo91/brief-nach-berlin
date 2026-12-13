@@ -35,7 +35,7 @@ export const metadata: Metadata = {
 const faqs = [
   {
     q: "Was hat Brief nach Berlin mit der Geschichte von Thomas' Mutter zu tun?",
-    a: "Thomas' Mutter war die erste Nutzerin von Brief nach Berlin. Mit der Seite schrieb sie zwei handschriftliche Briefe zu konkreten Missständen in ihrem Stadtteil Duisburg-Homberg. Das Büro des Bundestagsabgeordneten Mahmut Özdemir meldete sich zurück, die Bezirksvertreterin Steffie Ogaza machte mit ihr eine Ortsbegehung. Die Probleme wurden anschließend angegangen.",
+    a: "Thomas' Mutter war die erste Nutzerin von Brief nach Berlin. Mit der Seite schrieb sie zwei handschriftliche Briefe zu konkreten Missständen in ihrem Stadtteil Duisburg-Homberg. Das Büro des Bundestagsabgeordneten Mahmut Özdemir meldete sich zurück, Steffie Ogaza, Mitarbeiterin aus seinem Büro, machte mit ihr eine Ortsbegehung. Die Probleme wurden anschließend angegangen.",
   },
   {
     q: "Kann ein einzelner Brief an Abgeordnete wirklich etwas bewirken?",
@@ -135,8 +135,8 @@ export default function BriefSchreibenWirktPage() {
             los. Einer ging an Mahmut Özdemir, den SPD-Bundestagsabgeordneten
             für Duisburg. Sein Bundestagsbüro rief an und kündigte an, ihre
             Anliegen mit Nachdruck an die zuständigen Behörden vor Ort
-            weiterzugeben. Kurz darauf stand die Bezirksvertreterin Steffie
-            Ogaza bei ihr vor der Tür und machte eine Ortsbegehung. Beide
+            weiterzugeben. Kurz darauf stand Steffie Ogaza, Mitarbeiterin
+            aus seinem Büro, bei ihr vor der Tür und machte eine Ortsbegehung. Beide
             Probleme sind seither in Bewegung. Sogar die Polizei hat sich
             gemeldet und Hilfe angeboten.
           </p>
@@ -157,7 +157,7 @@ export default function BriefSchreibenWirktPage() {
 
           <FactCallout
             number="2"
-            label="handschriftliche Briefe schrieb meine Mutter mit Brief nach Berlin. Sie führten zu einem Rückruf, einer Ortsbegehung mit der Bezirksvertreterin Steffie Ogaza und sogar zur Hilfe der Polizei."
+            label="handschriftliche Briefe schrieb meine Mutter mit Brief nach Berlin. Sie führten zu einem Rückruf, einer Ortsbegehung mit Steffie Ogaza aus dem Bundestagsbüro und sogar zur Hilfe der Polizei."
             source="Erfahrung aus meiner Familie"
           />
 

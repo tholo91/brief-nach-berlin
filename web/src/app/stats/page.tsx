@@ -6,8 +6,9 @@ import { PressStatsDashboard } from "@/components/internalStats/PressStatsDashbo
 import { INTERNAL_STATS_COOKIE, isInternalStatsCookieValid } from "@/lib/internalStats/access";
 import { getPressStats } from "@/lib/internalStats/getInternalStats";
 import { getWeeklyDrafts } from "@/lib/internalStats/getWeeklyDrafts";
-import { getPublicStatsQuotes, getPublicStatsTeaser } from "@/lib/internalStats/publicTeaser";
+import { getPublicPressFigures, getPublicStatsQuotes, getPublicStatsTeaser } from "@/lib/internalStats/publicTeaser";
 import { parseStatsFilter, statsQueryFromFilter } from "@/lib/internalStats/view";
+import { pressGrowthPoints } from "@/lib/presse/growth";
 
 export const dynamic = "force-dynamic";
 
@@ -50,12 +51,13 @@ export default async function PressStatsPage({ searchParams }: PressStatsPagePro
   }
   const query = statsQueryFromFilter(filter, "prozentual");
 
-  const [press, weekly] = await Promise.all([
+  const [press, weekly, publicPress] = await Promise.all([
     getPressStats(filter).catch((error) => {
       console.error("[press-stats] read failed", error);
       return null;
     }),
     getWeeklyDrafts(filter.timeRange, filter.source.kind === "free"),
+    getPublicPressFigures(),
   ]);
   if (!press) {
     return (
@@ -67,5 +69,7 @@ export default async function PressStatsPage({ searchParams }: PressStatsPagePro
       </section>
     );
   }
-  return <PressStatsDashboard {...press} weekly={weekly} filter={filter} query={query} />;
+  // Dieselbe Linie wie /presse: gecachte, ungefilterte Wochenpunkte.
+  const growth = publicPress ? pressGrowthPoints(publicPress) : [];
+  return <PressStatsDashboard {...press} growth={growth} weekly={weekly} filter={filter} query={query} />;
 }

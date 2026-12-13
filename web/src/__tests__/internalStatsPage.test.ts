@@ -14,10 +14,18 @@ import { LASTCALL_COHORT, LASTCALL_COHORT_2026_11, sentOutcomeRounds } from "@/l
 jest.mock("@/lib/internalStats/getInternalStats", () => ({
   getInternalStatsWithBaseline: jest.fn(),
 }));
+jest.mock("@/lib/internalStats/getWeeklyDrafts", () => ({
+  getDraftOverview: jest.fn(async () => ({
+    cumulative: { status: "collecting", points: [] },
+    growth: null,
+    weekly: { status: "collecting", points: [] },
+  })),
+}));
+let ownerCookie = true;
 jest.mock("next/headers", () => ({
   cookies: async () => ({
     get: (name: string) =>
-      name === INTERNAL_STATS_OWNER_COOKIE
+      ownerCookie && name === INTERNAL_STATS_OWNER_COOKIE
         ? { value: createInternalStatsCookieValue("owner-pw") }
         : undefined,
   }),
@@ -81,7 +89,7 @@ describe("InternalStatsPage", () => {
     else process.env.INTERNAL_STATS_PASSWORD = originalPressPassword;
   });
 
-  async function render() {
+  async function render(searchParams: Record<string, string> = {}) {
     const reviews = Array.from({ length: 40 }, () => review());
     const rows = Array.from({ length: 40 }, (_, index) => outcome({ id: index + 1 }));
     const stats = aggregateInternalStats(reviews, 500, FETCHED_AT);
@@ -89,19 +97,73 @@ describe("InternalStatsPage", () => {
     jest.mocked(getInternalStatsWithBaseline).mockResolvedValue({ stats, baseline: null, outcomes });
     const { default: Page } = await import("@/app/stats/intern/page");
     return renderToStaticMarkup(
-      await Page({ searchParams: Promise.resolve({}) }),
+      await Page({ searchParams: Promise.resolve(searchParams) }),
     );
   }
 
-  it("shows the impact block first and the sections in the new order", async () => {
+  it("groups the page into five areas in the agreed order with a matching SectionNav", async () => {
+    const html = await render();
+    const order = ["ueberblick", "menschen", "wirkung", "nach-dem-brief", "produkt"];
+    const positions = order.map((id) => html.indexOf(`<section id="${id}"`));
+    expect(positions.every((pos) => pos >= 0)).toBe(true);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    for (const id of order) expect(html).toContain(`href="#${id}"`);
+    for (const label of ["Überblick", "Menschen", "Wirkung", "Nach dem Brief", "Produkt"]) {
+      expect(html).toContain(`>${label}</a>`);
+    }
+    // alte Sprungziele bleiben als Ankerziele erreichbar
+    for (const id of ["themen", "verlauf", "alter", "erstschreiber", "feedback", "definitionen", "exporte"]) {
+      expect(html).toContain(`id="${id}"`);
+    }
+  });
+
+  it("keeps core figures visible and moves detail blocks into closed details", async () => {
     const html = await render();
     expect(html).toContain("Bei den Schreibenden");
     expect(html).toContain("In der Politik");
     expect(html).toContain("Frage zu Handlungsfähigkeit anzeigen");
-    const order = ["ueberblick", "wirkung", "nach-dem-brief", "themen", "verlauf", "feedback", "alter", "erstschreiber", "definitionen"];
-    const positions = order.map((id) => html.indexOf(`id="${id}"`));
-    expect(positions.every((pos) => pos >= 0)).toBe(true);
-    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    expect(html).toContain("Aus der Ohnmacht ins Handeln");
+    expect(html).toContain("Bei Bedarf öffnen");
+    expect(html).toContain("Briefentwürfe insgesamt");
+    expect(html).toContain("bundesweit");
+    expect(html).not.toMatch(/<details[^>]*\sopen[\s>]/);
+    expect(html).not.toContain("NaN");
+  });
+
+  it("offers all four CSV exports with the current filter and keeps free texts in the product area only", async () => {
+    const html = await render();
+    const exports = [...html.matchAll(/href="(\/stats\/intern\/export[^"]*)"/g)].map((m) => m[1]);
+    expect(exports).toHaveLength(4);
+    for (const part of ["rueckmeldungen", "themen", "briefe", "bewertungen"]) {
+      expect(exports.some((href) => href.includes(`teil=${part}`))).toBe(true);
+    }
+    const produkt = html.indexOf('<section id="produkt"');
+    const freeTexts = [...html.matchAll(/Alle Antworten \(/g)].map((m) => m.index ?? -1);
+    expect(freeTexts.length).toBeGreaterThan(0);
+    expect(freeTexts.every((pos) => pos > produkt)).toBe(true);
+    expect(html.indexOf("Danke")).toBeGreaterThan(produkt);
+  });
+
+  it("shows the region selection chip and a one-click reset when a Bundesland is filtered", async () => {
+    const html = await render({ bundesland: "HB" });
+    expect(html).toContain("Auswahl aufheben: Bremen");
+    expect(html).toContain("Häufigste Themen · Bremen");
+    expect(html).toMatch(/<a aria-label="Auswahl aufheben: Bremen"[^>]*href="\/stats\/intern(\?[^"]*)?"/);
+    expect(html).not.toMatch(/Auswahl aufheben: Bremen"[^>]*href="[^"]*bundesland=/);
+  });
+
+  it("shows no internal content without the owner cookie", async () => {
+    ownerCookie = false;
+    try {
+      const { default: Page } = await import("@/app/stats/intern/page");
+      const html = renderToStaticMarkup(await Page({ searchParams: Promise.resolve({}) }));
+      expect(html).toContain("Internes Passwort");
+      for (const forbidden of ["Briefentwürfe insgesamt", "Alle Antworten", "Export (CSV)", "Bei Bedarf öffnen", "Nachbefragungen"]) {
+        expect(html).not.toContain(forbidden);
+      }
+    } finally {
+      ownerCookie = true;
+    }
   });
 
   it("renders printed, email and the old typed value for the sent November round without NaN", async () => {

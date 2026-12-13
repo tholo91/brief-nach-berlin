@@ -10,6 +10,9 @@ type CampaignLogoProps = {
 const roundImage = "rounded-full border border-warmgrau/15 shadow-sm";
 const roundFallback = "rounded-full border border-waldgruen/15";
 
+// The circle clips the corners of square logos; 74% keeps a square fully inside it.
+const logoFit = "74%";
+
 // "chip" fills the left cap of the landing hero pills: at this size a border
 // only reads as a grey ring and eats into the logo.
 const sizeClasses = {
@@ -18,35 +21,35 @@ const sizeClasses = {
     fallback: "text-[10px]",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "contain",
+    backgroundSize: logoFit,
   },
   chip: {
     container: "h-8 w-8",
     fallback: "text-xs",
     image: "rounded-full",
     fallbackShape: "rounded-full",
-    backgroundSize: "contain",
+    backgroundSize: logoFit,
   },
   sm: {
     container: "h-12 w-12",
     fallback: "text-lg",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "contain",
+    backgroundSize: logoFit,
   },
   md: {
     container: "h-14 w-14",
     fallback: "text-xl",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "contain",
+    backgroundSize: logoFit,
   },
   lg: {
     container: "h-16 w-16 sm:h-20 sm:w-20",
     fallback: "text-2xl sm:text-3xl",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "contain",
+    backgroundSize: logoFit,
   },
 } as const;
 

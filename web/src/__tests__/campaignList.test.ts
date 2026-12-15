@@ -39,7 +39,8 @@ describe("CampaignList", () => {
     expect(markup).toContain("sm:inline");
     expect(markup).toContain("min-w-0");
     expect(markup).toContain("w-full max-w-full");
-    expect(markup).toContain("background-size:cover");
+    expect(markup).toContain("background-size:contain");
+    expect(markup).toContain("background-origin:border-box");
     expect(markup).toContain("Logo oder Bild von Initiative Bremen");
     expect(markup).toContain("whitespace-nowrap");
     expect(markup).not.toMatch(/\d Briefe/);

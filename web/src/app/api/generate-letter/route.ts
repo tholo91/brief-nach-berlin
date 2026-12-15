@@ -21,7 +21,6 @@ import { computeFollowupSlot } from "@/lib/email/computeFollowupSlot";
 import { buildDebugPayload, ISSUE_TEXT_PREVIEW_MAX, type LetterRoutingInfo } from "@/lib/email/buildDebugPayload";
 import { checkOriginRateLimit, checkRateLimit, hashIdentifier, LIMITS } from "@/lib/rateLimit";
 import { verifyClassToken } from "@/lib/schule/classToken";
-import { isYouthAudience } from "@/lib/schule/youth";
 import {
   lockWizardToClassToken,
   resolveSchoolRecipientForRequest,
@@ -269,17 +268,15 @@ export async function POST(req: NextRequest) {
     // geladenen festen Kampagnenziel (LOCK-5).
     // Schulmodus (Jugend + gültiger Klassen-Token): Der Server wählt den Empfänger
     // aus Token-PLZ, Token-Ebene und signiertem Routing. Die Client-Auswahl zählt nicht.
-    if (selection.kind === "landesminister" && (!isYouthAudience(data) || campaign)) {
-      return NextResponse.json({ error: "Empfänger nicht gefunden." }, { status: 400 });
-    }
     const verifiedRouting =
       typeof body.routingToken === "string"
         ? verifyRoutingToken(body.routingToken, data.issueText)
         : null;
-    const school = resolveSchoolRecipientForRequest(data, verifiedRouting);
+    const school = campaign?.landRecipient ? null : resolveSchoolRecipientForRequest(data, verifiedRouting);
     const resolved = resolveRecipientSelection(data.plz, school?.selection ?? selection, {
       allowedPoliticianIds: campaignRule.allowedPoliticianIds,
       campaignSlug: campaign?.slug ?? null,
+      ...(campaign?.landRecipient ? { campaignLandTarget: campaign } : {}),
       campaignFixedRecipient: campaignFixedRecipient ?? campaignRule.backupRecipient,
     });
     if (!resolved.ok) {

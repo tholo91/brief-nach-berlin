@@ -17,6 +17,7 @@ import {
 import { findAdoptiveBundestag, type AdoptionReason } from "./adoptiveBundestag";
 import { getLandesregierungRecipient } from "./landesregierungRecipient";
 import { getLandesministerRecipient } from "./landesministerRecipient";
+import type { Campaign } from "@/lib/campaigns/schema";
 import type { CampaignFixedRecipientRecipient } from "./campaignFixedRecipient";
 
 export type ResolveRecipientResult =
@@ -30,7 +31,18 @@ export type ResolveRecipientResult =
     }
   | { ok: false; reason: "not_found" | "kommune_not_applicable" };
 
+type CampaignLandTarget = Pick<Campaign, "landRecipient" | "targetState">;
+
+export function campaignLandSelection(
+  choice: NonNullable<CampaignLandTarget["landRecipient"]>
+): RecipientSelection {
+  return choice === "institution" || choice === "head"
+    ? { kind: "landesregierung", addressee: choice }
+    : { kind: "landesminister", ressort: choice };
+}
+
 type ResolveRecipientOptions = {
+  campaignLandTarget?: CampaignLandTarget;
   allowedPoliticianIds?: readonly number[];
   campaignSlug?: string | null;
   campaignFixedRecipient?: CampaignFixedRecipientRecipient | null;
@@ -51,6 +63,20 @@ export function resolveRecipientSelection(
   selection: RecipientSelection,
   options: ResolveRecipientOptions = {}
 ): ResolveRecipientResult {
+  const target = options.campaignLandTarget;
+  if (target?.landRecipient) {
+    const required = campaignLandSelection(target.landRecipient);
+    const matches = required.kind === "landesminister"
+      ? selection.kind === "landesminister" && selection.ressort === required.ressort
+      : selection.kind === "landesregierung" &&
+        (selection.addressee ?? "institution") === target.landRecipient;
+    if (!matches || (target.targetState && lookupPLZWithLevel(plz).bundeslandKey !== target.targetState)) {
+      return { ok: false, reason: "not_found" };
+    }
+  } else if (options.campaignSlug && selection.kind === "landesminister") {
+    return { ok: false, reason: "not_found" };
+  }
+
   if (selection.kind === "campaign_fixed") {
     if (!options.campaignFixedRecipient) {
       return { ok: false, reason: "not_found" };

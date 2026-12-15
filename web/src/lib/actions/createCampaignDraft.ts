@@ -16,6 +16,7 @@ import {
   campaignTargetPoliticianIdsSchema,
   campaignTargetLevelSchema,
   campaignTargetStateSchema,
+  campaignLandRecipientSchema,
   isReservedCampaignSlug,
   isValidCampaignSlug,
   normalizeCampaignSlug,
@@ -87,6 +88,7 @@ const createCampaignDraftSchema = z.object({
     ),
   targetLevel: campaignTargetLevelSchema.default("Bund"),
   targetState: campaignTargetStateSchema.optional(),
+  landRecipient: campaignLandRecipientSchema.optional(),
   targetMode: z.enum(["default", "specific"]).default("default"),
   targetPoliticianIds: campaignTargetPoliticianIdsSchema,
   targetRecipient: campaignFixedRecipientSchema.nullable(),
@@ -250,6 +252,7 @@ export async function createCampaignDraftAction(
     slug: value(formData, "slug"),
     targetLevel,
     targetState: value(formData, "targetState") || undefined,
+    landRecipient: targetLevel === "Land" ? value(formData, "landRecipient") || undefined : undefined,
     targetMode: value(formData, "targetMode") || "default",
     targetPoliticianIds: numberValues(formData, "targetPoliticianId"),
     targetRecipient:

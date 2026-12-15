@@ -43,6 +43,9 @@ import {
 } from "@/lib/campaigns/schema";
 import { DEFAULT_LETTER_LENGTH } from "@/lib/config";
 import { getLandesregierungRecipient } from "@/lib/lookup/landesregierungRecipient";
+import { campaignLandSelection, resolveRecipientSelection } from "@/lib/lookup/resolveRecipient";
+import { getLandesministerRecipient } from "@/lib/lookup/landesministerRecipient";
+import type { CampaignLandRecipient } from "@/lib/campaigns/schema";
 import { getCampaignFixedRecipient } from "@/lib/lookup/campaignFixedRecipient";
 import { findAdoptiveBundestag } from "@/lib/lookup/adoptiveBundestag";
 import {
@@ -159,6 +162,7 @@ export async function submitWizardAction(
       | {
           targetLevel: CampaignTargetLevel;
           targetState: BundeslandKey | null;
+          landRecipient?: CampaignLandRecipient | null;
           targetRecipient: CampaignFixedRecipient | null;
           targetPoliticianIds: number[];
           targetParties: string[];
@@ -181,6 +185,7 @@ export async function submitWizardAction(
         campaignTarget = {
           targetLevel: campaign.targetLevel,
           targetState: campaign.targetState,
+          landRecipient: campaign.landRecipient,
           targetRecipient: campaign.targetRecipient,
           targetPoliticianIds: campaign.targetPoliticianIds,
           targetParties: campaign.targetParties ?? [],
@@ -261,7 +266,9 @@ export async function submitWizardAction(
         return {
           error: "campaign_state_mismatch",
           targetStateName,
-          message: `Diese Kampagne richtet sich an ${targetArticle} ${targetLabel}. Deine Postleitzahl liegt in einem anderen Bundesland.`,
+          message: campaignTarget.landRecipient
+            ? `Diese Kampagne richtet sich an einen Empfänger in ${targetStateName}. Deine Postleitzahl liegt in einem anderen Bundesland.`
+            : `Diese Kampagne richtet sich an ${targetArticle} ${targetLabel}. Deine Postleitzahl liegt in einem anderen Bundesland.`,
         };
       }
     }
@@ -310,12 +317,13 @@ export async function submitWizardAction(
       // Prefetch-Token verifizieren (Signatur, TTL, Issue-Hash) — sonst
       // Foreground-Fallback. Rohe Client-Routing-Objekte gibt es nicht (LOCK-10).
       let routing: RoutingResult | null = null;
-      if (campaignTarget?.targetLevel !== "Fixed" && prefetchedRoutingToken) {
+      const usesRouting = campaignTarget?.targetLevel !== "Fixed" && !campaignTarget?.landRecipient;
+      if (usesRouting && prefetchedRoutingToken) {
         routing = verifyRoutingToken(prefetchedRoutingToken, data.issueText);
         if (routing) resolvedRoutingToken = prefetchedRoutingToken;
         log(routing ? "routing source: prefetch-token" : "routing source: prefetch-token-invalid");
       }
-      if (campaignTarget?.targetLevel !== "Fixed" && !routing) {
+      if (usesRouting && !routing) {
         if (!prefetchedRoutingToken) log("routing source: foreground-fallback");
         const normalizedIssueText = normalizeRoutingIssue(data.issueText);
         routing = await routeToLevelWithTimeout(normalizedIssueText);
@@ -330,9 +338,16 @@ export async function submitWizardAction(
       const levelResult = lookupPLZWithLevel(data.plz);
       const campaignFixedRecipient =
         campaignTarget ? getCampaignFixedRecipient(campaignTarget) : null;
+      const campaignLandSelectionValue = campaignTarget?.landRecipient
+        ? campaignLandSelection(campaignTarget.landRecipient)
+        : null;
+      const campaignLandResult = campaignLandSelectionValue && campaignTarget
+        ? resolveRecipientSelection(data.plz, campaignLandSelectionValue, { campaignLandTarget: campaignTarget })
+        : null;
       if (
         campaignTarget?.targetLevel === "Land" &&
-        (!levelResult.coverage.landSupported || levelResult.byLevel.Land.length === 0)
+        (campaignLandResult ? !campaignLandResult.ok
+          : !levelResult.coverage.landSupported || levelResult.byLevel.Land.length === 0)
       ) {
         return {
           error: "level_data_missing",
@@ -354,6 +369,12 @@ export async function submitWizardAction(
         bundeslandName: levelResult.bundeslandName,
         ortsname: levelResult.ortsname,
         ...(campaignFixedRecipient ? { fixedRecipient: campaignFixedRecipient } : {}),
+        ...(campaignLandResult?.ok && campaignLandSelectionValue
+          ? { campaignLandRecipient: {
+              recipient: campaignLandResult.recipient,
+              selection: campaignLandSelectionValue,
+            } }
+          : {}),
         coverageHint:
           recommended && !campaignFixedRecipient
             ? buildCoverageHint(levelResult, recommended.level)
@@ -372,6 +393,12 @@ export async function submitWizardAction(
       // Jugend ohne Klassenlink: Fachminister:in für die Landesliste.
       const youthMinister = campaignTarget ? null : resolveYouthLandMinister(data, routing);
       if (youthMinister) levelRouting = { ...levelRouting, youthMinister };
+      const state = levelResult.bundeslandKey;
+      if (!campaignTarget && !school && state) {
+        levelRouting.landMinisters = (["inneres", "bildung"] as const)
+          .map((ressort) => getLandesministerRecipient(state, ressort))
+          .filter((minister) => minister !== null);
+      }
       log("level routing", {
         recommendedLevel: recommended?.level ?? null,
         confidence: recommended?.confidence ?? null,

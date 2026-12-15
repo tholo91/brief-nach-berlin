@@ -96,9 +96,13 @@ function recipientsForLevel(
   }
   if (level === "Kommune") return levelRouting.byLevel.Kommune;
   if (level === "Land") {
-    return levelRouting.youthMinister
-      ? [levelRouting.youthMinister, ...levelRouting.byLevel.Land]
-      : levelRouting.byLevel.Land;
+    if (levelRouting.campaignLandRecipient) return [];
+    const youthMinister = levelRouting.youthMinister;
+    return [
+      ...(youthMinister ? [youthMinister] : []),
+      ...levelRouting.byLevel.Land,
+      ...(levelRouting.landMinisters ?? []).filter((minister) => minister.ressort !== youthMinister?.ressort),
+    ];
   }
   return bundRecipientsForCampaign(
     politicians,
@@ -815,7 +819,7 @@ export function WizardShell() {
                 : []
             )}
             optionalLandRecipients={
-              selectedLevel === "Land"
+              selectedLevel === "Land" && !levelRouting?.campaignLandRecipient
                 ? (levelRouting?.optionalByLevel.Land ?? []).map((p) => ({
                     ...p,
                     kind: "mdl" as const,

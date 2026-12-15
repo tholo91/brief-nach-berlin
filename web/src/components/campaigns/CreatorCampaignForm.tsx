@@ -15,6 +15,7 @@ import {
 } from "@/lib/actions/createCampaignDraft";
 import {
   BUNDESLAND_NAMES,
+  CAMPAIGN_LAND_RECIPIENT_LABELS,
   compactCampaignSlug,
   normalizeCampaignSlug,
   type CampaignTargetLevel,
@@ -52,6 +53,7 @@ const firstStepErrorFields = new Set([
   "creatorName",
   "targetPoliticianIds",
   "targetRecipient",
+  "landRecipient",
   "fixedAddressAccepted",
 ]);
 const slugPattern = /^[a-z0-9][a-z0-9-]{1,78}[a-z0-9]$/;
@@ -65,6 +67,7 @@ const draftFields = [
   "creatorEmail",
   "targetLevel",
   "targetState",
+  "landRecipient",
   "targetMode",
   "fixedOrganizationName",
   "fixedPersonName",
@@ -91,6 +94,7 @@ const emptyDraft: CampaignDraft = {
   creatorEmail: "",
   targetLevel: "Bund",
   targetState: "",
+  landRecipient: "",
   targetMode: "default",
   fixedOrganizationName: "",
   fixedPersonName: "",
@@ -502,6 +506,7 @@ export function CreatorCampaignForm() {
           <input type="hidden" name="creatorName" value={draft.creatorName} />
           <input type="hidden" name="targetLevel" value={draft.targetLevel} />
           <input type="hidden" name="targetState" value={draft.targetState} />
+          <input type="hidden" name="landRecipient" value={draft.landRecipient} />
           <input type="hidden" name="targetMode" value={draft.targetMode} />
           <input type="hidden" name="fixedOrganizationName" value={draft.fixedOrganizationName} />
           <input type="hidden" name="fixedPersonName" value={draft.fixedPersonName} />
@@ -749,6 +754,15 @@ export function CreatorCampaignForm() {
                 <option key={key} value={key}>
                   {name}
                 </option>
+              ))}
+            </select>
+            <label className="font-typewriter text-sm font-bold text-waldgruen-dark" htmlFor="landRecipient">Empfänger:in</label>
+            <select id="landRecipient" name="landRecipient" value={draft.landRecipient}
+              onChange={(event) => updateDraft("landRecipient", event.target.value)}
+              className="rounded-md border border-warmgrau/20 bg-surface px-4 py-3 font-body text-base outline-none focus:border-waldgruen">
+              <option value="">Auswahl im Brief erlauben</option>
+              {Object.entries(CAMPAIGN_LAND_RECIPIENT_LABELS).map(([key, name]) => (
+                <option key={key} value={key}>{name}</option>
               ))}
             </select>
             <p id="targetState-help" className="font-body text-sm text-warmgrau/60">

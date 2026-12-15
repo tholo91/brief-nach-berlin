@@ -95,6 +95,11 @@ export interface LevelRoutingContext {
   fixedRecipient?: CampaignFixedRecipientRecipient;
   /** Nur Jugend ohne Klassenlink: Fachminister:in des Landes, wird in der Landesliste zuerst gezeigt und vorausgewählt. */
   youthMinister?: LandesministerRecipient;
+  landMinisters?: LandesministerRecipient[];
+  campaignLandRecipient?: {
+    recipient: Recipient;
+    selection: RecipientSelection;
+  };
   /** Ehrlicher Hinweis, wenn die empfohlene Ebene für die PLZ nicht abgedeckt ist */
   coverageHint: string | null;
 }

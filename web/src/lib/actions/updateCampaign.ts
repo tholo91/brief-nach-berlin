@@ -17,6 +17,7 @@ import {
   campaignTargetLevelSchema,
   campaignTargetPoliticianIdsSchema,
   campaignTargetStateSchema,
+  campaignLandRecipientSchema,
   createCampaignSchema,
   isCampaignTargetLocked,
 } from "@/lib/campaigns/schema";
@@ -49,6 +50,7 @@ const updateCampaignSchema = z.object({
   targetPoliticianIds: campaignTargetPoliticianIdsSchema,
   targetLevel: campaignTargetLevelSchema.optional(),
   targetState: campaignTargetStateSchema.nullable().optional(),
+  landRecipient: campaignLandRecipientSchema.nullable().optional(),
   targetRecipient: campaignFixedRecipientSchema.nullable().optional(),
   fixedAddressAccepted: z.string().optional(),
 });
@@ -162,6 +164,7 @@ export async function updateCampaignAction(
     targetPoliticianIds: numberValues(formData, "targetPoliticianId"),
     targetLevel: rawTargetLevel || undefined,
     targetState: rawTargetLevel === "Land" ? value(formData, "targetState") || null : undefined,
+    landRecipient: rawTargetLevel === "Land" ? value(formData, "landRecipient") || null : undefined,
     targetRecipient:
       rawTargetLevel === "Fixed"
         ? {
@@ -264,6 +267,9 @@ export async function updateCampaignAction(
       ? input.targetState ?? null
       : null
     : campaign.targetState;
+  const landRecipient = targetLevel !== "Land"
+    ? null
+    : input.landRecipient !== undefined ? input.landRecipient : campaign.landRecipient ?? null;
   const targetRecipient = input.targetLevel
     ? input.targetLevel === "Fixed"
       ? input.targetRecipient ?? null
@@ -278,6 +284,7 @@ export async function updateCampaignAction(
     input.targetLevel &&
     (targetLevel !== campaign.targetLevel ||
       targetState !== campaign.targetState ||
+      landRecipient !== (campaign.landRecipient ?? null) ||
       JSON.stringify(targetRecipient) !== JSON.stringify(campaign.targetRecipient))
   ) {
     return {
@@ -307,6 +314,7 @@ export async function updateCampaignAction(
     moderationCategories: campaign.moderationCategories,
     targetLevel,
     targetState,
+    landRecipient,
     targetRecipient,
     targetPoliticianIds,
   });
@@ -354,7 +362,8 @@ export async function updateCampaignAction(
       externalUrl: input.externalUrl,
       targetPoliticianIds,
       ...(!targetLocked
-        ? { targetLevel, targetState, targetRecipient }
+        ? { targetLevel, targetState, targetRecipient,
+            ...(input.landRecipient !== undefined || campaign.landRecipient ? { landRecipient } : {}) }
         : {}),
       logoPath: uploadedLogo.logoPath,
       ...(variantsSubmitted

@@ -15,7 +15,6 @@ import { getPublicCampaignBySlug } from "@/lib/campaigns/repository";
 import { DEFAULT_LETTER_LENGTH } from "@/lib/config";
 import { deriveRoutingLetterId, verifyRoutingTokenEnvelope } from "@/lib/lookup/routingToken";
 import { buildLetterSignalContext } from "@/lib/letterSignals/context";
-import { isYouthAudience } from "@/lib/schule/youth";
 import {
   lockWizardToClassToken,
   resolveSchoolRecipientForRequest,
@@ -75,19 +74,9 @@ export async function selectPoliticianAction(
     if (!parsedSelection.success) {
       return { error: "server_error", message: "Ungültige Eingabe." };
     }
-    // Fachminister:innen gibt es nur für Jugend (Klassenlink oder Landesliste), nie für Erwachsene.
-    if (
-      parsedSelection.data.kind === "landesminister" &&
-      (!isYouthAudience(data) || data.campaign?.slug)
-    ) {
-      return { error: "server_error", message: "Empfänger nicht gefunden." };
-    }
     const routingEnvelope = routingToken
       ? verifyRoutingTokenEnvelope(routingToken, data.issueText)
       : null;
-    // Schulmodus: Der Server wählt den Empfänger, die Client-Auswahl zählt nicht.
-    const school = resolveSchoolRecipientForRequest(data, routingEnvelope?.routing);
-    const normalizedSelection: RecipientSelection = school?.selection ?? parsedSelection.data;
     const activeCampaign = data.campaign?.slug
       ? await getPublicCampaignBySlug(data.campaign.slug)
       : null;
@@ -98,6 +87,10 @@ export async function selectPoliticianAction(
       };
     }
     const campaign = runningCampaign(activeCampaign, new Date());
+    const school = campaign?.landRecipient
+      ? null
+      : resolveSchoolRecipientForRequest(data, routingEnvelope?.routing);
+    const normalizedSelection: RecipientSelection = school?.selection ?? parsedSelection.data;
     const campaignRule = resolveCampaignRecipientRule(campaign, data.plz);
     const campaignFixedRecipient = campaign
       ? getCampaignFixedRecipient(campaign)
@@ -119,6 +112,7 @@ export async function selectPoliticianAction(
       ? resolveRecipientSelection(data.plz, normalizedSelection, {
           allowedPoliticianIds: campaignRule.allowedPoliticianIds,
           campaignSlug: campaign.slug,
+          ...(campaign.landRecipient ? { campaignLandTarget: campaign } : {}),
           campaignFixedRecipient: campaignFixedRecipient ?? campaignRule.backupRecipient,
         })
       : resolveRecipientSelection(data.plz, normalizedSelection);

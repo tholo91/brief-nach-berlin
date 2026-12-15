@@ -62,7 +62,7 @@ export async function createLetterSignalAction(input: unknown): Promise<SignalAc
           plz_prefix: context.plz.slice(0, 2),
           bundesland_key: context.bundeslandKey,
           political_level: context.politicalLevel,
-          recipient_kind: context.recipientKind,
+          recipient_kind: context.recipientKind === "landesminister" ? "landesregierung" : context.recipientKind,
           topic_categories: context.topicCategories,
           topic_labels: context.topicLabels,
           topic_taxonomy_version: context.topicTaxonomyVersion,

@@ -177,10 +177,11 @@ describe("selectPoliticianAction im Schulmodus", () => {
     });
   });
 
-  it("Erwachsene dürfen keine Landesminister wählen und behalten ihre Auswahl", async () => {
+  it("Erwachsene dürfen Landesminister:innen wählen und behalten ihre Auswahl", async () => {
     const adult: WizardData = { ...youthData(), audience: undefined, klasse: undefined, classToken: undefined, plz: HB_PLZ };
     expect(await selectPoliticianAction(adult, { kind: "landesminister", ressort: "bildung" })).toMatchObject({
-      error: "server_error",
+      preCheckOk: true,
+      recipient: { kind: "landesminister", ressort: "bildung", bundeslandKey: "HB" },
     });
     expect(await selectPoliticianAction({ ...adult }, { kind: "landesregierung", addressee: "head" })).toMatchObject({
       preCheckOk: true,

@@ -3120,25 +3120,24 @@
           "note": "Schulze leitet als Ministerpräsident die Staatskanzlei und Ministerium für Kultur; kultur-Zuordnung aus dem Behördennamen, Staatssekretär für Kultur ist Dr. Sebastian Putz."
         },
         {
-          "unverified": true,
           "ressorts": [
             "inneres",
             "sport"
           ],
-          "officeName": "Ministerium für Inneres und Sport des Landes Sachsen-Anhalt",
-          "name": "Dr. Tamara Zieschang",
-          "title": "Ministerin für Inneres und Sport",
-          "salutation": "Sehr geehrte Frau Ministerin Dr. Zieschang,",
+          "officeName": "Ministerium für Inneres und Heimat des Landes Sachsen-Anhalt",
+          "name": "Matthias Büttner",
+          "title": "Minister für Inneres und Heimat",
+          "salutation": "Sehr geehrter Herr Minister Büttner,",
           "addressLines": [
-            "Ministerin Dr. Tamara Zieschang",
-            "Ministerium für Inneres und Sport des Landes Sachsen-Anhalt",
+            "Minister Matthias Büttner",
+            "Ministerium für Inneres und Heimat des Landes Sachsen-Anhalt",
             "Halberstädter Straße 2",
             "39112 Magdeburg"
           ],
           "source": {
-            "title": "Sachsen-Anhalt.de: Die Ministerien (Kabinett und Anschriften)",
-            "url": "https://sachsen-anhalt.de/politik-verwaltung/landesregierung/page/die-ministerien",
-            "verifiedAt": "2026-11-19"
+            "title": "Innenministerium Sachsen-Anhalt: Matthias Büttner und Ressort",
+            "url": "https://mi.sachsen-anhalt.de/ministerium/page/leichte-sprache",
+            "verifiedAt": "2026-12-15"
           }
         },
         {
@@ -3210,24 +3209,25 @@
           }
         },
         {
-          "unverified": true,
           "ressorts": [
-            "bildung"
+            "bildung",
+            "kultur",
+            "wissenschaft"
           ],
-          "officeName": "Ministerium für Bildung des Landes Sachsen-Anhalt",
-          "name": "Jan Riedel",
-          "title": "Minister für Bildung",
-          "salutation": "Sehr geehrter Herr Minister Riedel,",
+          "officeName": "Ministerium für Bildung, Kultur und Wissenschaft des Landes Sachsen-Anhalt",
+          "name": "Martin Reichardt",
+          "title": "Minister für Bildung, Kultur und Wissenschaft",
+          "salutation": "Sehr geehrter Herr Minister Reichardt,",
           "addressLines": [
-            "Minister Jan Riedel",
-            "Ministerium für Bildung des Landes Sachsen-Anhalt",
+            "Minister Martin Reichardt",
+            "Ministerium für Bildung, Kultur und Wissenschaft des Landes Sachsen-Anhalt",
             "Turmschanzenstraße 32",
             "39114 Magdeburg"
           ],
           "source": {
-            "title": "Sachsen-Anhalt.de: Die Ministerien (Kabinett und Anschriften)",
-            "url": "https://sachsen-anhalt.de/politik-verwaltung/landesregierung/page/die-ministerien",
-            "verifiedAt": "2026-11-19"
+            "title": "Bildungsministerkonferenz: Mitglieder und Anschriften",
+            "url": "https://www.kmk.org/bildungsministerkonferenz.html",
+            "verifiedAt": "2026-12-15"
           }
         },
         {
@@ -3343,11 +3343,10 @@
             "99096 Erfurt"
           ],
           "source": {
-            "title": "Thüringer Landtag: Kabinett vereidigt (13.12.2024); Anschrift laut Ministeriums-Impressum bzw. Serviceportal thueringen.de",
-            "url": "https://thueringer-landtag.de/presse/pressemitteilungen/2024/thueringer-kabinett-vereidigt",
-            "verifiedAt": "2026-11-19"
+            "title": "Thüringer Landesamt für Statistik: Amt von Georg Maier; Anschrift laut Ministerium",
+            "url": "https://statistik.thueringen.de/presse/pr_kurzinh.asp",
+            "verifiedAt": "2026-12-15"
           },
-          "unverified": true,
           "note": "Anschrift aus finanzen.thueringen.de-Schreiben (TMIK, Steigerstr. 24) und Serviceportal; Impressum nicht abrufbar. Postfach 90 01 31, 99104 Erfurt."
         },
         {
@@ -3410,11 +3409,10 @@
             "99096 Erfurt"
           ],
           "source": {
-            "title": "Thüringer Landtag: Kabinett vereidigt (13.12.2024); Anschrift laut Ministeriums-Impressum bzw. Serviceportal thueringen.de",
-            "url": "https://thueringer-landtag.de/presse/pressemitteilungen/2024/thueringer-kabinett-vereidigt",
-            "verifiedAt": "2026-11-19"
+            "title": "Bildungsministerkonferenz: Mitglieder und Anschriften",
+            "url": "https://www.kmk.org/bildungsministerkonferenz.html",
+            "verifiedAt": "2026-12-15"
           },
-          "unverified": true,
           "note": "Name über Landtags-Pressemitteilung und Haushaltsplan 2026/27 (finanzen.thueringen.de) bestätigt; Anschrift über Serviceportal thueringen.de-Treffer, Impressum bildung.thueringen.de per Captcha gesperrt. Postfach 90 04 63, 99107 Erfurt."
         },
         {

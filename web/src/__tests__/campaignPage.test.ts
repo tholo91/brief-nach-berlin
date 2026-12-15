@@ -19,7 +19,10 @@ jest.mock("@/lib/actions/reportCampaign", () => ({
 }));
 
 jest.mock("@/components/campaigns/CampaignHero", () => ({
-  CampaignHero: () => createElement("div", { "data-testid": "campaign-hero" }),
+  CampaignHero: ({ preview }: { preview: boolean }) => createElement("div", {
+    "data-testid": "campaign-hero",
+    "data-preview": preview,
+  }),
 }));
 jest.mock("@/components/campaigns/CampaignBackground", () => ({
   CampaignBackground: ({ children }: { children: React.ReactNode }) =>
@@ -27,6 +30,7 @@ jest.mock("@/components/campaigns/CampaignBackground", () => ({
 }));
 jest.mock("@/lib/campaigns/repository", () => ({
   getPublicCampaignBySlug: jest.fn(),
+  getPausedCampaignPreviewBySlug: jest.fn(),
   getActiveCampaignByCompactSlug: jest.fn(),
   getRecentActiveCampaigns: jest.fn(),
 }));
@@ -36,6 +40,7 @@ import CampaignNotFound from "@/app/(site)/kampagne/[slug]/not-found";
 import {
   getActiveCampaignByCompactSlug,
   getPublicCampaignBySlug,
+  getPausedCampaignPreviewBySlug,
   getRecentActiveCampaigns,
 } from "@/lib/campaigns/repository";
 import type { Campaign } from "@/lib/campaigns/schema";
@@ -71,6 +76,7 @@ describe("campaign page resolution", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(getPublicCampaignBySlug).mockResolvedValue(null);
+    jest.mocked(getPausedCampaignPreviewBySlug).mockResolvedValue(null);
     jest.mocked(getActiveCampaignByCompactSlug).mockResolvedValue(null);
   });
 
@@ -109,6 +115,7 @@ describe("campaign page end state", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(getPublicCampaignBySlug).mockResolvedValue(null);
+    jest.mocked(getPausedCampaignPreviewBySlug).mockResolvedValue(null);
     jest.mocked(getActiveCampaignByCompactSlug).mockResolvedValue(null);
     jest.mocked(getRecentActiveCampaigns).mockResolvedValue([]);
   });
@@ -140,6 +147,23 @@ describe("campaign page end state", () => {
 
     expect(markup).toContain("campaign-hero");
     expect(metadata.robots).toEqual({ index: false, follow: false });
+  });
+
+  it("zeigt pausierte Betreiberentwürfe als Vorschau ohne Indexierung", async () => {
+    jest.mocked(getPausedCampaignPreviewBySlug).mockResolvedValue({
+      ...campaign,
+      status: "paused",
+      moderationStatus: "pending",
+      targetLevel: "Land",
+      landRecipient: "bildung",
+    });
+    const params = Promise.resolve({ slug: campaign.slug });
+    const markup = renderToStaticMarkup(await CampaignPage({ params }));
+    const metadata = await generateMetadata({ params });
+
+    expect(markup).toContain('data-preview="true"');
+    expect(metadata.robots).toEqual({ index: false, follow: false });
+    expect(getPausedCampaignPreviewBySlug).toHaveBeenCalledWith(campaign.slug);
   });
 
   it("keeps active campaigns indexable", async () => {

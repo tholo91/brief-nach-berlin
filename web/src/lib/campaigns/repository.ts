@@ -7,6 +7,7 @@ import { DEFAULT_CAMPAIGN_MILESTONES, normalizeMilestones } from "./milestones";
 import { campaignIssueAlternativesSchema } from "./issueVariants";
 import {
   createCampaignSchema,
+  campaignLandRecipientSchema,
   compactCampaignSlug,
   isCampaignTargetLocked,
   parseCampaignPartyRule,
@@ -46,6 +47,7 @@ type CampaignRow = {
   moderation_categories: string[] | null;
   target_level: string | null;
   target_state: string | null;
+  land_recipient?: string | null;
   target_recipient: unknown;
   target_politician_ids: number[] | null;
   target_parties?: string[] | null;
@@ -83,6 +85,7 @@ type CampaignRevisionRow = {
   moderation_categories: string[] | null;
   target_level: string | null;
   target_state: string | null;
+  land_recipient?: string | null;
   target_recipient: unknown;
   target_politician_ids: number[] | null;
   created_at: string;
@@ -103,6 +106,7 @@ type CampaignUpdate = Partial<{
   moderation_categories: string[];
   target_level: string;
   target_state: string | null;
+  land_recipient?: string | null;
   target_recipient: unknown;
   target_politician_ids: number[];
   topic_categories: string[] | null;
@@ -198,6 +202,7 @@ function mapCampaign(row: CampaignRow): Campaign {
     moderationStatus: row.moderation_status,
     moderationCategories: row.moderation_categories ?? [],
     ...resolveCampaignTarget(row),
+    landRecipient: row.land_recipient == null ? null : campaignLandRecipientSchema.parse(row.land_recipient),
     targetPoliticianIds: row.target_politician_ids ?? [],
     ...parseCampaignPartyRule(row),
     topic: parseCampaignTopic(row),
@@ -235,6 +240,7 @@ function mapRevision(row: CampaignRevisionRow): CampaignRevision {
     moderationStatus: row.moderation_status,
     moderationCategories: row.moderation_categories ?? [],
     ...target,
+    landRecipient: row.land_recipient == null ? null : campaignLandRecipientSchema.parse(row.land_recipient),
     targetPoliticianIds: row.target_politician_ids ?? [],
     createdAt: row.created_at,
   };
@@ -247,11 +253,12 @@ function nullableText(value: string | null | undefined): string | null {
 
 function targetChanged(
   campaign: Campaign,
-  next: Pick<Campaign, "targetLevel" | "targetState" | "targetRecipient">
+  next: Pick<Campaign, "targetLevel" | "targetState" | "targetRecipient" | "landRecipient">
 ): boolean {
   return (
     campaign.targetLevel !== next.targetLevel ||
     campaign.targetState !== next.targetState ||
+    (campaign.landRecipient ?? null) !== (next.landRecipient ?? null) ||
     JSON.stringify(campaign.targetRecipient) !== JSON.stringify(next.targetRecipient)
   );
 }
@@ -273,6 +280,7 @@ function validateCampaignUpdate(
     moderationCategories: campaign.moderationCategories,
     targetLevel: input.targetLevel ?? campaign.targetLevel,
     targetState: input.targetState !== undefined ? input.targetState : campaign.targetState,
+    landRecipient: input.landRecipient !== undefined ? input.landRecipient : campaign.landRecipient,
     targetRecipient:
       input.targetRecipient !== undefined ? input.targetRecipient : campaign.targetRecipient,
     targetPoliticianIds:
@@ -357,6 +365,7 @@ export async function createCampaign(
       moderation_categories: parsed.moderationCategories,
       target_level: parsed.targetLevel,
       target_state: parsed.targetLevel === "Land" ? parsed.targetState : null,
+      ...(parsed.landRecipient ? { land_recipient: parsed.landRecipient } : {}),
       target_recipient: parsed.targetRecipient,
       target_politician_ids: parsed.targetPoliticianIds,
       ...(parsed.endsAt ? { ends_at: parsed.endsAt } : {}),
@@ -463,6 +472,28 @@ export async function getPublicCampaignBySlug(
 
   if (error) {
     throw new CampaignRepositoryError(`Public campaign lookup failed: ${error.message}`);
+  }
+  return data ? mapCampaign(data as CampaignRow) : null;
+}
+
+/** Pausierte Entwürfe des Betreibers können gezeigt werden, ohne Briefe freizugeben. */
+export async function getPausedCampaignPreviewBySlug(
+  slug: string,
+  db?: RepositoryClient
+): Promise<Campaign | null> {
+  const { data, error } = await client(db)
+    .from("campaigns")
+    .select("*")
+    .eq("slug", slug)
+    .eq("status", "paused")
+    .eq("moderation_status", "pending")
+    .eq("created_by_founder", true)
+    .not("land_recipient", "is", null)
+    .is("activated_at", null)
+    .maybeSingle();
+
+  if (error) {
+    throw new CampaignRepositoryError(`Campaign preview lookup failed: ${error.message}`);
   }
   return data ? mapCampaign(data as CampaignRow) : null;
 }
@@ -603,6 +634,7 @@ export async function updateCampaignPublicFields(
   const nextTarget = {
     targetLevel: validated.targetLevel,
     targetState: validated.targetState,
+    landRecipient: validated.landRecipient,
     targetRecipient: validated.targetRecipient,
     targetPoliticianIds: validated.targetPoliticianIds,
   };
@@ -622,6 +654,7 @@ export async function updateCampaignPublicFields(
   if (parsed.logoPath !== undefined) patch.logo_path = nullableText(parsed.logoPath);
   if (parsed.targetLevel !== undefined) patch.target_level = parsed.targetLevel;
   if (parsed.targetState !== undefined) patch.target_state = parsed.targetState;
+  if (parsed.landRecipient !== undefined) patch.land_recipient = parsed.landRecipient;
   if (parsed.targetRecipient !== undefined) patch.target_recipient = parsed.targetRecipient;
   if (parsed.targetPoliticianIds !== undefined) {
     patch.target_politician_ids = parsed.targetPoliticianIds;
@@ -658,6 +691,7 @@ export async function saveAwaitingApprovalCampaignEdits(
   if (parsed.logoPath !== undefined) patch.logo_path = nullableText(parsed.logoPath);
   if (parsed.targetLevel !== undefined) patch.target_level = parsed.targetLevel;
   if (parsed.targetState !== undefined) patch.target_state = parsed.targetState;
+  if (parsed.landRecipient !== undefined) patch.land_recipient = parsed.landRecipient;
   if (parsed.targetRecipient !== undefined) patch.target_recipient = parsed.targetRecipient;
   if (parsed.targetPoliticianIds !== undefined) {
     patch.target_politician_ids = parsed.targetPoliticianIds;
@@ -713,6 +747,7 @@ async function createCampaignRevisionFromCampaign(
       moderation_categories: campaign.moderationCategories,
       target_level: campaign.targetLevel,
       target_state: campaign.targetState,
+      ...(campaign.landRecipient ? { land_recipient: campaign.landRecipient } : {}),
       target_recipient: campaign.targetRecipient,
       target_politician_ids: campaign.targetPoliticianIds,
     })
@@ -753,6 +788,9 @@ export async function publishCampaignEdits(
   assertNotEnded(campaign, "edit");
   const parsed = updateCampaignPublicFieldsSchema.parse(input);
   const issueText = parsed.issueText ?? campaign.issueText;
+  const moderationStatus = campaign.status === "paused" && campaign.moderationStatus === "pending"
+    ? "pending"
+    : "approved";
   const next = {
     title: parsed.title ?? campaign.title,
     issueText,
@@ -785,6 +823,7 @@ export async function publishCampaignEdits(
     targetLevel: parsed.targetLevel ?? campaign.targetLevel,
     targetState:
       parsed.targetState !== undefined ? parsed.targetState : campaign.targetState,
+    landRecipient: parsed.landRecipient !== undefined ? parsed.landRecipient : campaign.landRecipient,
     targetRecipient:
       parsed.targetRecipient !== undefined
         ? parsed.targetRecipient
@@ -804,10 +843,11 @@ export async function publishCampaignEdits(
     creatorName: next.creatorName,
     externalUrl: next.externalUrl,
     logoPath: next.logoPath,
-    moderationStatus: "approved",
+    moderationStatus,
     moderationCategories,
     targetLevel: next.targetLevel,
     targetState: next.targetState,
+    landRecipient: next.landRecipient,
     targetRecipient: next.targetRecipient,
     targetPoliticianIds: next.targetPoliticianIds,
   });
@@ -824,10 +864,11 @@ export async function publishCampaignEdits(
       description: next.description,
       creator_name: next.creatorName,
       external_url: next.externalUrl,
-      moderation_status: "approved",
+      moderation_status: moderationStatus,
       moderation_categories: moderationCategories,
       target_level: next.targetLevel,
       target_state: next.targetState,
+      ...(next.landRecipient ? { land_recipient: next.landRecipient } : {}),
       target_recipient: next.targetRecipient,
       target_politician_ids: next.targetPoliticianIds,
     })
@@ -852,10 +893,11 @@ export async function publishCampaignEdits(
       creator_name: next.creatorName,
       external_url: next.externalUrl,
       logo_path: next.logoPath,
-      moderation_status: "approved",
+      moderation_status: moderationStatus,
       moderation_categories: moderationCategories,
       target_level: next.targetLevel,
       target_state: next.targetState,
+      ...(parsed.landRecipient !== undefined ? { land_recipient: next.landRecipient } : {}),
       target_recipient: next.targetRecipient,
       target_politician_ids: next.targetPoliticianIds,
       last_published_revision_id: revision.id,

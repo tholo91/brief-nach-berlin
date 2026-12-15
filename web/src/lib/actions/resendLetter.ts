@@ -54,11 +54,8 @@ export async function resendLetterAction(
       return { error: "validation", message: "Ungültige Eingabe." };
     }
     const normalizedSelection: RecipientSelection = parsedSelection.data;
-    // Klassen-Link: PLZ und Klasse kommen aus dem Token; Fachminister:innen nur für Jugend.
+    // Klassen-Link: PLZ und Klasse kommen aus dem Token.
     lockWizardToClassToken(data);
-    if (normalizedSelection.kind === "landesminister" && !isYouthAudience(data)) {
-      return { error: "validation", message: "Ungültige Eingabe." };
-    }
     const parsedProof = generationProofSchema.safeParse(generationProof);
     if (!parsedProof.success) {
       return { error: "validation", message: "Ungültige Eingabe." };
@@ -151,6 +148,7 @@ export async function resendLetterAction(
       ? resolveRecipientSelection(data.plz, normalizedSelection, {
           allowedPoliticianIds: campaignRule.allowedPoliticianIds,
           campaignSlug: campaign.slug,
+          ...(campaign.landRecipient ? { campaignLandTarget: campaign } : {}),
           campaignFixedRecipient: campaignFixedRecipient ?? campaignRule.backupRecipient,
         })
       : resolveRecipientSelection(data.plz, normalizedSelection);

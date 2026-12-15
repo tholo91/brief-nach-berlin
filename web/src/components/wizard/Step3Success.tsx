@@ -191,6 +191,10 @@ export function Step3Success({
   // teilen sich den Step; Kommune zeigt genau eine Verwaltungs-Karte.
   // Sachsen-Anhalt hat seit 08.12.2026 einen AfD-Ministerpräsidenten. Kampagnen
   // starten dort bei den Landtagsabgeordneten statt bei der Regierungsspitze.
+  const campaignLandRecipient =
+    result && "disambiguationNeeded" in result && result.disambiguationNeeded
+      ? result.levelRouting?.campaignLandRecipient
+      : undefined;
   const landtagFirst =
     Boolean(wizardData.campaign) &&
     optionalLandRecipients.length > 0 &&
@@ -315,15 +319,19 @@ export function Step3Success({
   const [showMoreCampaignPoliticians, setShowMoreCampaignPoliticians] = useState(false);
   // Kommune: die einzige Rathaus-Karte ist vorausgewählt (ein Klick weniger)
   const [rathausSelected, setRathausSelected] = useState<boolean>(() => Boolean(rathaus));
-  // Jugend ohne Klassenlink: Fachminister:in der Landesliste, vorausgewählt und zuerst gezeigt.
-  const landesminister = useMemo(
-    () =>
-      recipients.find((r): r is LandesministerRecipient => r.kind === "landesminister") ?? null,
+  const landMinisters = useMemo(
+    () => recipients.filter((r): r is LandesministerRecipient => r.kind === "landesminister"),
     [recipients]
   );
-  const [ministerSelected, setMinisterSelected] = useState<boolean>(() => Boolean(landesminister));
+  const youthMinister = result && "disambiguationNeeded" in result && result.disambiguationNeeded
+    ? result.levelRouting?.youthMinister
+    : undefined;
+  const [selectedRessort, setSelectedRessort] = useState<LandesministerRecipient["ressort"] | null>(
+    () => youthMinister?.ressort ?? null
+  );
+  const landesminister = landMinisters.find((minister) => minister.ressort === selectedRessort);
   const [landesregierungSelected, setLandesregierungSelected] = useState<boolean>(
-    () => Boolean(landesregierung) && !landesminister && !landtagFirst
+    () => Boolean(landesregierung) && !youthMinister && !landtagFirst
   );
   const [landAddressee, setLandAddressee] = useState<"institution" | "head">(
     () => (headPreselected ? "head" : "institution")
@@ -460,7 +468,7 @@ export function Step3Success({
     setMdbLaterSelected(false);
     setRathausSelected(false);
     setLandesregierungSelected(false);
-    setMinisterSelected(false);
+    setSelectedRessort(null);
     setBundeskanzlerSelected(false);
     requestAnimationFrame(() => {
       const reduce =
@@ -576,10 +584,11 @@ export function Step3Success({
   // ID (LOCK-5), Abgeordnete gehen mit kind + Abgeordnetenwatch-ID raus.
   const currentSelection = useMemo<RecipientSelection | null>(() => {
     // Schulmodus: feste Auswahl vom Server; der Server leitet sie bei der Prüfung ohnehin selbst ab.
+    if (campaignLandRecipient) return campaignLandRecipient.selection;
     if (schoolRecipient) return schoolRecipient.selection;
     if (campaignFixedRecipient && campaignFixedSelected) return { kind: "campaign_fixed" };
     if (campaignBackupRecipient && campaignBackupSelected) return { kind: "campaign_fixed" };
-    if (landesminister && ministerSelected) {
+    if (landesminister) {
       return { kind: "landesminister", ressort: landesminister.ressort };
     }
     if (bundeskanzler && bundeskanzlerSelected) return { kind: "bundeskanzler" };
@@ -594,7 +603,7 @@ export function Step3Success({
       return { kind: selectedPolitician.kind, selectedPoliticianId: selectedPolitician.id };
     }
     return null;
-  }, [bundeskanzler, bundeskanzlerSelected, campaignBackupRecipient, campaignBackupSelected, campaignFixedRecipient, campaignFixedSelected, governmentHead, landAddressee, landesminister, ministerSelected, landesregierung, landesregierungSelected, mdbLaterSelected, rathaus, rathausSelected, schoolRecipient, selectedPolitician]);
+  }, [bundeskanzler, bundeskanzlerSelected, campaignBackupRecipient, campaignBackupSelected, campaignFixedRecipient, campaignFixedSelected, campaignLandRecipient, governmentHead, landAddressee, landesminister, landesregierung, landesregierungSelected, mdbLaterSelected, rathaus, rathausSelected, schoolRecipient, selectedPolitician]);
 
   // Group the disambiguation cards by Wahlkreis. sortedPoliticians is already
   // Direkt-first, so insertion order puts the group holding the pre-selected
@@ -1412,7 +1421,6 @@ export function Step3Success({
     const selectedPoliticianParty = selectedPolitician
       ? formatPartyShort(selectedPolitician.party).replace(/^Die Linke$/, "die Linke")
       : "";
-    const ministerView = landesminister ? describeSchoolRecipient(landesminister) : { addressLines: [] as string[], badge: undefined as string | undefined };
     if (schoolRecipient) {
       return (
         <div className="mx-auto max-w-xl">
@@ -1461,14 +1469,19 @@ export function Step3Success({
         </div>
       );
     }
+    const campaignLandView = campaignLandRecipient
+      ? describeSchoolRecipient(campaignLandRecipient.recipient)
+      : null;
     const selectedPoliticianLabel =
-      mdbLaterSelected
+      campaignLandView
+        ? campaignLandView.name
+        : mdbLaterSelected
         ? pc.later
         : campaignFixedRecipient && campaignFixedSelected
         ? campaignFixedRecipient.label
         : campaignBackupRecipient && campaignBackupSelected
         ? campaignBackupRecipient.personName ?? campaignBackupRecipient.label
-        : landesminister && ministerSelected
+        : landesminister
         ? landesminister.label
         : bundeskanzler && bundeskanzlerSelected
         ? bundeskanzler.label
@@ -1491,7 +1504,9 @@ export function Step3Success({
     const isKommune = selectedLevel === "Kommune" && rathaus !== null;
     const isLand = selectedLevel === "Land";
     const isFixed = selectedLevel === "Fixed" && campaignFixedRecipient !== null;
-    const selectionTitle = isFixed
+    const selectionTitle = campaignLandView
+      ? fill(pc.fixedTitle, { name: campaignLandView.name })
+      : isFixed
       ? fill(pc.fixedTitle, { name: campaignFixedRecipient.label })
       : campaignBackupRecipient && campaignBackupSelected
       ? fill(pc.toTitle, { name: campaignBackupRecipient.personName ?? campaignBackupRecipient.label })
@@ -1502,7 +1517,7 @@ export function Step3Success({
       : isLand
         ? showLandPersonPicker
           ? pc.chooseTitle
-          : landesminister && ministerSelected
+          : landesminister
           ? fill(pc.toTitle, { name: landesminister.label })
           : landesregierung
             ? landAddressee === "head" && governmentHead
@@ -1514,7 +1529,7 @@ export function Step3Success({
         : !hasNoLocalMdb && sortedPoliticians.length > 1
           ? fill(pc.manyTitle, { count: sortedPoliticians.length, plz: wizardData.plz })
           : pc.whoTitle;
-    const introCopy = isFixed
+    const introCopy = campaignLandRecipient || isFixed
       ? pc.introFixed
       : campaignBackupRecipient
       ? pc.campaignBackupHint
@@ -1558,8 +1573,8 @@ export function Step3Success({
       setMdbLaterSelected(false);
       setCampaignSearch("");
       setCampaignPartyFilters([]);
-      setLandesregierungSelected(!landesminister);
-      setMinisterSelected(Boolean(landesminister));
+      setLandesregierungSelected(!youthMinister);
+      setSelectedRessort(youthMinister?.ressort ?? null);
       setLandAddressee(headPreselected ? "head" : "institution");
     };
 
@@ -1680,6 +1695,19 @@ export function Step3Success({
             disambiguation step doesn't turn into an endless scroll. All cards
             stay one logical radiogroup; a flat index keeps arrow-key nav working
             across groups. */}
+        {campaignLandView && (
+          <div className="mt-6 rounded-lg border-2 border-waldgruen bg-waldgruen/10 p-4">
+            <p className="font-body text-xs font-semibold uppercase text-waldgruen-dark">{pc.fixedBadge}</p>
+            <address className="mt-2 font-body text-sm not-italic text-warmgrau">
+              {campaignLandView.office && (
+                <span className="block">{campaignLandView.office}</span>
+              )}
+              {campaignLandView.addressLines.map((line) => (
+                <span key={line} className="block">{line}</span>
+              ))}
+            </address>
+          </div>
+        )}
         {isFixed && campaignFixedRecipient && (
           <div role="radiogroup" aria-label={pc.chooseRecipientAria} className="mt-6">
             <FixedRecipientCard
@@ -1782,52 +1810,42 @@ export function Step3Success({
           </div>
         )}
 
-        {isLand && landesminister && (
-          <div role="radiogroup" aria-label={pc.chooseMinisterAria} className="mt-6">
-            <div
-              role="radio"
-              aria-checked={ministerSelected}
-              tabIndex={0}
-              onClick={() => {
-                setMinisterSelected(true);
-                setLandesregierungSelected(false);
-                setSelectedPoliticianId(null);
-                setMdbLaterSelected(false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setMinisterSelected(true);
-                  setLandesregierungSelected(false);
-                  setSelectedPoliticianId(null);
-                  setMdbLaterSelected(false);
-                }
-              }}
-              className={[
-                "w-full cursor-pointer rounded-lg border-2 p-4 text-left transition-colors",
-                ministerSelected
-                  ? "border-waldgruen bg-waldgruen/10"
-                  : "border-waldgruen/20 bg-creme hover:border-waldgruen/40",
-              ].join(" ")}
-            >
-              {ministerView.badge && (
-                <span className="mb-1.5 inline-block rounded bg-waldgruen/15 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-waldgruen-dark">
-                  {ministerView.badge}
-                </span>
-              )}
-              <p className="font-body text-base font-semibold text-warmgrau">{landesminister.label}</p>
-              <p className="mt-1 font-body text-sm leading-relaxed text-warmgrau">
-                {landesminister.officeName}
-                {ministerView.addressLines
-                  .filter((line) => line !== landesminister.officeName)
-                  .map((line) => (
-                    <span key={line} className="block">{line}</span>
-                  ))}
-              </p>
-              <p className="mt-3 font-body text-sm leading-relaxed text-warmgrau/80">
-                {fill(pc.ministerLead, { state: landesminister.bundeslandName })}
-              </p>
-            </div>
+        {isLand && landMinisters.length > 0 && (
+          <div role="radiogroup" aria-label={pc.chooseMinisterAria} className="mt-6 grid gap-3">
+            {landMinisters.map((minister) => {
+              const view = describeSchoolRecipient(minister);
+              const selected = selectedRessort === minister.ressort;
+              return (
+                <button
+                  key={minister.ressort}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => {
+                    setSelectedRessort(minister.ressort);
+                    setLandesregierungSelected(false);
+                    setSelectedPoliticianId(null);
+                    setMdbLaterSelected(false);
+                  }}
+                  className={`w-full rounded-lg border-2 p-4 text-left transition-colors ${
+                    selected ? "border-waldgruen bg-waldgruen/10" : "border-waldgruen/20 bg-creme hover:border-waldgruen/40"
+                  }`}
+                >
+                  {view.badge && (
+                    <span className="mb-1.5 inline-block rounded bg-waldgruen/15 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-waldgruen-dark">
+                      {view.badge}
+                    </span>
+                  )}
+                  <span className="block font-body text-base font-semibold text-warmgrau">{minister.label}</span>
+                  <span className="mt-1 block font-body text-sm leading-relaxed text-warmgrau">
+                    {minister.officeName}
+                    {view.addressLines.filter((line) => line !== minister.officeName).map((line) => (
+                      <span key={line} className="block">{line}</span>
+                    ))}
+                  </span>
+                </button>
+              );
+            })}
           </div>
         )}
 
@@ -1839,7 +1857,7 @@ export function Step3Success({
               tabIndex={0}
               onClick={() => {
                 setLandesregierungSelected(true);
-                setMinisterSelected(false);
+                setSelectedRessort(null);
                 setLandAddressee("institution");
                 setSelectedPoliticianId(null);
                 setMdbLaterSelected(false);
@@ -1848,7 +1866,7 @@ export function Step3Success({
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   setLandesregierungSelected(true);
-                setMinisterSelected(false);
+                setSelectedRessort(null);
                   setLandAddressee("institution");
                   setSelectedPoliticianId(null);
                   setMdbLaterSelected(false);
@@ -1903,7 +1921,7 @@ export function Step3Success({
                 tabIndex={0}
                 onClick={() => {
                   setLandesregierungSelected(true);
-                setMinisterSelected(false);
+                setSelectedRessort(null);
                   setLandAddressee("head");
                   setSelectedPoliticianId(null);
                   setMdbLaterSelected(false);
@@ -1912,7 +1930,7 @@ export function Step3Success({
                   if (e.key === "Enter" || e.key === " ") {
                     e.preventDefault();
                     setLandesregierungSelected(true);
-                setMinisterSelected(false);
+                setSelectedRessort(null);
                     setLandAddressee("head");
                     setSelectedPoliticianId(null);
                     setMdbLaterSelected(false);
@@ -1952,7 +1970,7 @@ export function Step3Success({
                   setShowLandPersonPicker(true);
                   setShowAlternativePicker(true);
                   setLandesregierungSelected(false);
-                  setMinisterSelected(false);
+                  setSelectedRessort(null);
                   setSelectedPoliticianId(null);
                   setMdbLaterSelected(false);
                 }}
@@ -2275,7 +2293,7 @@ export function Step3Success({
                     setAlternativePolitician(null);
                     setRathausSelected(false);
                     setLandesregierungSelected(false);
-    setMinisterSelected(false);
+    setSelectedRessort(null);
                     setBundeskanzlerSelected(false);
                   }}
                   className={[

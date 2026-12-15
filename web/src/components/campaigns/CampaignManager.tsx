@@ -47,6 +47,7 @@ import {
 } from "@/lib/campaigns/milestones";
 import {
   BUNDESLAND_NAMES,
+  CAMPAIGN_LAND_RECIPIENT_LABELS,
   compactCampaignSlug,
   isCampaignTargetLocked,
   type Campaign,
@@ -133,6 +134,7 @@ export function CampaignManager({
     campaign.targetPoliticianIds.length > 0
   );
   const [targetLevel, setTargetLevel] = useState<CampaignTargetLevel>(campaign.targetLevel);
+  const [landRecipient, setLandRecipient] = useState<string>(campaign.landRecipient ?? "");
   const [targetState, setTargetState] = useState(campaign.targetState ?? "");
   const [fixedRecipient, setFixedRecipient] = useState({
     organizationName: campaign.targetRecipient?.organizationName ?? "",
@@ -588,10 +590,19 @@ export function CampaignManager({
                   <option value="">Alle Bundesländer</option>
                   {Object.entries(BUNDESLAND_NAMES).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
                 </select>
+                <label className="font-typewriter text-sm font-bold text-waldgruen-dark" htmlFor="managerLandRecipient">Empfänger:in</label>
+                <select id="managerLandRecipient" name="landRecipient" value={landRecipient}
+                  onChange={(event) => setLandRecipient(event.target.value)} disabled={isBusy}
+                  className="rounded-md border border-warmgrau/20 bg-surface px-4 py-3 font-body text-base outline-none focus:border-waldgruen">
+                  <option value="">Auswahl im Brief erlauben</option>
+                  {Object.entries(CAMPAIGN_LAND_RECIPIENT_LABELS).map(([key, name]) => (
+                    <option key={key} value={key}>{name}</option>
+                  ))}
+                </select>
               </div>
             ) : (
             <p className="rounded-md border border-warmgrau/15 bg-surface/55 px-4 py-3 font-body text-sm leading-relaxed text-warmgrau/70">
-              Diese Landeskampagne richtet sich weiterhin an die institutionelle Landesregierung. Eine konkrete MdB-Auswahl ist hier nicht aktiv.
+              {campaign.landRecipient ? CAMPAIGN_LAND_RECIPIENT_LABELS[campaign.landRecipient] : "Landesregierung oder Senat"}
             </p>
             )
           ) : canEditTarget ? (

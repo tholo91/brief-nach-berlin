@@ -164,6 +164,15 @@ export function isReservedCampaignSlug(slug: string): boolean {
 export const campaignStatusSchema = z.enum(CAMPAIGN_STATUSES);
 export const campaignTargetLevelSchema = z.enum(CAMPAIGN_TARGET_LEVELS);
 export const campaignTargetStateSchema = z.enum(BUNDESLAND_KEYS);
+export const campaignLandRecipientSchema = z.enum(["institution", "head", "inneres", "bildung"]);
+export type CampaignLandRecipient = z.infer<typeof campaignLandRecipientSchema>;
+
+export const CAMPAIGN_LAND_RECIPIENT_LABELS: Record<CampaignLandRecipient, string> = {
+  institution: "Landesregierung oder Senat",
+  head: "Regierungschef:in",
+  inneres: "Innenminister:in",
+  bildung: "Bildungsminister:in",
+};
 export const campaignTargetPoliticianIdsSchema = z
   .array(z.number().int().positive())
   .refine((ids) => new Set(ids).size === ids.length, "Eine Person darf nur einmal ausgewählt werden.")
@@ -220,6 +229,7 @@ export const createCampaignSchema = campaignPublicFieldsSchema
     moderationCategories: z.array(z.string().trim().min(1).max(80)).max(20).default([]),
     targetLevel: campaignTargetLevelSchema.default("Bund"),
     targetState: campaignTargetStateSchema.nullable().default(null),
+    landRecipient: campaignLandRecipientSchema.nullable().default(null),
     targetRecipient: campaignFixedRecipientSchema.nullable().default(null),
     targetPoliticianIds: campaignTargetPoliticianIdsSchema,
     endsAt: z.string().datetime().nullable().default(null),
@@ -231,6 +241,13 @@ export const createCampaignSchema = campaignPublicFieldsSchema
         code: z.ZodIssueCode.custom,
         path: ["targetState"],
         message: "Ein Bundesland ist nur bei Landeskampagnen erlaubt.",
+      });
+    }
+    if (value.landRecipient && value.targetLevel !== "Land") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["landRecipient"],
+        message: "Diese Empfängerauswahl ist nur bei Landeskampagnen erlaubt.",
       });
     }
     if (value.targetPoliticianIds.length > 0 && value.targetLevel !== "Bund") {
@@ -262,6 +279,7 @@ export const updateCampaignPublicFieldsSchema = campaignPublicFieldsSchema
   .extend({
     targetLevel: campaignTargetLevelSchema.optional(),
     targetState: campaignTargetStateSchema.nullable().optional(),
+    landRecipient: campaignLandRecipientSchema.nullable().optional(),
     targetRecipient: campaignFixedRecipientSchema.nullable().optional(),
     targetPoliticianIds: campaignTargetPoliticianIdsSchema.optional(),
     issueTextAlternatives: campaignIssueAlternativesSchema.optional(),
@@ -295,6 +313,7 @@ export type Campaign = {
   moderationCategories: string[];
   targetLevel: CampaignTargetLevel;
   targetState: BundeslandKey | null;
+  landRecipient?: CampaignLandRecipient | null;
   targetRecipient: CampaignFixedRecipient | null;
   targetPoliticianIds: number[];
   /** Nur Bund: Parteien, deren MdBs infrage kommen (exakte Politician.party-Strings). */
@@ -384,6 +403,7 @@ export type CampaignRevision = {
   moderationCategories: string[];
   targetLevel: CampaignTargetLevel;
   targetState: BundeslandKey | null;
+  landRecipient?: CampaignLandRecipient | null;
   targetRecipient: CampaignFixedRecipient | null;
   targetPoliticianIds: number[];
   createdAt: string;

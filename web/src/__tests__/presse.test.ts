@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { LiveFigures } from "@/components/presse/LiveFigures";
+import { LiveFigures, LiveFiguresNotes } from "@/components/presse/LiveFigures";
 import { GrowthLine } from "@/components/internalStats/GrowthLine";
 import { LeadQuoteRing } from "@/components/internalStats/LeadQuoteRing";
 import { pressGrowthPoints } from "@/lib/presse/growth";
@@ -54,13 +54,15 @@ function data(overrides: Partial<PublicPressData> = {}): PublicPressData {
   };
 }
 
-const html = (d: PublicPressData | null) => renderToStaticMarkup(createElement(LiveFigures, { data: d }));
+const html = (d: PublicPressData | null) =>
+  renderToStaticMarkup(createElement(LiveFigures, { data: d })) +
+  renderToStaticMarkup(createElement(LiveFiguresNotes, { data: d }));
 
 describe("LiveFigures", () => {
   it("zeigt drei Zahlen mit Basis, Stand und Selbstauskunft", () => {
     const out = html(data());
     expect(out).toContain("12.345");
-    expect(out).toContain("Briefentwürfe insgesamt");
+    expect(out).toContain("Briefentwürfe, gezählt seit Mitte Mai 2026");
     expect(out).toContain("81 %");
     expect(out).toContain("34 von 42 Antworten");
     expect(out).toContain("2.200 von 6.100 Antworten");

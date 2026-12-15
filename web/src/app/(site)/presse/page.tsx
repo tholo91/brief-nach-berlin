@@ -2,23 +2,17 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { APP_URL, FOUNDER_NAME, FOUNDER_HOMEPAGE, FOUNDER_LINKEDIN, DEFAULT_OG_IMAGES } from "@/lib/config";
-import { getLetterCount } from "@/lib/counter";
-import { formatNumber } from "@/lib/formatNumber";
-import { Prose } from "@/components/editorial/Prose";
 import { FAQAccordion } from "@/components/FAQAccordion";
-import { PullQuote } from "@/components/editorial/PullQuote";
 import { PressContactButton } from "@/components/PressContactButton";
-import { LiveFigures } from "@/components/presse/LiveFigures";
+import { LiveFigures, LiveFiguresNotes } from "@/components/presse/LiveFigures";
 import { getPublicPressFigures } from "@/lib/internalStats/publicTeaser";
 import {
   DATA_MAIL_BODY,
   DATA_MAIL_SUBJECT,
-  DATA_SENTENCE,
   INTERVIEW_MAIL_BODY,
   INTERVIEW_MAIL_SUBJECT,
   RICCI_TEXT,
   RICCI_TITLE,
-  TOPICS,
   WHO_I_AM,
 } from "@/lib/presse/content";
 
@@ -62,6 +56,25 @@ function GlobeIcon({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+function MailIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m3 7 9 6 9-6" />
+    </svg>
+  );
+}
+
+function DownloadIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={className}>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="m7 10 5 5 5-5" />
+      <path d="M12 15V3" />
+    </svg>
+  );
+}
+
 const PUBLISHED = "2026-06-24";
 const TITLE = "Presse | Brief-nach-Berlin";
 const DESCRIPTION =
@@ -87,13 +100,15 @@ export const metadata: Metadata = {
 };
 
 // Aktuelle Berichterstattung (dpa-Meldung vom 24. Juni 2026 und Pickups)
-const coverage = [
+const coverage: { outlet: string; href: string; short?: string; featured?: boolean; internal?: boolean }[] = [
   {
     outlet: "Süddeutsche Zeitung",
+    featured: true,
     href: "https://www.sueddeutsche.de/politik/schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik-dpa.urn-newsml-dpa-com-20090101-260624-930-272418",
   },
   {
     outlet: "Handelsblatt",
+    featured: true,
     href: "https://www.handelsblatt.com/politik/deutschland/schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik/100235368.html",
   },
   {
@@ -102,6 +117,7 @@ const coverage = [
   },
   {
     outlet: "Stern",
+    featured: true,
     href: "https://www.stern.de/politik/deutschland/schreiben-an-politiker--brief-nach-berlin---so-einfach-geht-der-kontakt-zur-politik-37592804.html",
   },
   {
@@ -110,6 +126,7 @@ const coverage = [
   },
   {
     outlet: "Welt",
+    featured: true,
     href: "https://www.welt.de/newsticker/dpa_nt/infoline_nt/Politik__Inland_/article6a3b4a3abee7c015a23d8f2f/brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik.html",
   },
   {
@@ -126,6 +143,7 @@ const coverage = [
   },
   {
     outlet: "Zeit Online",
+    featured: true,
     href: "https://www.zeit.de/news/2026-06/24/brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik",
   },
   {
@@ -143,6 +161,8 @@ const coverage = [
   },
   {
     outlet: "Deutschlandfunk Kultur (Sarah Bosetti)",
+    short: "Deutschlandfunk Kultur",
+    featured: true,
     href: "https://www.deutschlandfunkkultur.de/der-tag-mit-sarah-bosetti-konstruktiv-aktiv-werden-100.html",
   },
   {
@@ -158,7 +178,7 @@ const coverage = [
 const faqs = [
   {
     q: "Was ist Brief-nach-Berlin?",
-    a: "Brief-nach-Berlin hilft Bürgerinnen und Bürgern, aus ein paar Sätzen Frust einen formellen, persönlichen Brief an die für ihr Anliegen zuständige Abgeordnete oder den zuständigen Abgeordneten zu machen. Anliegen beschreiben, Postleitzahl eingeben, Briefentwurf erhalten. Der Brief wird dann von Hand geschrieben und selbst verschickt. Die Idee dahinter: Handgeschriebene Briefe werden im Bundestag tatsächlich gelesen und besprochen, anders als E-Mails oder Petitionen.",
+    a: "Brief-nach-Berlin hilft Bürgerinnen und Bürgern, aus ein paar Sätzen Frust einen formellen, persönlichen Brief an die für ihr Anliegen zuständige Abgeordnete oder den zuständigen Abgeordneten zu machen. Anliegen beschreiben, Postleitzahl eingeben, Briefentwurf erhalten. Der Brief wird dann von Hand geschrieben und selbst verschickt. Die Idee dahinter: Handgeschriebene Briefe werden in den Büros der Abgeordneten tatsächlich gelesen und besprochen, während E-Mails und Petitionen meist mit Textbausteinen sortiert werden.",
   },
   {
     q: "Was kostet die Nutzung, und braucht man ein Konto?",
@@ -205,9 +225,31 @@ const articleJsonLd = {
   inLanguage: "de-DE",
 };
 
+// Eine Schrift, drei Größen unterhalb des Kopfs: Überschrift, Fließtext, Hinweis.
+const H2 = "font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-5";
+const BODY = "font-body text-lg text-warmgrau leading-relaxed text-pretty";
+const LINK =
+  "text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen";
+const OUTLET = "text-warmgrau/70 hover:text-waldgruen-dark transition-colors";
+const ICON_LINK = "inline-flex items-center gap-2 font-body text-base text-waldgruen-dark hover:text-waldgruen transition-colors";
+
+function OutletLink({ item, className }: { item: (typeof coverage)[number]; className: string }) {
+  const label = item.short ?? item.outlet;
+  return item.internal ? (
+    <Link href={item.href} className={className}>
+      {label}
+    </Link>
+  ) : (
+    <a href={item.href} target="_blank" rel="noopener noreferrer" className={className}>
+      {label}
+    </a>
+  );
+}
+
 export default async function PressePage() {
-  const [letterCount, pressData] = await Promise.all([getLetterCount(), getPublicPressFigures()]);
-  const formattedLetterCount = formatNumber(letterCount);
+  const pressData = await getPublicPressFigures();
+  const featured = coverage.filter((c) => c.featured);
+  const more = coverage.filter((c) => !c.featured);
 
   return (
     <div className="min-h-screen bg-creme px-6 py-20">
@@ -228,363 +270,157 @@ export default async function PressePage() {
           &larr; Zurück
         </Link>
 
-        <p className="font-typewriter text-sm font-bold tracking-widest uppercase text-waldgruen/60 mb-3">
-          Für Medien
-        </p>
-        <h1 className="font-body text-3xl md:text-5xl font-bold text-waldgruen-dark tracking-tight mb-6 text-balance">
-          Presse
-        </h1>
-        <p className="font-body text-lg md:text-xl text-warmgrau leading-relaxed mb-12 text-pretty">
-          Brief-nach-Berlin macht aus ein paar Sätzen einen formellen Brief an
-          die zuständige Abgeordnete oder den zuständigen Abgeordneten. Hier
-          finden Sie den Pressekontakt,
-          Hintergrund zum Projekt und die aktuelle Berichterstattung. Für
-          Rückfragen, Interviews oder Bildmaterial schreiben Sie mir gern.
-        </p>
-
-        {/* Pressekontakt — ganz oben, prominent */}
-        <div className="mb-16 p-8 border-2 border-waldgruen/20 bg-creme/50 rounded-sm">
+        <header className="mb-16">
           <p className="font-typewriter text-sm font-bold tracking-widest uppercase text-waldgruen/60 mb-3">
-            Pressekontakt
+            Für Medien
           </p>
-          <p className="font-body text-lg text-waldgruen-dark mb-2">
-            {FOUNDER_NAME}, Gründer von Brief-nach-Berlin
-          </p>
-          <p className="font-body text-base text-warmgrau mb-6">
-            Ich antworte Medienanfragen in der Regel am selben oder am nächsten
-            Werktag.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <PressContactButton />
-            <a
-              href="#wer-dahinter-steht"
-              className="text-center font-body font-bold text-waldgruen-dark border-2 border-waldgruen-dark/30 hover:border-waldgruen-dark hover:bg-waldgruen/5 px-6 py-3 rounded-sm transition-colors"
-            >
-              Wer dahintersteht
-            </a>
-          </div>
-          <Link
-            href="/stats"
-            className="mt-5 inline-block font-body text-base text-waldgruen-dark underline underline-offset-4 decoration-waldgruen/40 hover:decoration-waldgruen-dark"
-          >
-            Aktuelle Zahlen zu Briefen und Themen &rarr;
-          </Link>
-        </div>
-
-
-        {/* Wer ich bin (führt den früheren Abschnitt „Wer dahinter steht“ mit zusammen) */}
-        <section id="wer-dahinter-steht" aria-labelledby="wer-ich-bin" className="mb-16 scroll-mt-24">
-          <h2 id="wer-ich-bin" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-6">
-            Wer ich bin
-          </h2>
-          <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-            <figure className="shrink-0">
-              <Image
-                src="/images/thomas-portrait.webp"
-                alt="Porträt von Thomas Lorenz"
-                width={400}
-                height={360}
-                sizes="(min-width: 640px) 192px, 60vw"
-                className="h-auto w-48 rounded-sm"
-              />
-              <figcaption className="mt-2 font-body text-sm text-warmgrau/70">
-                {FOUNDER_NAME}, Bremen
-              </figcaption>
-            </figure>
-            <div>
-              <p className="font-body text-lg md:text-xl text-warmgrau leading-relaxed text-pretty">{WHO_I_AM}</p>
-              <p className="font-body text-base text-warmgrau/80 leading-relaxed mt-4">
-                Das Projekt ist kostenlos und bleibt kostenlos. Es ist Open Source und steht keiner Partei und
-                keiner Organisation nahe. Mehr zur Person, zum Quellcode und zu weiteren Projekten:
-              </p>
-            </div>
-          </div>
-          <PullQuote decorative attribution="Thomas Lorenz im Weser-Kurier">
-            Ich wollte ein niedrigschwelliges Angebot schaffen, damit es eine
-            Ausrede weniger gibt, nicht politisch aktiv zu werden.
-          </PullQuote>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <a
-              href={FOUNDER_HOMEPAGE}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Website: thomas-lorenz.eu"
-              className="inline-flex items-center gap-2 rounded-full border border-waldgruen/20 px-4 py-2 font-body text-sm text-waldgruen-dark hover:border-waldgruen/50 hover:bg-waldgruen/5 active:translate-y-px transition-colors"
-            >
-              <GlobeIcon className="w-4 h-4 text-waldgruen" />
-              thomas-lorenz.eu
-            </a>
-            <a
-              href={FOUNDER_LINKEDIN}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="LinkedIn-Profil von Thomas Lorenz"
-              className="inline-flex items-center gap-2 rounded-full border border-waldgruen/20 px-4 py-2 font-body text-sm text-waldgruen-dark hover:border-waldgruen/50 hover:bg-waldgruen/5 active:translate-y-px transition-colors"
-            >
-              <LinkedInIcon className="w-4 h-4 text-waldgruen" />
-              LinkedIn
-            </a>
-            <a
-              href={REPO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Quellcode auf GitHub (Open Source)"
-              className="inline-flex items-center gap-2 rounded-full border border-waldgruen/20 px-4 py-2 font-body text-sm text-waldgruen-dark hover:border-waldgruen/50 hover:bg-waldgruen/5 active:translate-y-px transition-colors"
-            >
-              <GitHubIcon className="w-4 h-4 text-waldgruen" />
-              Open Source
-            </a>
-          </div>
-        </section>
-
-        <LiveFigures data={pressData} />
-
-        <section aria-labelledby="beispiel-ricci" className="mb-16">
-          <h2 id="beispiel-ricci" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-6">
-            {RICCI_TITLE}
-          </h2>
-          <p className="font-body text-lg text-warmgrau leading-relaxed text-pretty">{RICCI_TEXT}</p>
-          <div className="mt-6 flex items-center gap-4">
-            <figure className="shrink-0">
-              <Image
-                src="/images/erste-nutzerin-brief-nach-berlin.webp"
-                alt="Illustration: Meine Mutter mit einem handgeschriebenen Brief in ihrer Wohnung in Duisburg-Homberg, während eine Mitarbeiterin aus dem Bundestagsbüro zu Besuch kommt."
-                width={1376}
-                height={768}
-                sizes="144px"
-                className="h-auto w-36 rounded-sm"
-              />
-              <figcaption className="mt-1 font-body text-xs text-warmgrau/60">Illustration</figcaption>
-            </figure>
-            <Link
-              href="/brief-schreiben-wirkt"
-              className="font-body text-base text-waldgruen-dark underline underline-offset-4 decoration-waldgruen/40 hover:decoration-waldgruen-dark"
-            >
-              Die ganze Geschichte &rarr;
-            </Link>
-          </div>
-        </section>
-
-        <section aria-labelledby="themen" className="mb-16">
-          <h2 id="themen" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-6">
-            Worüber ich spreche
-          </h2>
-          <ul className="space-y-4 mb-8">
-            {TOPICS.map((topic) => (
-              <li key={topic.title} className="font-body text-lg text-warmgrau leading-snug">
-                <strong className="font-bold text-waldgruen-dark">{topic.title}</strong> {topic.text}
-              </li>
-            ))}
-          </ul>
-          <div className="sm:max-w-xs">
-            <PressContactButton subject={INTERVIEW_MAIL_SUBJECT} body={INTERVIEW_MAIL_BODY} label="Interview anfragen" />
-          </div>
-        </section>
-
-        <section aria-labelledby="pressemappe" className="mb-16">
-          <h2 id="pressemappe" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-3">
-            Presse-PDF
-          </h2>
-          <p className="font-body text-base text-warmgrau/80 mb-5">
-            Zahlen, Geschichte, Themen und Kontakt auf einer Seite, mit denselben Werten wie oben.
-          </p>
-          <a
-            href="/presse/pressemappe.pdf"
-            className="inline-block font-body font-bold text-waldgruen-dark border-2 border-waldgruen-dark/30 hover:border-waldgruen-dark hover:bg-waldgruen/5 px-6 py-3 rounded-sm transition-colors"
-          >
-            Pressemappe als PDF (1 Seite) &darr;
-          </a>
-        </section>
-
-        <section aria-labelledby="forschung" className="mb-16">
-          <h2 id="forschung" className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-3">
-            Daten für Recherche oder Forschung
-          </h2>
-          <p className="font-body text-lg text-warmgrau leading-relaxed mb-5">{DATA_SENTENCE}</p>
-          <div className="sm:max-w-xs">
-            <PressContactButton subject={DATA_MAIL_SUBJECT} body={DATA_MAIL_BODY} label="Daten anfragen" />
-          </div>
-        </section>
-
-        <Prose>
-          <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
-            Aktuelle Berichterstattung
-          </h2>
-          <p>
-            Brief-nach-Berlin wurde in überregionalen und lokalen Medien
-            aufgegriffen, unter anderem über eine Meldung der Deutschen
-            Presse-Agentur (dpa) vom 24. Juni 2026 sowie in Podcasts und
-            Newslettern. Eine Auswahl:
-          </p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 font-body">
-            {coverage.map((item, i) => (
-              <span key={item.href} className="inline-flex items-center gap-x-3">
-                {item.internal ? (
-                  <Link
-                    href={item.href}
-                    className="text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
-                  >
-                    {item.outlet}
-                  </Link>
-                ) : (
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
-                  >
-                    {item.outlet}
-                  </a>
-                )}
-                {i < coverage.length - 1 && (
-                  <span aria-hidden className="text-waldgruen/30 select-none">
-                    &middot;
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
-          <p>
-            <a
-              href={NEWS_SEARCH_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="font-typewriter text-sm font-bold tracking-wide text-waldgruen hover:text-waldgruen-dark transition-colors"
-            >
-              Weitere Berichterstattung &rarr;
-            </a>
-          </p>
-
-          <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
-            Über Brief-nach-Berlin
-          </h2>
-          <p>
-            Brief-nach-Berlin verwandelt eine konkrete Frustration in einen
-            persönlichen Brief an die richtige politische Adresse. Nutzerinnen
-            und Nutzer beschreiben ihr Anliegen in eigenen Worten, per Text oder
-            Sprache, geben ihre Postleitzahl ein und erhalten einen
-            Briefentwurf an die für sie zuständige Abgeordnete oder den
-            zuständigen Abgeordneten. Den Brief schreiben sie anschließend von
-            Hand ab und verschicken ihn selbst.
-          </p>
-          <p>
-            Der Ansatz beruht auf einer einfachen Beobachtung: Handgeschriebene
-            Briefe werden in den Büros der Abgeordneten tatsächlich gelesen und
-            besprochen, während E-Mails und Petitionen meist mit Textbausteinen
-            sortiert werden.
-          </p>
-
-          <div className="my-12 flex flex-wrap items-stretch gap-y-4 border-y border-waldgruen/15 py-7">
-            <div className="flex-1 min-w-[8rem] px-4 sm:px-6">
-              <p className="font-body text-4xl md:text-5xl font-bold text-waldgruen leading-none tabular-nums">
-                {formattedLetterCount}
-              </p>
-              <p className="font-body text-sm text-warmgrau/80 mt-2 leading-snug">
-                Briefe seit Mitte Mai 2026
-              </p>
-            </div>
-            <div className="flex-1 min-w-[8rem] px-4 sm:px-6 border-l border-waldgruen/15">
-              <p className="font-body text-4xl md:text-5xl font-bold text-waldgruen leading-none">
-                2 Min.
-              </p>
-              <p className="font-body text-sm text-warmgrau/80 mt-2 leading-snug">
-                vom Anliegen zum fertigen Brief
-              </p>
-            </div>
-            <div className="flex-1 min-w-[8rem] px-4 sm:px-6 border-l border-waldgruen/15">
-              <p className="font-body text-4xl md:text-5xl font-bold text-waldgruen leading-none">
-                0 &euro;
-              </p>
-              <p className="font-body text-sm text-warmgrau/80 mt-2 leading-snug">
-                kostenlos, ohne Konto
-              </p>
-            </div>
-          </div>
-
-          <figure className="my-12 -mx-2 sm:mx-0">
+          <h1 className="font-body text-3xl md:text-5xl font-bold text-waldgruen-dark tracking-tight mb-6 text-balance">
+            Presse
+          </h1>
+          <figure className="-mx-2 sm:mx-0 mb-8">
             <Image
               src="/images/img-presse-zeitung.webp"
               alt="Ghibli-artige Illustration: Eine gefaltete Zeitung liegt auf einer Fußmatte vor einer Haustür, auf der Titelseite die Schlagzeile Brief nach Berlin mit dem Reichstag."
               width={1029}
               height={693}
+              priority
               sizes="(min-width: 768px) 42rem, 100vw"
               className="w-full h-auto rounded-2xl shadow-sm"
             />
-            <figcaption className="mt-2 font-handwriting text-sm md:text-base text-warmgrau/60 leading-snug text-center">
-              Wenn das eigene Projekt zur Schlagzeile wird.
-            </figcaption>
           </figure>
+          <p className={`${BODY} md:text-xl mb-4`}>
+            Brief-nach-Berlin macht aus ein paar Sätzen einen formellen Brief an die zuständige
+            Abgeordnete oder den zuständigen Abgeordneten. Für Rückfragen, Interviews oder
+            Bildmaterial schreiben Sie mir gern.
+          </p>
+          <p className="font-body text-base text-warmgrau/80 mb-6">
+            {FOUNDER_NAME}, Gründer. Ich antworte meist am selben oder am nächsten Werktag.
+          </p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <PressContactButton icon={<MailIcon className="w-5 h-5" />} />
+            <a
+              href="/presse/pressemappe.pdf"
+              className="inline-flex items-center justify-center gap-2 font-body font-bold text-waldgruen-dark border-2 border-waldgruen-dark/30 hover:border-waldgruen-dark hover:bg-waldgruen/5 px-6 py-3 rounded-sm transition-colors"
+            >
+              <DownloadIcon className="w-5 h-5" />
+              Pressemappe (PDF)
+            </a>
+          </div>
+        </header>
 
-          <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
+        <section aria-labelledby="beispiel-ricci" className="mb-16">
+          <h2 id="beispiel-ricci" className={H2}>
+            {RICCI_TITLE}
+          </h2>
+          <p className={BODY}>{RICCI_TEXT}</p>
+        </section>
+
+        <section aria-labelledby="berichterstattung" className="mb-16">
+          <h2 id="berichterstattung" className={H2}>
+            Berichterstattung
+          </h2>
+          {/* Alle Namen ruhig in Grau; der Rest klappt inline ohne JavaScript auf. */}
+          <ul className="group/medien flex flex-wrap gap-x-5 gap-y-2 font-body text-lg">
+            {featured.map((item) => (
+              <li key={item.href}>
+                <OutletLink item={item} className={OUTLET} />
+              </li>
+            ))}
+            {more.map((item) => (
+              <li key={item.href} className="hidden group-has-[:checked]/medien:list-item">
+                <OutletLink item={item} className={OUTLET} />
+              </li>
+            ))}
+            <li className="hidden group-has-[:checked]/medien:list-item">
+              <a href={NEWS_SEARCH_URL} target="_blank" rel="noopener noreferrer" className={OUTLET}>
+                mehr bei Google News
+              </a>
+            </li>
+            <li className="group-has-[:checked]/medien:hidden">
+              <input type="checkbox" id="weitere-beitraege" className="peer sr-only" />
+              <label
+                htmlFor="weitere-beitraege"
+                className="cursor-pointer text-base text-waldgruen-dark underline underline-offset-4 decoration-waldgruen/30 hover:decoration-waldgruen peer-focus-visible:outline-2 peer-focus-visible:outline-waldgruen"
+              >
+                {more.length} weitere Beiträge anzeigen
+              </label>
+            </li>
+          </ul>
+        </section>
+
+        <LiveFigures data={pressData} />
+
+        <section
+          id="wer-dahinter-steht"
+          aria-labelledby="wer-ich-bin"
+          className="mb-16 scroll-mt-24 border-2 border-waldgruen/20 rounded-sm p-6 md:p-8"
+        >
+          <h2 id="wer-ich-bin" className={H2}>
+            Wer ich bin
+          </h2>
+          <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+            <Image
+              src="/images/thomas-portrait.webp"
+              alt="Porträt von Thomas Lorenz"
+              width={400}
+              height={360}
+              sizes="(min-width: 640px) 192px, 60vw"
+              className="h-auto w-48 shrink-0 rounded-sm"
+            />
+            <div>
+              <p className={BODY}>{WHO_I_AM}</p>
+              <p className={`${BODY} mt-4`}>
+                Das Projekt ist kostenlos, Open Source und steht keiner Partei und keiner
+                Organisation nahe.
+              </p>
+            </div>
+          </div>
+          <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+            <a href={FOUNDER_HOMEPAGE} target="_blank" rel="noopener noreferrer" className={ICON_LINK}>
+              <GlobeIcon className="w-4 h-4" />
+              thomas-lorenz.eu
+            </a>
+            <a href={FOUNDER_LINKEDIN} target="_blank" rel="noopener noreferrer" className={ICON_LINK}>
+              <LinkedInIcon className="w-4 h-4" />
+              LinkedIn
+            </a>
+            <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className={ICON_LINK}>
+              <GitHubIcon className="w-4 h-4" />
+              Open Source
+            </a>
+          </div>
+          <div className="mt-6 border-t border-waldgruen/15 pt-5 flex flex-wrap gap-x-6 gap-y-2">
+            <PressContactButton
+              variant="link"
+              subject={INTERVIEW_MAIL_SUBJECT}
+              body={INTERVIEW_MAIL_BODY}
+              label="Interview anfragen"
+              icon={<MailIcon className="w-4 h-4" />}
+            />
+            <PressContactButton
+              variant="link"
+              subject={DATA_MAIL_SUBJECT}
+              body={DATA_MAIL_BODY}
+              label="Gruppendaten anfragen"
+              icon={<MailIcon className="w-4 h-4" />}
+            />
+          </div>
+        </section>
+
+        <section aria-labelledby="faq" className="mb-16">
+          <h2 id="faq" className={H2}>
             Häufige Fragen
           </h2>
           <FAQAccordion items={faqs} />
-        </Prose>
+        </section>
 
-        <div className="mt-16 p-8 border-2 border-waldgruen/20 bg-creme/50 rounded-sm">
-          <p className="font-typewriter text-sm font-bold tracking-widest uppercase text-waldgruen/60 mb-3">
-            Brief-nach-Berlin selbst ausprobieren
-          </p>
-          <p className="font-body text-lg text-waldgruen-dark mb-6">
-            Beschreiben Sie ein Anliegen in ein paar Sätzen, geben Sie eine
-            Postleitzahl ein, und Sie sehen, wie der fertige Briefentwurf
-            aussieht. Kostenlos, ohne Konto, in unter zwei Minuten.
-          </p>
-          <Link
-            href="/"
-            className="inline-block font-body font-bold text-creme bg-waldgruen-dark hover:bg-waldgruen px-6 py-3 rounded-sm transition-colors"
-          >
-            Brief schreiben &rarr;
-          </Link>
-        </div>
+        <p className="font-body text-base text-warmgrau/80 leading-relaxed mb-8">
+          Mehr Hintergrund: <Link href="/warum" className={LINK}>wie es dazu kam</Link>,{" "}
+          <Link href="/handschriftliche-briefe-wirkung" className={LINK}>Studien zur Wirkung handgeschriebener Briefe</Link>{" "}
+          und <Link href="/ngo-briefkampagne" className={LINK}>Briefkampagnen für NGOs</Link>.
+        </p>
 
-        <div className="mt-16 border-t border-warmgrau/10 pt-8">
-          <p className="font-typewriter text-sm font-bold tracking-widest uppercase text-waldgruen/60 mb-4">
-            Weiterlesen
-          </p>
-          <ul className="space-y-3">
-            <li>
-              <Link
-                href="/lohnt-sich-brief-an-politiker"
-                className="font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
-              >
-                Lohnt es sich, einem Politiker zu schreiben?
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/handschriftliche-briefe-wirkung"
-                className="font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
-              >
-                Studien zur Wirkung handschriftlicher Briefe
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/ki-transparenz"
-                className="font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
-              >
-                Wie Brief-nach-Berlin KI einsetzt
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/warum"
-                className="font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
-              >
-                Die Geschichte hinter Brief-nach-Berlin
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/ngo-briefkampagne"
-                className="font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
-              >
-                Briefkampagnen für NGOs
-              </Link>
-            </li>
-          </ul>
-        </div>
+        <LiveFiguresNotes data={pressData} />
       </div>
     </div>
   );

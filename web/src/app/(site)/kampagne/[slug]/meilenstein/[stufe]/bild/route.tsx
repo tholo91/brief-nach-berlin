@@ -109,7 +109,7 @@ export async function GET(request: Request, { params }: RouteContext) {
   const countSize = longTitle ? 170 : 200;
   const [loaded, logo] = await Promise.all([
     loadAssets(),
-    download ? loadCampaignLogoPng(logoPath, { size: PILL_LOGO * 2, fit: "cover" }) : null,
+    download ? loadCampaignLogoPng(logoPath, { size: PILL_LOGO * 2, fit: "contain" }) : null,
   ]);
 
   const headers: Record<string, string> = { ...CACHE_HEADERS };

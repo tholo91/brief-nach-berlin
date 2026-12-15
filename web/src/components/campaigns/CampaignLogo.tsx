@@ -3,7 +3,7 @@ import { campaignLogoPublicUrl } from "@/lib/campaigns/logo";
 type CampaignLogoProps = {
   logoPath: string | null;
   name: string;
-  size?: "xs" | "chip" | "sm" | "md" | "lg";
+  size?: "xs" | "chip" | "wizard" | "sm" | "md" | "lg";
   src?: string | null;
 };
 
@@ -18,35 +18,36 @@ const sizeClasses = {
     fallback: "text-[10px]",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "cover",
   },
   chip: {
     container: "h-8 w-8",
     fallback: "text-xs",
     image: "rounded-full",
     fallbackShape: "rounded-full",
-    backgroundSize: "cover",
+  },
+  wizard: {
+    container: "h-11 w-11",
+    fallback: "text-base",
+    image: roundImage,
+    fallbackShape: roundFallback,
   },
   sm: {
     container: "h-12 w-12",
     fallback: "text-lg",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "cover",
   },
   md: {
     container: "h-14 w-14",
     fallback: "text-xl",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "cover",
   },
   lg: {
     container: "h-16 w-16 sm:h-20 sm:w-20",
     fallback: "text-2xl sm:text-3xl",
     image: roundImage,
     fallbackShape: roundFallback,
-    backgroundSize: "cover",
   },
 } as const;
 
@@ -70,7 +71,8 @@ export function CampaignLogo({
           backgroundImage: `url(${logoUrl})`,
           backgroundPosition: "center",
           backgroundRepeat: "no-repeat",
-          backgroundSize: classes.backgroundSize,
+          backgroundSize: "contain",
+          backgroundOrigin: "border-box",
         }}
       />
     );

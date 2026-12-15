@@ -221,7 +221,7 @@ describe("campaign milestone image route", () => {
     const download = await render("mehr-busse", "500", "?download=1");
     expect(loadCampaignLogoPng).toHaveBeenCalledWith("mehr-busse/logo.webp", {
       size: 96,
-      fit: "cover",
+      fit: "contain",
     });
     expect(download.markup).toContain("data:image/png;base64,TE9HTw==");
   });

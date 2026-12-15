@@ -38,6 +38,23 @@ describe("loadCampaignLogoPng", () => {
     expect(await sharp(png).metadata()).toMatchObject({ format: "png", width: 96, height: 96 });
   });
 
+  it("keeps wide logos centered inside a transparent square", async () => {
+    const webp = await sharp({
+      create: { width: 400, height: 200, channels: 3, background: "#C1121F" },
+    })
+      .webp()
+      .toBuffer();
+    global.fetch = jest.fn().mockResolvedValue(new Response(new Uint8Array(webp))) as typeof fetch;
+
+    const result = await loadCampaignLogoPng("slug/logo.webp", { size: 96, fit: "contain" });
+    const png = Buffer.from(result!.split(",")[1], "base64");
+    const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+
+    expect(info).toMatchObject({ width: 96, height: 96 });
+    expect(data[3]).toBe(0);
+    expect(data[(48 * info.width + 48) * 4 + 3]).toBe(255);
+  });
+
   it("returns null without a logo path or when the fetch fails", async () => {
     global.fetch = jest.fn().mockResolvedValue(new Response(null, { status: 404 })) as typeof fetch;
 

@@ -16,7 +16,6 @@ import type { Recipient } from "@/lib/lookup/rathausRecipient";
 import type { Step1Data } from "@/lib/validation/wizardSchemas";
 import { submitWizardAction } from "@/lib/actions/submitWizard";
 import { prefetchRoutingAction } from "@/lib/actions/prefetchRouting";
-import { campaignLogoPublicUrl } from "@/lib/campaigns/logo";
 import {
   peekHandoff,
   clearHandoff,
@@ -34,6 +33,7 @@ import {
   shouldShowHint,
 } from "@/lib/repeatLetterHint";
 import { bundRecipientsForCampaign } from "@/lib/campaign-recipient-picker";
+import { CampaignLogo } from "@/components/campaigns/CampaignLogo";
 import { Step1Form } from "./Step1Form";
 import { StepPreferences, type StepPreferencesData } from "./StepPreferences";
 import { Step2Issue } from "./Step2Issue";
@@ -587,14 +587,6 @@ export function WizardShell() {
       actionResult.disambiguationNeeded &&
       actionResult.campaignRestrictedNoLocalMatch
   );
-  const campaignLogoUrl = campaignLogoPublicUrl(campaignContext?.logoPath);
-  const campaignInitial = (
-    campaignContext?.creatorName ||
-    campaignContext?.title ||
-    "K"
-  )
-    .charAt(0)
-    .toUpperCase();
 
   useEffect(() => {
     if (!hasMountedRef.current) {
@@ -668,26 +660,11 @@ export function WizardShell() {
 
       {campaignContext && step !== 3 && (
         <div className="mb-6 flex items-center gap-3 rounded-lg border border-waldgruen/15 bg-waldgruen/5 px-4 py-3 font-body text-sm leading-relaxed text-warmgrau/75">
-          {campaignLogoUrl ? (
-            <div
-              role="img"
-              aria-label={`Logo von ${campaignContext.creatorName ?? campaignContext.title}`}
-              className="h-11 w-11 shrink-0 rounded-full border border-waldgruen/15 bg-surface shadow-sm"
-              style={{
-                backgroundImage: `url(${campaignLogoUrl})`,
-                backgroundPosition: "center",
-                backgroundRepeat: "no-repeat",
-                backgroundSize: "cover",
-              }}
-            />
-          ) : (
-            <div
-              aria-hidden="true"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-waldgruen/15 bg-surface font-typewriter text-base font-bold text-waldgruen-dark shadow-sm"
-            >
-              {campaignInitial}
-            </div>
-          )}
+          <CampaignLogo
+            logoPath={campaignContext.logoPath ?? null}
+            name={campaignContext.creatorName || campaignContext.title || "Kampagne"}
+            size="wizard"
+          />
           <div className="min-w-0">
             <p className="font-typewriter text-[11px] font-bold uppercase tracking-widest text-waldgruen/60">
               Kampagne

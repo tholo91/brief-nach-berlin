@@ -15,6 +15,7 @@ export interface Politician {
   abgeordnetenwatchUrl: string | null;  // Public profile URL on abgeordnetenwatch.de
   committees?: string[]; // Committee labels for current legislature, fetched at build time
   bundeslandKey?: string; // ISO 3166-2:DE letter code ("NW", "BY", ...); set for Landtag entries
+  sex?: "m" | "f" | "d" | null; // Public Abgeordnetenwatch value; Bundestag cache only
 }
 
 export interface PoliticiansCache {

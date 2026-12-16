@@ -4,6 +4,7 @@ import { useState, useTransition, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
+import { FOUNDER_PHOTO } from "@/lib/config";
 import { SentTab, SurveyChoice } from "@/components/feedback/SurveyChoice";
 import { InteractiveStars } from "./InteractiveStars";
 import { PrivacyDisclosure } from "./PrivacyDisclosure";
@@ -317,7 +318,7 @@ export function FeedbackForm({
 
         <div className="flex items-start gap-3 mt-4 pt-4 border-t border-warmgrau/10">
           <Image
-            src="/images/thomas-portrait.webp"
+            src={FOUNDER_PHOTO.src}
             alt="Thomas, Gründer von Brief-nach-Berlin"
             width={44}
             height={44}

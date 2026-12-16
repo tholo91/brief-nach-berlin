@@ -86,6 +86,14 @@ brief-nach-berlin.de
 
 // Founder credit (footer of email + success page)
 export const FOUNDER_NAME = "Thomas Lorenz" as const;
+// Ein Foto von Thomas für alle Stellen. cutoutSrc ist dasselbe Foto freigestellt
+// (transparenter Hintergrund) für Karten und Mails mit farbigem Grund.
+export const FOUNDER_PHOTO = {
+  src: "/images/thomas-avatar.jpg",
+  cutoutSrc: "/images/thomas-avatar-cutout.png",
+  width: 360,
+  height: 360,
+} as const;
 // Backwards-compatible name for existing user-facing mail links. The public
 // contact address belongs to the project, not to Thomas's private inbox.
 export const FOUNDER_EMAIL = BRIEF_EMAIL;

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition, type ReactNode, type RefObject } from "react";
 import Image from "next/image";
+import { FOUNDER_PHOTO } from "@/lib/config";
 import Link from "next/link";
 import { deleteDataAction, type DeleteDataResult } from "@/lib/actions/deleteData";
 import { BRIEF_EMAIL } from "@/lib/contact";
@@ -38,7 +39,7 @@ function PersonalLine() {
   return (
     <div className="mt-8 pt-6 border-t border-waldgruen/10 flex items-center gap-3 text-left">
       <Image
-        src="/images/thomas-avatar.jpg"
+        src={FOUNDER_PHOTO.src}
         alt=""
         width={40}
         height={40}

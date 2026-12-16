@@ -7,6 +7,7 @@ import {
   DONATION_PATH,
   FOUNDER_FEEDBACK_URL,
   FOUNDER_LINKEDIN,
+  FOUNDER_PHOTO,
 } from "@/lib/config";
 import { Figure } from "@/components/editorial/Figure";
 import { Prose } from "@/components/editorial/Prose";
@@ -140,10 +141,10 @@ export default function WarumPage() {
           <div className="not-prose flex flex-col sm:flex-row gap-6 items-start sm:items-center my-6">
             <div className="shrink-0">
               <Image
-                src="/images/thomas-portrait.webp"
+                src={FOUNDER_PHOTO.src}
                 alt="Thomas Lorenz, der hinter Brief-nach-Berlin steht"
-                width={400}
-                height={360}
+                width={FOUNDER_PHOTO.width}
+                height={FOUNDER_PHOTO.height}
                 className="w-[200px] h-auto rounded-2xl border-4 border-creme shadow-lg shadow-waldgruen/20"
               />
             </div>

@@ -133,6 +133,12 @@ Der Nutzer durchläuft auf der Landing Page und im Produkt vier Phasen:
 
 Gilt für alle KI-generierten Illustrationen. Fertige Prompts liegen in `prompts/<bereich>/image/`; neue Prompts dort ablegen und von einem bestehenden ableiten, damit der Stil konsistent bleibt.
 
+**Leitprompt für neue Bildprompts:**
+
+> Hand-painted watercolor and gouache illustration inspired by Kazuo Oga and Studio Ghibli, combined with the warm, storybook charm of “Briefe von Felix”. Very subtle, realistic solarpunk touch with natural greenery and warm sunlight. Grounded, calm, authentic mood, soft shadows, delicate linework, no text, no watermarks.
+
+Diesen Leitprompt mit den konkreten Motiv-, Format- und Kompositionsvorgaben kombinieren. Bestehende Szenenregeln in diesem Abschnitt bleiben maßgeblich; insbesondere Solarpunk dezent halten und keine lesbare Schrift erzeugen.
+
 **Stil:**
 - Studio-Ghibli-Hintergrundkunst (Kazuo Oga): handgemalt, sichtbare Pinselstriche, Aquarell für Himmel und Ferne, Gouache für Mittelgrund
 - Ein idealisiertes, grünes Berlin: Reichstag-Kuppel, Fernsehturm, Windräder, Altbau mit Dachbegrünung und Solarpanels, Fahrräder statt Autos

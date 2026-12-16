@@ -83,7 +83,7 @@ export default async function SpendenPage() {
             <Image
               src={SUPPORT_CONTENT.founder.portraitPath}
               alt={`${SUPPORT_CONTENT.founder.name}, Gründer von Brief-nach-Berlin`}
-              width={400}
+              width={360}
               height={360}
               sizes="160px"
               className="h-auto w-full rounded-2xl border-4 border-creme object-cover shadow-lg shadow-waldgruen/20"

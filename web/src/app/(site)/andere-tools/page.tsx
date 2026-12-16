@@ -3,11 +3,11 @@ import Image from "next/image";
 import { Figure } from "@/components/editorial/Figure";
 import { Prose } from "@/components/editorial/Prose";
 import type { Metadata } from "next";
-import { APP_URL, FOUNDER_LINKEDIN, FOUNDER_FEEDBACK_URL, DEFAULT_OG_IMAGES } from "@/lib/config";
+import { APP_URL, FOUNDER_LINKEDIN, FOUNDER_FEEDBACK_URL, DEFAULT_OG_IMAGES, FOUNDER_PHOTO } from "@/lib/config";
 
 const TITLE = "Andere Tools für mehr Demokratie";
 const DESCRIPTION =
-  "LiebeMdB, Change.org, WeAct, innn.it, openPetition, Abgeordnetenwatch: Wo Brief-nach-Berlin sich abgrenzt und wo die anderen Tools die bessere Wahl sind. Ein ehrlicher Überblick.";
+  "Bundestag im O-Ton, Change.org, WeAct, innn.it, openPetition und Abgeordnetenwatch: Demokratie-Tools im Überblick und wann sie helfen.";
 const URL_PATH = "/andere-tools";
 const PUBLISHED = "2026-05-20";
 
@@ -73,14 +73,6 @@ const categories: Category[] = [
       "Tools, die dich dabei unterstützen, persönlich an einzelne Politikerinnen und Politiker zu schreiben. Hier ist Brief-nach-Berlin selbst zu Hause.",
     tools: [
       {
-        name: "LiebeMdB.org",
-        url: "https://liebemdb.org",
-        what: "Hilft dir, eine E-Mail oder einen Brief an deine Bundestagsabgeordneten zu formulieren, ähnlich wie Brief-nach-Berlin.",
-        good: "Wenn du schon weißt, was du sagen willst, und das Tool direkt zur Formulierung nutzt. Ein guter Begleiter, wenn du regelmäßig an Abgeordnete schreibst.",
-        different:
-          "Brief-nach-Berlin denkt strikt vom analogen Briefkasten her: handgeschrieben, abgeschickt, ein Adressat, eine konkrete Bitte. Das ist absichtlich aufwändiger und genau deshalb landet so ein Brief mit höherer Wahrscheinlichkeit auf dem Schreibtisch und nicht im Spam-Ordner. Außerdem führt dich das Projekt vom diffusen Frust bis zum fertigen Brief, auch wenn du noch keine klare Forderung hast.",
-      },
-      {
         name: "Nexus Politics",
         url: "https://nexuspolitics.org",
         what: "Eine digitale Dialogplattform aus München (TUM-Startup, EXIST-gefördert), auf der Bürger:innen Anliegen einreichen, an Umfragen teilnehmen und nachvollziehen können, wie Politiker:innen darauf reagieren. Für Bürger:innen kostenlos, Mandatsträger:innen zahlen für ihren Zugang.",
@@ -134,8 +126,16 @@ const categories: Category[] = [
     id: "transparenz",
     label: "Transparenz, Daten und Recherche",
     intro:
-      "Die Infrastruktur dahinter: Plattformen, die offene Daten über Abgeordnete und politische Prozesse bereitstellen. Ohne sie könnten Tools wie Brief-nach-Berlin gar nicht existieren.",
+      "Tools, die Debatten, politische Akteure und öffentliche Informationen zugänglicher machen.",
     tools: [
+      {
+        name: "Bundestag im O-Ton",
+        url: "https://www.bundestag-im-o-ton.de/",
+        what: "Fasst Bundestagssitzungen knapp zusammen. Du kannst Sitzungen nach Datum ansehen oder nach Themen suchen. Die Zusammenfassungen und Kurztitel werden mit KI erstellt und können Fehler enthalten.",
+        good: "Wenn du schnell verstehen möchtest, welche Themen im Bundestag besprochen wurden, ohne ein ganzes Plenarprotokoll zu lesen.",
+        different:
+          "Die Gründerin betreibt das Projekt ehrenamtlich und leistet damit wichtige Arbeit: Bundestagsdebatten werden leichter zugänglich. Brief-nach-Berlin setzt an einem anderen Punkt an und hilft dir, selbst mit einem Brief politisch aktiv zu werden.",
+      },
       {
         name: "Abgeordnetenwatch.de",
         url: "https://www.abgeordnetenwatch.de",
@@ -144,7 +144,7 @@ const categories: Category[] = [
         different:
           "Abgeordnetenwatch ist keine Konkurrenz, sondern Fundament. Brief-nach-Berlin nutzt die offenen Daten von Abgeordnetenwatch, um aus deiner Postleitzahl die richtige Ansprechperson im Bundestag zu ermitteln. Ohne die jahrelange Arbeit dieses Vereins gäbe es Brief-nach-Berlin nicht.",
         extra:
-          "Die Datenqualität von Abgeordnetenwatch ist in Deutschland einzigartig: CC0-lizenziert, sauber gepflegt, mit klarer API. Wer wissen will, wie politische Transparenz technisch aussehen kann, sollte sich das Projekt anschauen. Wir verlinken bei jedem generierten Brief direkt auf das Abgeordnetenwatch-Profil der jeweiligen Person, damit du nachschauen kannst, mit wem du es zu tun hast.",
+          "Die Daten von Abgeordnetenwatch stehen unter CC0-Lizenz und sind über eine API verfügbar. Wer wissen will, wie politische Transparenz technisch aussehen kann, sollte sich das Projekt anschauen. Ich verlinke bei jedem generierten Brief direkt auf das Profil der jeweiligen Person. So kannst du nachschauen, mit wem du es zu tun hast.",
       },
       {
         name: "FragDenStaat.de",
@@ -259,9 +259,9 @@ export default function AndereToolsPage() {
           </h2>
 
           <Figure
-            src="/images/img-drei-briefe.webp"
+            src="/images/andere-tools-schreibtisch.webp"
             width={280}
-            height={188}
+            height={210}
             side="left"
             rotate="right"
           />
@@ -269,10 +269,8 @@ export default function AndereToolsPage() {
           <p>
             Ich sehe Brief-nach-Berlin nicht als Konkurrenz zu anderen
             Demokratie-Tools, sondern als einen weiteren Hebel im selben
-            Werkzeugkasten. Je nach Anliegen ist mal das eine, mal das andere
-            das richtige Werkzeug. Wer in Deutschland und in Europa
-            demokratische Strukturen am Leben halten will, sollte mehrere
-            dieser Tools kennen und nutzen.
+            Werkzeugkasten. Je nach Anliegen passt ein anderes Werkzeug.
+            Hier stelle ich Initiativen vor, die ich hilfreich finde.
           </p>
           <p>
             Deshalb hier ein ehrlicher Überblick, was die anderen tun, wo sie
@@ -362,16 +360,16 @@ export default function AndereToolsPage() {
             Briefkasten.
           </p>
           <p>
-            Genau das ist nicht die größte Hebelwirkung, aber es ist die
-            niedrigste Einstiegshürde in eine politische Handlung mit deinem
-            Namen drauf. Und es ist der Kanal, der im Bundestag tatsächlich
-            gelesen und im Wahlkreisbüro besprochen wird, gerade weil so wenige
-            Menschen ihn nutzen.
+            Genau das ist nicht die größte Hebelwirkung, aber es ist eine
+            niedrige Einstiegshürde in eine politische Handlung mit deinem
+            Namen drauf. Ein Brief ermöglicht eine persönliche Ansprache.
+            Wie ein einzelner Brief im jeweiligen Büro behandelt wird, lässt
+            sich nicht pauschal sagen.
           </p>
           <p>
             Wenn du also schon bei WeAct unterzeichnest, ein Volksbegehren bei
-            innn.it mitträgst, Fragen über Abgeordnetenwatch stellst und
-            LiebeMdB für deine Lieblings-Themen nutzt: super. Ein zusätzlicher
+            innn.it mitträgst, Fragen über Abgeordnetenwatch stellst oder
+            Bundestag im O-Ton nutzt: super. Ein zusätzlicher
             handgeschriebener Brief zu einem Anliegen, das dich persönlich
             betrifft, ist trotzdem etwas, das diese Kanäle nicht ersetzen
             können.
@@ -408,10 +406,10 @@ export default function AndereToolsPage() {
             <div className="flex flex-col sm:flex-row gap-5 items-start sm:items-center mb-4">
               <div className="shrink-0">
                 <Image
-                  src="/images/thomas-portrait.webp"
+                  src={FOUNDER_PHOTO.src}
                   alt="Thomas Lorenz, der hinter Brief-nach-Berlin steht"
-                  width={400}
-                  height={360}
+                  width={FOUNDER_PHOTO.width}
+                  height={FOUNDER_PHOTO.height}
                   className="w-[140px] h-auto rounded-2xl border-4 border-creme shadow-lg shadow-waldgruen/20"
                 />
               </div>

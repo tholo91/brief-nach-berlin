@@ -2,6 +2,7 @@ import {
   DONATION_PATH,
   DONATION_PROVIDER_URL,
   FOUNDER_NAME,
+  FOUNDER_PHOTO,
 } from "@/lib/config";
 
 export const SUPPORT_CONTENT = {
@@ -27,9 +28,10 @@ export const SUPPORT_CONTENT = {
   },
   founder: {
     name: FOUNDER_NAME,
-    portraitPath: "/images/thomas-portrait.webp",
-    avatarPath: "/images/thomas-avatar-cutout.png",
+    portraitPath: FOUNDER_PHOTO.src,
+    avatarPath: FOUNDER_PHOTO.cutoutSrc,
     // Avatar ohne Hintergrund (transparente PNG) für die Ecke der Spendenbox im Follow-up.
+    // Kleinere Version (240 px) desselben Fotos, spart Gewicht in der Mail.
     cutoutPath: "/images/thomas-cutout.png",
     text:
       "Ich bin Thomas und baue Brief-nach-Berlin seit Mai 2026 allein und ehrenamtlich. Meine Zeit schenke ich dem Projekt, die bekomme ich nicht zurück. Umso mehr freut es mich, dass andere mithelfen und ich die Kosten nicht allein tragen muss.",

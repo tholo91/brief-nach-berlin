@@ -145,6 +145,7 @@ function toPolitician(mandate: Record<string, unknown>): Politician | null {
     id?: number;
     label?: string;
     abgeordnetenwatch_url?: string;
+    sex?: "m" | "f" | "d" | null;
   };
   const electoralData = (mandate.electoral_data ?? {}) as {
     constituency?: { label?: string } | null;
@@ -176,7 +177,24 @@ function toPolitician(mandate: Record<string, unknown>): Politician | null {
     postalAddress: BUNDESTAG_ADDRESS,
     isDirect,
     abgeordnetenwatchUrl: politician.abgeordnetenwatch_url ?? null,
+    sex: politician.sex ?? null,
   };
+}
+
+/** Fetch public sex values via the API's mandate filter, keyed by politician ID. */
+async function fetchPoliticianSex(): Promise<Map<number, "m" | "f" | "d">> {
+  const result = new Map<number, "m" | "f" | "d">();
+  for (const sex of ["m", "f", "d"] as const) {
+    const filter = new URLSearchParams({ "politician[entity.sex]": sex }).toString();
+    const mandates = await fetchAllPages(
+      `candidacies-mandates?parliament_period=${BUNDESTAG_PERIOD}&type=mandate&current_on=now&${filter}`
+    );
+    for (const item of mandates as Array<Record<string, unknown>>) {
+      const politician = item.politician as { id?: number } | undefined;
+      if (politician?.id != null) result.set(politician.id, sex);
+    }
+  }
+  return result;
 }
 
 /**
@@ -228,6 +246,11 @@ async function main() {
   const mandates = await fetchAllPages(
     `candidacies-mandates?parliament_period=${BUNDESTAG_PERIOD}&type=mandate&current_on=now`
   );
+  const sexByPoliticianId = await fetchPoliticianSex();
+  for (const item of mandates as Array<Record<string, unknown>>) {
+    const politician = item.politician as { id?: number; sex?: "m" | "f" | "d" | null } | undefined;
+    if (politician?.id != null) politician.sex = sexByPoliticianId.get(politician.id) ?? null;
+  }
 
   const bundestag: Politician[] = [];
   let skippedNoConstituency = 0;

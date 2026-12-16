@@ -24,7 +24,7 @@ describe("support content", () => {
     expect(SUPPORT_CONTENT.status).toContain("gemeinnützige Initiative");
     expect(SUPPORT_CONTENT.fiscalHost.text).toContain("Spendenbescheinigungen");
     expect(SUPPORT_CONTENT.founder.name).toBe(FOUNDER_NAME);
-    expect(SUPPORT_CONTENT.founder.portraitPath).toBe("/images/thomas-portrait.webp");
+    expect(SUPPORT_CONTENT.founder.portraitPath).toBe("/images/thomas-avatar.jpg");
     expect(SUPPORT_CONTENT.founder.text).toContain("Mai 2026");
     expect(SUPPORT_CONTENT.founder.text).toContain("ehrenamtlich");
     expect(SUPPORT_CONTENT.donateNote).toContain("Spendenbescheinigung");

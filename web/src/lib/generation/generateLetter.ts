@@ -797,7 +797,7 @@ function countWords(text: string): number {
 
 function ensureGovernmentHeadSalutation(letter: string, salutation: string): string {
   const trimmed = letter.trim();
-  const existing = /(^|\r?\n)[ \t]*(?:Sehr geehrte(?:r)?|Guten Tag)[^\r\n]*/i.exec(trimmed);
+  const existing = /(^|\r?\n)[ \t]*(?:Sehr geehrte(?:\/r|r)?|Guten Tag)[^\r\n]*/i.exec(trimmed);
   if (existing && existing.index < 300) {
     const before = trimmed.slice(0, existing.index);
     const after = trimmed.slice(existing.index + existing[0].length);
@@ -1022,6 +1022,17 @@ export async function generateLetter(
       ...chosenPolitician,
       kind: chosenPolitician.level === "Land" ? "mdl" : "mdb",
     };
+  }
+
+  if (selectedRecipient.kind === "mdb") {
+    const title = selectedRecipient.title ? `${selectedRecipient.title} ` : "";
+    const salutation =
+      selectedRecipient.sex === "m"
+        ? `Sehr geehrter Herr ${title}${selectedRecipient.lastName},`
+        : selectedRecipient.sex === "f"
+          ? `Sehr geehrte Frau ${title}${selectedRecipient.lastName},`
+          : `Guten Tag ${title}${selectedRecipient.firstName} ${selectedRecipient.lastName},`;
+    parsed.letter = ensureGovernmentHeadSalutation(parsed.letter, salutation);
   }
 
   const mdbContextUsed = Boolean(

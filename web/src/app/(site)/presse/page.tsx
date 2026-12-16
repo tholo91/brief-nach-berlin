@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { APP_URL, FOUNDER_NAME, FOUNDER_HOMEPAGE, FOUNDER_LINKEDIN, DEFAULT_OG_IMAGES } from "@/lib/config";
+import { APP_URL, FOUNDER_NAME, FOUNDER_HOMEPAGE, FOUNDER_LINKEDIN, DEFAULT_OG_IMAGES, FOUNDER_PHOTO } from "@/lib/config";
 import { FAQAccordion } from "@/components/FAQAccordion";
 import { PressContactButton } from "@/components/PressContactButton";
 import { LiveFigures, LiveFiguresNotes } from "@/components/presse/LiveFigures";
@@ -360,10 +360,10 @@ export default async function PressePage() {
           </h2>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
             <Image
-              src="/images/thomas-portrait.webp"
+              src={FOUNDER_PHOTO.src}
               alt="Porträt von Thomas Lorenz"
-              width={400}
-              height={360}
+              width={FOUNDER_PHOTO.width}
+              height={FOUNDER_PHOTO.height}
               sizes="(min-width: 640px) 192px, 60vw"
               className="h-auto w-48 shrink-0 rounded-sm"
             />

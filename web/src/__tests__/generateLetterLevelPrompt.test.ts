@@ -609,7 +609,7 @@ describe("generateLetter — serverseitig aufgelöste Ebene", () => {
 
     const result = await generateLetter(input());
 
-    expect(result.letter).toBe(letter);
+    expect(result.letter).toBe(`Guten Tag Anna Müller,\n\n${letter}`);
     expect(result.topic).toBeNull();
   });
 
@@ -623,7 +623,7 @@ describe("generateLetter — serverseitig aufgelöste Ebene", () => {
 
     const result = await generateLetter(input());
 
-    expect(result.letter).toBe(shortLetter);
+    expect(result.letter).toBe(`Guten Tag Anna Müller,\n\n${shortLetter}`);
     expect(result.retried).toBe(true);
   });
 });

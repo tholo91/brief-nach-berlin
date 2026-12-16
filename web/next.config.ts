@@ -25,7 +25,7 @@ const nextConfig: NextConfig = {
   // Die spezifische Regel /schule/ablauf muss vor jeder /schule-Regel stehen; /schule selbst wird nie umgeleitet (D-07).
   async redirects() {
     return [
-      { source: "/kampagne/bildungsministerkonferenz", destination: "/kampagne/bmk", permanent: true },
+      { source: "/kampagne/bildungsministerkonferenz", destination: "/kampagne/bmk", statusCode: 301 },
       { source: "/schule/ablauf", destination: "/unterricht/ablauf", statusCode: 301 },
       { source: "/lehrer", destination: "/unterricht", statusCode: 301 },
       { source: "/lehrkraefte", destination: "/unterricht", statusCode: 301 },

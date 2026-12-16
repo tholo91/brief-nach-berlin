@@ -12,6 +12,7 @@ jest.mock("@/lib/campaigns/session", () => ({
   getCampaignManagementSession: jest.fn(),
 }));
 
+import { revalidatePath } from "next/cache";
 import { resumeCampaignAction } from "@/lib/actions/resumeCampaign";
 import { activateVerifiedCampaign, getCampaignById } from "@/lib/campaigns/repository";
 import { getCampaignManagementSession } from "@/lib/campaigns/session";
@@ -42,6 +43,7 @@ describe("resumeCampaignAction", () => {
 
     expect(result.ok).toBe(true);
     expect(activateVerifiedCampaign).toHaveBeenCalledWith(paused);
+    expect(revalidatePath).toHaveBeenCalledWith("/");
   });
 
   it("rejects a campaign that is not paused", async () => {

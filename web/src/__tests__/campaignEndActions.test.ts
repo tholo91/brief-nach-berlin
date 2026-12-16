@@ -235,6 +235,13 @@ describe("campaign end actions", () => {
       expect(moderateText).not.toHaveBeenCalled();
     });
 
+    it("refreshes the homepage after pausing a campaign", async () => {
+      jest.mocked(pauseCampaign).mockResolvedValue({ ...campaign, status: "paused" } as never);
+
+      await expect(pauseCampaignAction(CAMPAIGN_ID)).resolves.toMatchObject({ ok: true });
+      expect(revalidatePath).toHaveBeenCalledWith("/");
+    });
+
     it("pauseCampaignAction rejects an ended campaign", async () => {
       jest.mocked(getCampaignById).mockResolvedValue(ended as never);
 

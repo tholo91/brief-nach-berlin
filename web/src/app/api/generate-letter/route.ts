@@ -227,13 +227,13 @@ export async function POST(req: NextRequest) {
       return rateLimitedResponse("email", emailLimit.retryAfterSeconds);
     }
 
-    const activeCampaign = data.campaign?.slug
+    const loadedCampaign = data.campaign?.slug
       ? await getPublicCampaignBySlug(data.campaign.slug)
       : null;
-    if (data.campaign?.slug && !activeCampaign) {
+    if (data.campaign?.slug && !loadedCampaign) {
       return NextResponse.json({ error: "Diese Kampagne ist aktuell nicht aktiv." }, { status: 400 });
     }
-    const campaign = runningCampaign(activeCampaign, new Date());
+    const campaign = runningCampaign(loadedCampaign, new Date());
     // Der Satz zur Betroffenheit zählt nur, wenn die Kampagne geladen ist und der
     // Text unverändert (Haupttext oder Variante) übernommen wurde. Sonst ignorieren.
     const parsedPersonalNote = personalNoteSchema.safeParse(data.personalNote);
@@ -395,10 +395,12 @@ export async function POST(req: NextRequest) {
     // The public aggregate refreshes through its hourly cache; invalidating it here
     // would fan out ISR rewrites across every route that renders the shared footer.
     let letterNumber: number | undefined;
-    try {
-      letterNumber = await incrementLetterCounters(campaign?.slug);
-    } catch (error) {
-      console.error("[brief-nach-berlin][counter] increment failed", error);
+    if (loadedCampaign?.status !== "paused") {
+      try {
+        letterNumber = await incrementLetterCounters(campaign?.slug);
+      } catch (error) {
+        console.error("[brief-nach-berlin][counter] increment failed", error);
+      }
     }
 
     const generationProof = createGenerationProof({

@@ -5,7 +5,6 @@ import { CampaignHero } from "@/components/campaigns/CampaignHero";
 import {
   getActiveCampaignByCompactSlug,
   getPublicCampaignBySlug,
-  getPausedCampaignPreviewBySlug,
   getRecentActiveCampaigns,
 } from "@/lib/campaigns/repository";
 import { isCampaignEnded } from "@/lib/campaigns/endDate";
@@ -27,12 +26,7 @@ async function resolveCampaign(rawSlug: string) {
       return {
         campaign: exactCampaign,
         shouldRedirect: rawSlug !== exactCampaign.slug,
-        preview: false,
       };
-    }
-    const preview = await getPausedCampaignPreviewBySlug(parsedSlug.data);
-    if (preview) {
-      return { campaign: preview, shouldRedirect: rawSlug !== preview.slug, preview: true };
     }
   }
 
@@ -40,7 +34,7 @@ async function resolveCampaign(rawSlug: string) {
 
   const compactCampaign = await getActiveCampaignByCompactSlug(rawSlug);
   return compactCampaign
-    ? { campaign: compactCampaign, shouldRedirect: true, preview: false }
+    ? { campaign: compactCampaign, shouldRedirect: true }
     : null;
 }
 
@@ -110,5 +104,5 @@ export default async function CampaignPage({ params }: CampaignPageProps) {
     );
   }
 
-  return <CampaignHero campaign={campaign} preview={resolved.preview} />;
+  return <CampaignHero campaign={campaign} />;
 }

@@ -44,6 +44,7 @@ export async function resumeCampaignAction(
     const campaign = await activateVerifiedCampaign(currentCampaign);
     revalidatePath(`/kampagne/${campaign.slug}`);
     revalidatePath("/kampagne/verwalten");
+    revalidatePath("/");
     return {
       ok: true,
       message: "Kampagne fortgesetzt. Sie taucht wieder in den Übersichten auf.",

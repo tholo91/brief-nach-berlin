@@ -95,7 +95,7 @@ function formatHostname(url: string | null): string | null {
   }
 }
 
-export function CampaignHero({ campaign, preview = false }: { campaign: PublicCampaign; preview?: boolean }) {
+export function CampaignHero({ campaign }: { campaign: PublicCampaign }) {
   const attribution = campaign.creatorName?.trim();
   const formattedLetterCount = new Intl.NumberFormat("de-DE").format(
     campaign.letterCount
@@ -153,7 +153,7 @@ export function CampaignHero({ campaign, preview = false }: { campaign: PublicCa
       </span>}
       {!isFixedCampaign && <span aria-hidden="true" className="h-4 border-l border-waldgruen/20" />}
       <span className="min-w-0 truncate" title={sourceName}>
-        {preview ? "Vorschlag für" : "von"} {sourceName}
+        von {sourceName}
       </span>
       <CampaignLogo
         logoPath={campaign.logoPath}
@@ -168,7 +168,7 @@ export function CampaignHero({ campaign, preview = false }: { campaign: PublicCa
       <div className="relative z-10 mx-auto grid max-sm:grid-cols-1 max-w-6xl gap-8 px-5 py-8 sm:px-6 sm:py-10 lg:grid-cols-[0.92fr_1.08fr] lg:grid-rows-[auto_auto] lg:gap-x-12 lg:gap-y-6 lg:py-14">
         <div className="flex flex-col justify-center lg:col-start-1 lg:row-start-1">
           <p className="font-typewriter text-xs font-bold uppercase tracking-widest text-waldgruen/65 sm:text-sm">
-            {preview ? "Pausierter Kampagnenentwurf" : "Öffentliche Briefkampagne"}
+            Öffentliche Briefkampagne
           </p>
           <h1 className="mt-3 max-w-xl text-balance font-body text-4xl font-bold leading-tight tracking-tight text-waldgruen-dark sm:text-5xl">
             {campaign.title}
@@ -200,9 +200,7 @@ export function CampaignHero({ campaign, preview = false }: { campaign: PublicCa
             </span>
           )}
           <p className="mt-5 max-w-xl font-body text-lg leading-relaxed text-warmgrau/75">
-            {preview
-              ? `Vorschau zur Abstimmung.${campaign.landRecipient ? ` Nach der Freigabe gehen die Briefe an ${heroRecipient}.` : ""}`
-              : `Brief-nach-Berlin macht aus diesem vorbereiteten Anliegen einen persönlichen Brief an ${heroRecipient}. Du ergänzt, was dir wichtig ist, prüfst den Text und kannst den Brief abschicken.`}
+            Brief-nach-Berlin macht aus diesem vorbereiteten Anliegen einen persönlichen Brief an {heroRecipient}. Du ergänzt, was dir wichtig ist, prüfst den Text und kannst den Brief abschicken.
           </p>
           <div className="mt-5 flex flex-nowrap items-center gap-x-2 font-body text-[11px] font-semibold leading-tight text-waldgruen sm:gap-x-4 sm:text-sm">
             {TRUST_ITEMS.map((item) => (
@@ -215,32 +213,19 @@ export function CampaignHero({ campaign, preview = false }: { campaign: PublicCa
         </div>
 
         <div className="flex flex-col justify-center lg:col-start-2 lg:row-span-2 lg:row-start-1">
-          {preview ? (
-            <section className="rounded-lg border border-waldgruen/20 bg-creme p-5 sm:p-8">
-              <h2 className="font-typewriter text-lg font-bold text-waldgruen-dark">Anliegen</h2>
-              <p className="mt-4 whitespace-pre-line font-body leading-relaxed text-warmgrau">{campaign.issueText}</p>
-              {campaign.issueTextAlternatives?.map((text) => (
-                <details key={text} className="mt-4 border-t border-waldgruen/15 pt-3 font-body text-warmgrau">
-                  <summary className="cursor-pointer font-semibold">Weitere Textvariante</summary>
-                  <p className="mt-3 whitespace-pre-line leading-relaxed">{text}</p>
-                </details>
-              ))}
-            </section>
-          ) : (
-            <CampaignIssueStarter
-              slug={campaign.slug}
-              title={campaign.title}
-              initialIssueText={campaign.issueText}
-              issueTextAlternatives={campaign.issueTextAlternatives}
-              issueTextAlternativesBase={campaign.issueTextAlternativesBase}
-              personalHooks={campaign.personalHooks}
-              creatorName={campaign.creatorName}
-              externalUrl={campaign.externalUrl}
-              logoPath={campaign.logoPath}
-              targetLevel={campaign.targetLevel}
-              targetState={campaign.targetState}
-            />
-          )}
+          <CampaignIssueStarter
+            slug={campaign.slug}
+            title={campaign.title}
+            initialIssueText={campaign.issueText}
+            issueTextAlternatives={campaign.issueTextAlternatives}
+            issueTextAlternativesBase={campaign.issueTextAlternativesBase}
+            personalHooks={campaign.personalHooks}
+            creatorName={campaign.creatorName}
+            externalUrl={campaign.externalUrl}
+            logoPath={campaign.logoPath}
+            targetLevel={campaign.targetLevel}
+            targetState={campaign.targetState}
+          />
         </div>
 
         <div className="rounded-md border border-waldgruen/15 bg-surface/70 p-4 shadow-sm backdrop-blur-sm lg:col-start-1 lg:row-start-2">
@@ -252,7 +237,7 @@ export function CampaignHero({ campaign, preview = false }: { campaign: PublicCa
             />
             <div className="min-w-0">
               <p className="font-typewriter text-xs font-bold uppercase tracking-widest text-waldgruen/60">
-                {preview ? "Vorgesehener Absender" : "Kampagne von"}
+                Kampagne von
               </p>
               <p className="mt-1 truncate font-body text-base font-semibold leading-tight text-waldgruen-dark">
                 {sourceName}

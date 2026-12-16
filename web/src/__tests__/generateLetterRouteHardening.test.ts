@@ -547,6 +547,32 @@ describe("generate-letter RecipientSelection hardening", () => {
       expect(claimAndSendCampaignMilestone).toHaveBeenCalledWith("laufende-kampagne");
     });
 
+    it("formuliert Briefe für pausierte Kampagnen ohne Zähler und Meilensteine", async () => {
+      const campaign = { slug: "bmk", title: "Bildungsministerkonferenz" };
+      arrange({
+        ...campaign,
+        status: "paused",
+        targetLevel: "Bund",
+        targetState: null,
+        targetRecipient: null,
+        targetPoliticianIds: [],
+        topic: null,
+        endsAt: null,
+      }, 1234);
+
+      const response = await postLetter(campaign);
+      await runAfter();
+
+      expect(response.status).toBe(200);
+      const body = await response.json();
+      expect(body.letterText).toBe("Ein normaler Brief.");
+      expect(body).not.toHaveProperty("letterNumber");
+      expect(generateLetter).toHaveBeenCalledWith(expect.objectContaining({ fromCampaign: true }));
+      expect(incrementLetterCounters).not.toHaveBeenCalled();
+      expect(claimAndSendCampaignMilestone).not.toHaveBeenCalled();
+      expect(claimAndSendGlobalLetterMilestone).not.toHaveBeenCalled();
+    });
+
     it("nimmt das Kampagnenlogo für die Mail aus der DB, nicht vom Client", async () => {
       arrange(
         {

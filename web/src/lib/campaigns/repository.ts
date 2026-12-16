@@ -476,28 +476,6 @@ export async function getPublicCampaignBySlug(
   return data ? mapCampaign(data as CampaignRow) : null;
 }
 
-/** Pausierte Entwürfe des Betreibers können gezeigt werden, ohne Briefe freizugeben. */
-export async function getPausedCampaignPreviewBySlug(
-  slug: string,
-  db?: RepositoryClient
-): Promise<Campaign | null> {
-  const { data, error } = await client(db)
-    .from("campaigns")
-    .select("*")
-    .eq("slug", slug)
-    .eq("status", "paused")
-    .eq("moderation_status", "pending")
-    .eq("created_by_founder", true)
-    .not("land_recipient", "is", null)
-    .is("activated_at", null)
-    .maybeSingle();
-
-  if (error) {
-    throw new CampaignRepositoryError(`Campaign preview lookup failed: ${error.message}`);
-  }
-  return data ? mapCampaign(data as CampaignRow) : null;
-}
-
 /** Aktive und pausierte Kampagnen, damit gedruckte QR-Codes mit Kurzlink auch in einer Pause funktionieren. */
 export async function getActiveCampaignByCompactSlug(
   compactSlug: string,

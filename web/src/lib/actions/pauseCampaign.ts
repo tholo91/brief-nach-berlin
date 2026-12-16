@@ -40,6 +40,7 @@ export async function pauseCampaignAction(
     const campaign = await pauseCampaign(campaignId);
     revalidatePath(`/kampagne/${campaign.slug}`);
     revalidatePath("/kampagne/verwalten");
+    revalidatePath("/");
     return {
       ok: true,
       message: "Kampagne pausiert. Über den Link bleibt sie erreichbar, in den Übersichten taucht sie nicht mehr auf.",

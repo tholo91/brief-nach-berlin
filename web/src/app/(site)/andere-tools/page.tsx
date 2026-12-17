@@ -56,6 +56,7 @@ type Tool = {
   good: string;
   different: string;
   extra?: string;
+  link?: { href: string; label: string };
 };
 
 type Category = {
@@ -135,6 +136,10 @@ const categories: Category[] = [
         good: "Wenn du schnell verstehen möchtest, welche Themen im Bundestag besprochen wurden, ohne ein ganzes Plenarprotokoll zu lesen.",
         different:
           "Die Gründerin betreibt das Projekt ehrenamtlich und leistet damit wichtige Arbeit: Bundestagsdebatten werden leichter zugänglich. Brief-nach-Berlin setzt an einem anderen Punkt an und hilft dir, selbst mit einem Brief politisch aktiv zu werden.",
+        link: {
+          href: "/integrationen",
+          label: "Für Projekte: Themen per Link zu Brief-nach-Berlin schicken",
+        },
       },
       {
         name: "Abgeordnetenwatch.de",
@@ -333,6 +338,16 @@ export default function AndereToolsPage() {
                         {tool.different}
                       </p>
                     </div>
+                    {tool.link && (
+                      <p className="font-body text-sm text-warmgrau/70">
+                        <Link
+                          href={tool.link.href}
+                          className="text-waldgruen underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
+                        >
+                          {tool.link.label}
+                        </Link>
+                      </p>
+                    )}
                     {tool.extra && (
                       <div className="mt-4 p-4 bg-waldgruen/[0.06] border border-waldgruen/15 rounded-lg">
                         <p className="font-typewriter text-xs font-bold tracking-widest uppercase text-waldgruen/70 mb-2">

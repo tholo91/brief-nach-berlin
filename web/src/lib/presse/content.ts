@@ -69,3 +69,106 @@ export function publicFigureFallback(figure: PressFigure): string {
 export function draftsPeriod(asOf: string): string {
   return `seit dem Start bis ${monthYearLabel(asOf) ?? ""}`.trim();
 }
+
+/** "Über 10.000 Briefe seit Mai 2026": auf volle Tausend abgerundet, wächst mit dem Zähler. */
+export function pressHeadline(draftCount: number): string {
+  if (draftCount < 1000) return "Briefe an die Politik, von Hand geschrieben";
+  return `Über ${formatNumber(Math.floor(draftCount / 1000) * 1000)} Briefe seit Mai 2026`;
+}
+
+export const PRESS_DEK =
+  "Brief-nach-Berlin macht aus ein paar Sätzen einen persönlichen Brief an die zuständige Abgeordnete oder den zuständigen Abgeordneten. Die Menschen schreiben ihn von Hand ab und schicken ihn selbst mit der Post.";
+
+export const PRESS_BOILERPLATE =
+  "Brief-nach-Berlin ist ein kostenloses Online-Tool, das aus ein paar Sätzen Ärger einen persönlichen Brief an die zuständige Abgeordnete oder den zuständigen Abgeordneten macht. Wer es nutzt, schreibt den Entwurf von Hand ab und schickt ihn selbst mit der Post, denn handgeschriebene Briefe werden in Abgeordnetenbüros gelesen und besprochen. Thomas Lorenz aus Bremen hat das Projekt im März 2026 gestartet und betreibt es allein, gemeinnützig unter dem Dach der WeAid gGmbH.";
+
+/** Zitierfähige Eckdaten für Seite und PDF. */
+export function pressFacts(draftCount: number | null, asOf: string | null): { label: string; value: string }[] {
+  const facts = [
+    { label: "Was", value: "Kostenloses Web-Tool für Briefe an Abgeordnete" },
+    { label: "Start", value: "März 2026" },
+    { label: "Briefentwürfe", value: `${formatNumber(draftCount ?? 0)} (Stand ${asOf ? formatPressDate(asOf) : ""})` },
+    { label: "Gründer", value: "Thomas Lorenz, Bremen, baut und betreibt es allein" },
+    { label: "Träger", value: "WeAid gGmbH, gemeinnützig" },
+    { label: "Nutzung", value: "Ohne Konto, ohne Werbung, Briefinhalte werden nicht gespeichert" },
+    { label: "Technik", value: "KI von Mistral (Frankreich), Server in Frankfurt, Open Source" },
+    { label: "Förderung", value: "startsocial-Stipendium 2026" },
+  ];
+  return draftCount === null || asOf === null ? facts.filter((f) => f.label !== "Briefentwürfe") : facts;
+}
+
+// Aktuelle Berichterstattung (dpa-Meldung vom 24. Juni 2026 und Pickups)
+export const PRESS_COVERAGE: { outlet: string; href: string; short?: string; featured?: boolean; internal?: boolean }[] = [
+  {
+    outlet: "Süddeutsche Zeitung",
+    featured: true,
+    href: "https://www.sueddeutsche.de/politik/schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik-dpa.urn-newsml-dpa-com-20090101-260624-930-272418",
+  },
+  {
+    outlet: "Handelsblatt",
+    featured: true,
+    href: "https://www.handelsblatt.com/politik/deutschland/schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik/100235368.html",
+  },
+  {
+    outlet: "WirtschaftsWoche",
+    href: "https://www.wiwo.de/politik/deutschland/schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik/100235372.html",
+  },
+  {
+    outlet: "Stern",
+    featured: true,
+    href: "https://www.stern.de/politik/deutschland/schreiben-an-politiker--brief-nach-berlin---so-einfach-geht-der-kontakt-zur-politik-37592804.html",
+  },
+  {
+    outlet: "t-online",
+    href: "https://www.t-online.de/nachrichten/deutschland/id_101310228/brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik.html",
+  },
+  {
+    outlet: "Welt",
+    featured: true,
+    href: "https://www.welt.de/newsticker/dpa_nt/infoline_nt/Politik__Inland_/article6a3b4a3abee7c015a23d8f2f/brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik.html",
+  },
+  {
+    outlet: "Stuttgarter Zeitung",
+    href: "https://www.stuttgarter-zeitung.de/gallery.schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik.d17934c8-9e2a-4506-af4a-f564e76b129e.html",
+  },
+  {
+    outlet: "Weser-Kurier",
+    href: "https://www.weser-kurier.de/bremen/politik/bremer-erstellt-ki-portal-um-schnell-politiker-kontaktieren-zu-koennen-doc861z47hb3ieyv6y21iy",
+  },
+  {
+    outlet: "RP Online",
+    href: "https://rp-online.de/kruschel/kindernachrichten/webseite-hilft-beim-brief-schreiben_aid-150411177",
+  },
+  {
+    outlet: "Zeit Online",
+    featured: true,
+    href: "https://www.zeit.de/news/2026-06/24/brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik",
+  },
+  {
+    outlet: "Lage der Nation (Podcast)",
+    href: "/lage-der-nation",
+    internal: true,
+  },
+  {
+    outlet: "Der KI-Podcast (ARD Sounds)",
+    href: "https://www.ardsounds.de/episode/urn:ard:episode:a71c5b1d1a2f94a9/",
+  },
+  {
+    outlet: "hr INFO Aktuell (ARD Sounds)",
+    href: "https://www.ardsounds.de/episode/urn:ard:episode:5006a718e92c83f9/",
+  },
+  {
+    outlet: "Deutschlandfunk Kultur (Sarah Bosetti)",
+    short: "Deutschlandfunk Kultur",
+    featured: true,
+    href: "https://www.deutschlandfunkkultur.de/der-tag-mit-sarah-bosetti-konstruktiv-aktiv-werden-100.html",
+  },
+  {
+    outlet: "detektor.fm",
+    href: "https://detektor.fm/unsere-newsletter/dazwischen/dazwischen-warum-80-prozent-ans-weggehen-denken",
+  },
+  {
+    outlet: "FluxFM Berlin (live vorgestellt am 14. September 2026, 9:30 Uhr)",
+    href: "https://www.fluxfm.de/channels/FluxFM?moment=m40d8453cp8NXq",
+  },
+];

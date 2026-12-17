@@ -88,15 +88,15 @@ function pageCount(pdf: Buffer): number {
 }
 
 describe("renderPressKitPdf", () => {
-  it("erzeugt genau eine Seite mit großem Datensatz", () => {
+  it("erzeugt genau zwei Seiten mit großem Datensatz", () => {
     const pdf = render(data());
     expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
-    expect(pageCount(pdf)).toBe(1);
+    expect(pageCount(pdf)).toBe(2);
   }, 60000);
 
-  it("erzeugt genau eine Seite ohne Leitquote und ohne Linie", () => {
+  it("erzeugt genau zwei Seiten ohne Leitquote und ohne Linie", () => {
     const pdf = render(data({ leadQuote: figure(10, 21), firstLetter: figure(5, 12), weekly: { status: "collecting", points: [] } }));
     expect(pdf.subarray(0, 4).toString()).toBe("%PDF");
-    expect(pageCount(pdf)).toBe(1);
+    expect(pageCount(pdf)).toBe(2);
   }, 60000);
 });

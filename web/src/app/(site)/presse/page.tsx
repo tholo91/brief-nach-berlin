@@ -6,14 +6,20 @@ import { FAQAccordion } from "@/components/FAQAccordion";
 import { PressContactButton } from "@/components/PressContactButton";
 import { LiveFigures, LiveFiguresNotes } from "@/components/presse/LiveFigures";
 import { getPublicPressFigures } from "@/lib/internalStats/publicTeaser";
+import { CopyButton } from "@/components/CopyButton";
 import {
   DATA_MAIL_BODY,
   DATA_MAIL_SUBJECT,
   INTERVIEW_MAIL_BODY,
   INTERVIEW_MAIL_SUBJECT,
+  PRESS_BOILERPLATE,
+  PRESS_COVERAGE,
+  PRESS_DEK,
   RICCI_TEXT,
   RICCI_TITLE,
   WHO_I_AM,
+  pressFacts,
+  pressHeadline,
 } from "@/lib/presse/content";
 
 const URL_PATH = "/presse";
@@ -99,82 +105,6 @@ export const metadata: Metadata = {
   },
 };
 
-// Aktuelle Berichterstattung (dpa-Meldung vom 24. Juni 2026 und Pickups)
-const coverage: { outlet: string; href: string; short?: string; featured?: boolean; internal?: boolean }[] = [
-  {
-    outlet: "Süddeutsche Zeitung",
-    featured: true,
-    href: "https://www.sueddeutsche.de/politik/schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik-dpa.urn-newsml-dpa-com-20090101-260624-930-272418",
-  },
-  {
-    outlet: "Handelsblatt",
-    featured: true,
-    href: "https://www.handelsblatt.com/politik/deutschland/schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik/100235368.html",
-  },
-  {
-    outlet: "WirtschaftsWoche",
-    href: "https://www.wiwo.de/politik/deutschland/schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik/100235372.html",
-  },
-  {
-    outlet: "Stern",
-    featured: true,
-    href: "https://www.stern.de/politik/deutschland/schreiben-an-politiker--brief-nach-berlin---so-einfach-geht-der-kontakt-zur-politik-37592804.html",
-  },
-  {
-    outlet: "t-online",
-    href: "https://www.t-online.de/nachrichten/deutschland/id_101310228/brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik.html",
-  },
-  {
-    outlet: "Welt",
-    featured: true,
-    href: "https://www.welt.de/newsticker/dpa_nt/infoline_nt/Politik__Inland_/article6a3b4a3abee7c015a23d8f2f/brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik.html",
-  },
-  {
-    outlet: "Stuttgarter Zeitung",
-    href: "https://www.stuttgarter-zeitung.de/gallery.schreiben-an-politiker-brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik.d17934c8-9e2a-4506-af4a-f564e76b129e.html",
-  },
-  {
-    outlet: "Weser-Kurier",
-    href: "https://www.weser-kurier.de/bremen/politik/bremer-erstellt-ki-portal-um-schnell-politiker-kontaktieren-zu-koennen-doc861z47hb3ieyv6y21iy",
-  },
-  {
-    outlet: "RP Online",
-    href: "https://rp-online.de/kruschel/kindernachrichten/webseite-hilft-beim-brief-schreiben_aid-150411177",
-  },
-  {
-    outlet: "Zeit Online",
-    featured: true,
-    href: "https://www.zeit.de/news/2026-06/24/brief-nach-berlin-so-einfach-geht-der-kontakt-zur-politik",
-  },
-  {
-    outlet: "Lage der Nation (Podcast)",
-    href: "/lage-der-nation",
-    internal: true,
-  },
-  {
-    outlet: "Der KI-Podcast (ARD Sounds)",
-    href: "https://www.ardsounds.de/episode/urn:ard:episode:a71c5b1d1a2f94a9/",
-  },
-  {
-    outlet: "hr INFO Aktuell (ARD Sounds)",
-    href: "https://www.ardsounds.de/episode/urn:ard:episode:5006a718e92c83f9/",
-  },
-  {
-    outlet: "Deutschlandfunk Kultur (Sarah Bosetti)",
-    short: "Deutschlandfunk Kultur",
-    featured: true,
-    href: "https://www.deutschlandfunkkultur.de/der-tag-mit-sarah-bosetti-konstruktiv-aktiv-werden-100.html",
-  },
-  {
-    outlet: "detektor.fm",
-    href: "https://detektor.fm/unsere-newsletter/dazwischen/dazwischen-warum-80-prozent-ans-weggehen-denken",
-  },
-  {
-    outlet: "FluxFM Berlin (live vorgestellt am 14. September 2026, 9:30 Uhr)",
-    href: "https://www.fluxfm.de/channels/FluxFM?moment=m40d8453cp8NXq",
-  },
-];
-
 const faqs = [
   {
     q: "Was ist Brief-nach-Berlin?",
@@ -233,7 +163,7 @@ const LINK =
 const OUTLET = "text-warmgrau/70 hover:text-waldgruen-dark transition-colors";
 const ICON_LINK = "inline-flex items-center gap-2 font-body text-base text-waldgruen-dark hover:text-waldgruen transition-colors";
 
-function OutletLink({ item, className }: { item: (typeof coverage)[number]; className: string }) {
+function OutletLink({ item, className }: { item: (typeof PRESS_COVERAGE)[number]; className: string }) {
   const label = item.short ?? item.outlet;
   return item.internal ? (
     <Link href={item.href} className={className}>
@@ -248,8 +178,10 @@ function OutletLink({ item, className }: { item: (typeof coverage)[number]; clas
 
 export default async function PressePage() {
   const pressData = await getPublicPressFigures();
-  const featured = coverage.filter((c) => c.featured);
-  const more = coverage.filter((c) => !c.featured);
+  const headline = pressData ? pressHeadline(pressData.letterDrafts.count) : "Presse";
+  const facts = pressFacts(pressData?.letterDrafts.count ?? null, pressData?.asOf ?? null);
+  const featured = PRESS_COVERAGE.filter((c) => c.featured);
+  const more = PRESS_COVERAGE.filter((c) => !c.featured);
 
   return (
     <div className="min-h-screen bg-creme px-6 py-20">
@@ -272,10 +204,10 @@ export default async function PressePage() {
 
         <header className="mb-16">
           <p className="font-typewriter text-sm font-bold tracking-widest uppercase text-waldgruen/60 mb-3">
-            Für Medien
+            Presse
           </p>
           <h1 className="font-body text-3xl md:text-5xl font-bold text-waldgruen-dark tracking-tight mb-6 text-balance">
-            Presse
+            {headline}
           </h1>
           <figure className="-mx-2 sm:mx-0 mb-8">
             <Image
@@ -289,9 +221,7 @@ export default async function PressePage() {
             />
           </figure>
           <p className={`${BODY} md:text-xl mb-4`}>
-            Brief-nach-Berlin macht aus ein paar Sätzen einen formellen Brief an die zuständige
-            Abgeordnete oder den zuständigen Abgeordneten. Für Rückfragen, Interviews oder
-            Bildmaterial schreiben Sie mir gern.
+            {PRESS_DEK} Für Rückfragen, Interviews oder Bildmaterial schreiben Sie mir gern.
           </p>
           <p className="font-body text-base text-warmgrau/80 mb-6">
             {FOUNDER_NAME}, Gründer. Ich antworte meist am selben oder am nächsten Werktag.
@@ -307,6 +237,28 @@ export default async function PressePage() {
             </a>
           </div>
         </header>
+
+        <section aria-labelledby="fakten" className="mb-16 border-2 border-waldgruen/20 rounded-sm p-6 md:p-8">
+          <h2 id="fakten" className={H2}>
+            Fakten auf einen Blick
+          </h2>
+          <dl className="grid grid-cols-1 sm:grid-cols-[8.5rem_1fr] gap-x-6 gap-y-1 sm:gap-y-3 font-body">
+            {facts.map((fact) => (
+              <div key={fact.label} className="contents">
+                <dt className="text-sm font-bold text-waldgruen pt-0.5 mt-3 sm:mt-0">{fact.label}</dt>
+                <dd className="text-base text-warmgrau leading-snug">{fact.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <section aria-labelledby="kurztext" className="mb-16">
+          <h2 id="kurztext" className={H2}>
+            Kurztext zum Übernehmen
+          </h2>
+          <blockquote className={`${BODY} border-l-2 border-waldgruen pl-5 mb-5`}>{PRESS_BOILERPLATE}</blockquote>
+          <CopyButton text={PRESS_BOILERPLATE} label="Kurztext kopieren" labelCopied="Kopiert" />
+        </section>
 
         <section aria-labelledby="beispiel-ricci" className="mb-16">
           <h2 id="beispiel-ricci" className={H2}>

@@ -4,10 +4,10 @@ milestone: v1.0
 current_phase: 05
 status: verifying
 stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-12-13T07:14:07.503Z"
+last_updated: "2026-12-17T17:47:36.873Z"
 last_activity: 2026-12-13
 last_activity_desc: Stats-/Presse-Redesign umgesetzt, Datenschutz-Schwelle und Lint-Fix geprüft
-state_head: d732e7972006124e7752d8903f5a05a74773c168
+state_head: cb80d68aedaa91595ab448514ebd20bbe6d5c984
 progress:
   total_phases: 33
   completed_phases: 4
@@ -280,6 +280,7 @@ Recent decisions affecting current work:
 | 152 | Deps: npm-audit-Lücken geschlossen, csv-parse nach devDependencies | 2026-12-12 | 7833040 | — |
 | 261213-b5k | Hide public press cohort counts below 30 and fix existing main lint error | 2026-12-13 | d732e79 | [261213-b5k-hide-public-press-cohort-counts-below-30](./quick/261213-b5k-hide-public-press-cohort-counts-below-30/) |
 | 261217-nzf | Story 999.14 Partnerlinks: text-Grenze, Partnerliste mit Herkunftshinweis, /integrationen | 2026-12-17 | 576ecff | [261217-nzf-story-999-14-partnerlinks-text-laengengr](./quick/261217-nzf-story-999-14-partnerlinks-text-laengengr/) |
+| 261217-q0r | Pressemappe PDF und Presseseite verbessern | 2026-12-17 | cb80d68 | [261217-q0r-pressemappe-pdf-und-presseseite-verbesse](./quick/261217-q0r-pressemappe-pdf-und-presseseite-verbesse/) |
 
 ## Session Continuity
 

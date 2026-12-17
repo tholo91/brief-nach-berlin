@@ -33,6 +33,7 @@ import {
   shouldShowHint,
 } from "@/lib/repeatLetterHint";
 import { bundRecipientsForCampaign } from "@/lib/campaign-recipient-picker";
+import { prefillIssueText, resolvePartnerLink } from "@/lib/partner-links";
 import { CampaignLogo } from "@/components/campaigns/CampaignLogo";
 import { Step1Form } from "./Step1Form";
 import { StepPreferences, type StepPreferencesData } from "./StepPreferences";
@@ -143,7 +144,7 @@ export function WizardShell() {
 
   const [wizardData, setWizardData] = useState<Partial<WizardData>>(() => {
     const data = readParamsToData(searchParams);
-    const textParam = searchParams.get("text");
+    const textParam = prefillIssueText(searchParams.get("text"));
     if (textParam) {
       data.issueText = textParam;
     }
@@ -154,6 +155,8 @@ export function WizardShell() {
     }
     return data;
   });
+  // Einmalig lesen: writeDataToParams entfernt `quelle` direkt nach dem Mount aus der URL.
+  const [partnerLink] = useState(() => resolvePartnerLink(searchParams.get("quelle")));
 
   // Direct visits start on the issue step. Landing and campaign handoffs have
   // already collected the issue and continue with contact details.
@@ -711,6 +714,20 @@ export function WizardShell() {
             </p>
           </div>
         </div>
+      )}
+
+      {partnerLink && !campaignContext && !handoffPending && step === 1 && (
+        <p className="mb-4 font-body text-sm text-warmgrau/70">
+          Du kommst von{" "}
+          <a
+            href={partnerLink.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-waldgruen underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
+          >
+            {partnerLink.name}
+          </a>
+        </p>
       )}
 
       {/* Step content */}

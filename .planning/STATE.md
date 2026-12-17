@@ -279,6 +279,7 @@ Recent decisions affecting current work:
 | 261212-oz7 | SEO: Politiker schreiben schärfen, Nachrichten-Überforderung, Seite gegen extreme Parteien | 2026-12-12 | 8b29079 | [261212-oz7-seo-politiker-kontaktieren-sch-rfen-nach](./quick/261212-oz7-seo-politiker-kontaktieren-sch-rfen-nach/) |
 | 152 | Deps: npm-audit-Lücken geschlossen, csv-parse nach devDependencies | 2026-12-12 | 7833040 | — |
 | 261213-b5k | Hide public press cohort counts below 30 and fix existing main lint error | 2026-12-13 | d732e79 | [261213-b5k-hide-public-press-cohort-counts-below-30](./quick/261213-b5k-hide-public-press-cohort-counts-below-30/) |
+| 261217-nzf | Story 999.14 Partnerlinks: text-Grenze, Partnerliste mit Herkunftshinweis, /integrationen | 2026-12-17 | 576ecff | [261217-nzf-story-999-14-partnerlinks-text-laengengr](./quick/261217-nzf-story-999-14-partnerlinks-text-laengengr/) |
 
 ## Session Continuity
 

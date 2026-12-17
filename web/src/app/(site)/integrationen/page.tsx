@@ -149,7 +149,7 @@ export default function IntegrationenPage() {
 
           <h2>Was passiert nach dem Klick?</h2>
           <p>
-            Der Impuls steht im Anliegenfeld und lässt sich ändern. Mit „Weiter“ folgt der normale Ablauf. Die
+            Der Impuls steht im Anliegenfeld und lässt sich ändern. Mit „Starten“ folgt der normale Ablauf. Die
             Postleitzahl entscheidet über die Empfänger:innen wie bei jedem Besuch, eine Vorauswahl nach Ebene oder
             Partei gibt es nicht. Gezielte Ansprache bleibt bei{" "}
             <Link href="/ngo-briefkampagne" className={linkClass}>

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { APP_URL, FOUNDER_NAME, FOUNDER_HOMEPAGE, FOUNDER_LINKEDIN, DEFAULT_OG_IMAGES, FOUNDER_PHOTO } from "@/lib/config";
+import { APP_URL, FOUNDER_NAME, FOUNDER_HOMEPAGE, FOUNDER_LINKEDIN, FOUNDER_PHOTO } from "@/lib/config";
 import { FAQAccordion } from "@/components/FAQAccordion";
 import { PressContactButton } from "@/components/PressContactButton";
 import { LiveFigures, LiveFiguresNotes } from "@/components/presse/LiveFigures";
@@ -91,7 +91,14 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: `${APP_URL}${URL_PATH}` },
   openGraph: {
-    images: DEFAULT_OG_IMAGES,
+    images: [
+      {
+        url: `${APP_URL}/images/img-presse-zeitung.webp`,
+        width: 1029,
+        height: 693,
+        alt: "Eine Zeitung mit der Schlagzeile Brief nach Berlin liegt vor einer Haustür.",
+      },
+    ],
     title: "Presse: Brief-nach-Berlin",
     description: DESCRIPTION,
     type: "article",
@@ -102,6 +109,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Presse: Brief-nach-Berlin",
     description: DESCRIPTION,
+    images: [`${APP_URL}/images/img-presse-zeitung.webp`],
   },
 };
 

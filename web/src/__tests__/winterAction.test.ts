@@ -54,6 +54,9 @@ describe("winter action schedule", () => {
     expect(followup.html).toContain("Dieses Weihnachten teile ich meine Reichweite");
     expect(followup.html).toContain("/weihnachten");
     expect(followup.html).toContain("/images/thomas-weihnachten.png");
+    expect(followup.html).not.toContain("Die Spendenseite bündelt ausgewählte Hilfsprojekte.");
+    expect(followup.html).toContain(">Weitersagen</a>");
+    expect(followup.text).toContain("Weitersagen: https://");
     expect(followup.text).toMatch(/Jetzt unterstützen: https:\/\/[^/]+\/weihnachten/);
     expect(followup.html).not.toContain(SUPPORT_CONTENT.ctas.donate.href);
   });

@@ -42,7 +42,9 @@ describe("buildFollowupHtml - Gut zu wissen", () => {
     expect(signoff).toBeLessThan(html.indexOf(ANCHOR));
     expect(html).toContain("Was du noch tun kannst</a>");
     expect(html).toContain("/andere-tools");
-    expect(html).toContain("Schreib mir gern bei Fragen + Ideen</a>");
+    expect(html).toContain('/weitersagen"');
+    expect(html).toContain(">Weitersagen</a>");
+    expect(html).not.toContain("Schreib mir gern bei Fragen + Ideen");
     expect(html).not.toContain("Deine Eingaben nochmal einsehen");
     expect(html).not.toContain("/tipps");
     expect(html).not.toContain("Gut zu wissen");

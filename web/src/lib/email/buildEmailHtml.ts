@@ -3,12 +3,12 @@ import {
   APP_URL,
   DONATION_PATH,
   FOUNDER_INITIATIVE_URL,
-  FOUNDER_FEEDBACK_URL,
   abgeordnetenwatchProfileUrl,
 } from "@/lib/config";
 import { campaignLogoPublicUrl } from "@/lib/campaigns/logo";
 import { formatPartyShort } from "@/lib/formatParty";
 import { buildShareTarget } from "@/lib/share";
+import { SUPPORT_CONTENT } from "@/lib/support-content";
 import { normalizeLetterClosing } from "./normalizeLetterClosing";
 import { getEmailCopy, resolveEmailLocale } from "./mailLocale";
 import { formatBezirkeList } from "@/lib/lookup/recipientEnvelope";
@@ -44,7 +44,7 @@ function buildVariantUrl(recipientEmail: string, debug?: LetterDebugPayload): st
 // Reine Optik: Gewertet wird der angeklickte Stern. The form on /feedback
 // prefills with whichever star was clicked and lets the user change it.
 // compact: Frage und Sterne als zwei Zellen auf gleicher Höhe (Follow-up). Unter 480px
-// stapelt die Mail die Zellen und zeigt den Hinweis (Klassen bnb-rating-* im <head>).
+// stapelt die Mail die Zellen (Klasse bnb-rating-cell im <head>).
 export function buildStarBarHtml(
   token: string,
   seq?: number,
@@ -70,11 +70,10 @@ export function buildStarBarHtml(
     return `
     <table role="presentation" align="center" cellpadding="0" cellspacing="0" style="margin:0 auto;border-collapse:collapse;">
       <tr>
-        <td class="bnb-rating-cell" valign="middle" style="padding:0 24px 0 0;vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#2D5016;font-weight:bold;line-height:1.4;white-space:nowrap;">${feedbackQuestion}</td>
+        <td class="bnb-rating-cell" valign="middle" style="padding:0 24px 0 0;vertical-align:middle;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#2D5016;font-weight:bold;line-height:1.4;">${feedbackQuestion}<div class="bnb-rating-hint" style="margin-top:4px;font-family:Georgia,'Times New Roman',serif;font-size:12px;color:#bcbcbc;font-weight:normal;line-height:1.5;">${copy.followup.ratingHint}</div></td>
         <td class="bnb-rating-cell" valign="middle" style="padding:0;vertical-align:middle;line-height:1;white-space:nowrap;">${star(1, "filled")}${star(2, "filled")}${star(3, "filled")}${star(4, "filled")}${star(5, "outline")}</td>
       </tr>
-    </table>
-    <p class="bnb-rating-hint" style="display:none;margin:0 0 4px;font-family:Georgia,'Times New Roman',serif;font-size:12px;color:#b0b0b0;line-height:1.4;">${copy.feedbackHint}</p>`;
+    </table>`;
   }
   return `
     <p style="margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:12px;color:#2D5016;font-weight:bold;line-height:1.4;">${feedbackQuestion}</p>
@@ -530,7 +529,7 @@ export function buildGoodToKnowHtml(
     ? [
         link(urls.actions, g.actionsLink),
         link(`${base}/andere-tools`, g.toolsLink),
-        link(FOUNDER_FEEDBACK_URL, g.contactLink),
+        link(`${base}${SUPPORT_CONTENT.ctas.share.href}`, g.shareLink),
       ]
     : [
         ...(options.inputsUrl ? [link(options.inputsUrl, copy.inputsLink)] : []),
@@ -539,7 +538,6 @@ export function buildGoodToKnowHtml(
         locale === "de" && link(`${base}/brief-verbessern`, g.improveLink),
         link(urls.actions, g.actionsLink),
         link(`${base}/andere-tools`, g.toolsLink),
-        link(FOUNDER_FEEDBACK_URL, g.contactLink),
       ].filter(Boolean);
   return `<tr>
                   <td colspan="7" class="bnb-pad" style="padding:0 32px 28px;background-color:#ffffff;">
@@ -560,7 +558,7 @@ export function buildGoodToKnowText(input: GoodToKnowInput, fullName: string, ba
     showsTrip(input) && `🚆 ${g.tripTitle}: ${g.tripText} ${g.tripLink}: ${urls.trip}`,
     `${g.actionsLink}: ${urls.actions}`,
     `${g.toolsLink}: ${baseUrl}/andere-tools`,
-    `${g.contactLink}: ${FOUNDER_FEEDBACK_URL}`,
+    !includeHeading && `${g.shareLink}: ${baseUrl}${SUPPORT_CONTENT.ctas.share.href}`,
   ]
     .filter(Boolean)
     .join("\n");

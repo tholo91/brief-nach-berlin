@@ -71,7 +71,6 @@ export function buildFollowupHtml(params: BuildFollowupParams): FollowupRender {
       body: "Ich sammle sonst Spenden für Brief-nach-Berlin. Diesen Winter unterstütze ich lieber Projekte, die dringender Unterstützung brauchen. Hier findest du meine Auswahl.",
       button: "Jetzt unterstützen",
       note: "Im Winter leite ich meine Spendenbitte an ausgewählte Hilfsprojekte weiter.",
-      status: "Die Spendenseite bündelt ausgewählte Hilfsprojekte.",
     },
     en: {
       heading: "This Christmas, I’m sharing my reach",
@@ -79,7 +78,6 @@ export function buildFollowupHtml(params: BuildFollowupParams): FollowupRender {
       body: "I usually ask for donations to support Brief-nach-Berlin. This winter, I’d rather support projects facing urgent needs. Here’s my selection.",
       button: "Support winter projects",
       note: "This winter, I’m directing my donation request to selected aid projects.",
-      status: "The page brings together selected aid projects.",
     },
     tr: {
       heading: "Bu Noel erişimimi paylaşıyorum",
@@ -87,7 +85,6 @@ export function buildFollowupHtml(params: BuildFollowupParams): FollowupRender {
       body: "Normalde Brief-nach-Berlin için bağış çağrısı yapıyorum. Bu kış, acil desteğe ihtiyaç duyan projelere öncelik vermek istiyorum. Seçtiklerimi burada bulabilirsin.",
       button: "Kış projelerini destekle",
       note: "Bu kış bağış çağrımı seçtiğim yardım projelerine yönlendiriyorum.",
-      status: "Bu sayfada seçilmiş yardım projeleri yer alıyor.",
     },
   }[locale];
   const winterSupportCopy = winterAction
@@ -120,6 +117,7 @@ export function buildFollowupHtml(params: BuildFollowupParams): FollowupRender {
     copy.created,
     ``,
     emailCopy.feedbackQuestion.replace("<br>", " "),
+    copy.ratingHint,
     `1 Stern: ${base}/feedback?r=1&t=${token}&s=2`,
     `2 Sterne: ${base}/feedback?r=2&t=${token}&s=2`,
     `3 Sterne: ${base}/feedback?r=3&t=${token}&s=2`,
@@ -159,18 +157,11 @@ export function buildFollowupHtml(params: BuildFollowupParams): FollowupRender {
       .bnb-pad { padding-left: 16px !important; padding-right: 16px !important; }
       .bnb-desk { display: none !important; }
       .bnb-mob { display: inline !important; }
-      /* Spendenbox: rundes Foto mittig neben dem Text, Button über die ganze Breite. */
-      .bnb-support-text { padding-left: 14px !important; padding-right: 14px !important; }
-      .bnb-support-photo { width: 68px !important; height: 68px !important; margin: 2px 14px 0 10px !important; border-radius: 50% !important; background-color: #EDEAE6 !important; }
-      .bnb-support-actions { clear: both !important; padding: 2px 14px 14px !important; }
-      .bnb-support-cta { display: block !important; width: auto !important; }
-      .bnb-support-note { display: block !important; margin: 8px 0 0 !important; text-align: center !important; }
-      .bnb-support-note-break { display: none !important; }
+      .bnb-support-text { padding-left: 14px !important; padding-right: 12px !important; }
+      .bnb-support-portrait, .bnb-support-photo { width: 76px !important; }
     }
-    /* Schmale Screens: Sterne unter der Frage plus Hinweis. */
     @media only screen and (max-width: 480px) {
       .bnb-rating-cell { display: block !important; padding: 0 !important; text-align: center !important; }
-      .bnb-rating-hint { display: block !important; }
     }
   </style>
 </head>
@@ -231,7 +222,7 @@ export function buildFollowupHtml(params: BuildFollowupParams): FollowupRender {
                   heading: winterAction ? winterSupportCopy.heading : `${winterSupportCopy.heading}*`,
                   headingMobile: winterAction ? winterSupportCopy.followupHeadingMobile : `${winterSupportCopy.followupHeadingMobile}*`,
                   body: winterSupportCopy.followupBody,
-                  status: winterAction ? winterCopy.status : supportCopy.followupStatus,
+                  status: winterAction ? "" : supportCopy.followupStatus,
                 },
                 {
                   src: `${base}${winterAction ? "/images/thomas-weihnachten.png" : SUPPORT_CONTENT.founder.cutoutPath}`,
@@ -272,7 +263,7 @@ export function buildFollowupHtml(params: BuildFollowupParams): FollowupRender {
           <tr>
             <td class="bnb-pad" style="padding:20px 32px 24px;background-color:#FAF8F5;text-align:center;">
               ${winterAction ? "" : `<p style="margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:12px;color:#888888;line-height:1.6;">${supportCopy.followupCostNote}</p><p style="margin:0 0 8px;font-family:Georgia,'Times New Roman',serif;font-size:12px;color:#888888;line-height:1.5;"><a href="${SUPPORT_CONTENT.ctas.donate.href}" target="_blank" rel="noopener noreferrer" style="color:#888888;text-decoration:underline;">${supportCopy.compactButton}</a></p>`}
-              ${buildSocialFollowHtml({ locale, baseUrl: base, marginTop: 0 })}
+              ${buildSocialFollowHtml({ locale, baseUrl: base, marginTop: 0, wrapLabel: true })}
               <p style="margin:10px 0 0;font-family:Georgia,'Times New Roman',serif;font-size:12px;color:#aaaaaa;line-height:1.5;">
                 <a href="${base}/datenschutz" style="color:#888888;">${copy.privacy}</a>: ${copy.oneOff} · <a href="${deleteUrl}" style="color:#888888;">${copy.delete}</a>
               </p>

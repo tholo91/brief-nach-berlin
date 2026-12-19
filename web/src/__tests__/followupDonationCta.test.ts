@@ -32,15 +32,14 @@ describe("follow-up donation box", () => {
     expect(followup.html).toContain(`src="${APP_URL}${SUPPORT_CONTENT.founder.cutoutPath}"`);
     expect(followup.html).not.toContain(SUPPORT_CONTENT.founder.avatarPath);
     expect(followup.html).toContain('class="bnb-support-corner"');
-    expect(followup.html).toMatch(/<img class="bnb-support-photo"[^>]*align="right"[^>]*float:right/);
-    expect(followup.html.indexOf('class="bnb-support-photo"')).toBeLessThan(
+    expect(followup.html).toMatch(/<td class="bnb-support-portrait"[^>]*valign="bottom"[^>]*align="right"/);
+    expect(followup.html.indexOf('class="bnb-support-photo"')).toBeGreaterThan(
       followup.html.indexOf(escapeHtml(copy.followupBody)),
     );
-    expect(followup.html).not.toContain('<td class="bnb-support');
     expect(followup.html).toContain("icon-heart-white.png");
     expect(followup.html).not.toContain(escapeHtml(copy.infoButton));
     expect(followup.html).not.toContain("/spenden?src=email");
-    expect(followup.html).toContain('>Gemeinnützig<br class="bnb-support-note-break"> über WE AID</span>');
+    expect(followup.html).toContain('>Gemeinnützig über WE AID</p>');
     expect(followup.html).not.toContain(copy.status);
 
     expect(countOccurrences(followup.html, DONATION_PROVIDER_URL)).toBe(2);
@@ -126,37 +125,24 @@ describe("follow-up mail is shorter and calmer", () => {
     }
   });
 
-  it("keeps question and stars on one height, with the hint only on narrow screens", () => {
-    const html = buildFollowupHtml({ token: "signed-token" }).html;
-    const cells = html.match(/<td class="bnb-rating-cell"[^>]*>/g) ?? [];
+  it("shows how to rate under the question on large and small screens", () => {
+    const { html, text } = buildFollowupHtml({ token: "signed-token" });
+    const hint = "Klick auf einen Stern zur Bewertung";
 
-    expect(cells).toHaveLength(2);
-    for (const cell of cells) expect(cell).toContain("vertical-align:middle");
-    expect(cells[0]).toContain("padding:0 24px 0 0");
-    expect(html).toContain('class="bnb-rating-hint" style="display:none;');
-    expect(html).toContain(getEmailCopy("de").feedbackHint);
+    expect(html).toMatch(new RegExp(`Wie findest du deinen Brief\\?<div[^>]*>${hint}`));
+    expect(html).toContain(`class="bnb-rating-hint" style="margin-top:4px;font-family:Georgia,'Times New Roman',serif;font-size:12px;color:#bcbcbc;font-weight:normal;line-height:1.5;">${hint}`);
+    expect(text).toContain(`Wie findest du deinen Brief?\n${hint}`);
     expect(html).toMatch(/max-width: 480px\)[\s\S]*\.bnb-rating-cell \{ display: block !important;/);
-    expect(html).toMatch(/max-width: 480px\)[\s\S]*\.bnb-rating-hint \{ display: block !important; \}/);
   });
 
-  it("gives the donation button a wide fixed size next to the two-line note", () => {
+  it("lets the button fill the text column and shrinks the corner photo on small screens", () => {
     const html = buildFollowupHtml({ token: "signed-token" }).html;
     const cta = html.slice(html.indexOf('class="bnb-support-cta"'), html.indexOf("icon-heart-white.png"));
-    const note = html.slice(html.indexOf('class="bnb-support-note"'), html.indexOf("Gemeinnützig<br"));
 
-    expect(cta).toContain("width:256px;box-sizing:border-box");
-    expect(note).toContain("line-height:1.15");
-  });
-
-  it("switches to a one-row title, a round photo and a full-width button on small screens", () => {
-    const html = buildFollowupHtml({ token: "signed-token" }).html;
-    const small = html.slice(html.indexOf("max-width: 600px"), html.indexOf("max-width: 480px"));
-
+    expect(cta).toContain("display:block");
+    expect(cta).not.toContain("width:256px");
     expect(html).toContain('<span class="bnb-mob" style="display:none;">Damit das Tool kostenlos bleibt*</span>');
-    expect(small).toMatch(/\.bnb-support-photo \{[^}]*border-radius: 50% !important;/);
-    expect(small).toContain(".bnb-support-actions { clear: both !important;");
-    expect(small).toContain(".bnb-support-cta { display: block !important; width: auto !important; }");
-    expect(small).toContain(".bnb-support-note-break { display: none !important; }");
+    expect(html).toContain(".bnb-support-portrait, .bnb-support-photo { width: 76px !important; }");
   });
 
   it("drops the share box, the ignore line and the old Wahlkreisbüro sentence", () => {

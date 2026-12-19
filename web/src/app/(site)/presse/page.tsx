@@ -1,10 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
-import { APP_URL, FOUNDER_NAME, FOUNDER_HOMEPAGE, FOUNDER_LINKEDIN, FOUNDER_PHOTO } from "@/lib/config";
+import { APP_URL, FOUNDER_NAME, FOUNDER_HOMEPAGE, FOUNDER_LINKEDIN, FOUNDER_PHOTO, WIZARD_PATH } from "@/lib/config";
 import { FAQAccordion } from "@/components/FAQAccordion";
 import { PressContactButton } from "@/components/PressContactButton";
 import { LiveFigures, LiveFiguresNotes } from "@/components/presse/LiveFigures";
+import { PressPhotoPackage } from "@/components/presse/PressPhotoPackage";
 import { getPublicPressFigures } from "@/lib/internalStats/publicTeaser";
 import { CopyButton } from "@/components/CopyButton";
 import {
@@ -132,7 +133,7 @@ const faqs = [
   },
   {
     q: "Gibt es Bildmaterial und Interviewmöglichkeiten?",
-    a: "Ja. Logo, Screenshots und Hintergrundinformationen stelle ich Medien auf Anfrage zur Verfügung. Interviews sind nach Absprache möglich. Am schnellsten geht es über den Pressekontakt auf dieser Seite.",
+    a: "Gründerporträt, Logo und Luftpostkarte gibt es im Fotopaket oben auf dieser Seite. Für weitere Bilder und Interviews schreiben Sie mir über den Pressekontakt.",
   },
 ];
 
@@ -168,8 +169,15 @@ const H2 = "font-body text-2xl md:text-3xl font-bold text-waldgruen-dark mb-5";
 const BODY = "font-body text-lg text-warmgrau leading-relaxed text-pretty";
 const LINK =
   "text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen";
+const PRESS_OFFERINGS = [
+  { label: "Einzelbriefe", href: WIZARD_PATH },
+  { label: "Briefkampagnen", href: "/ngo-briefkampagne" },
+  { label: "Schule mit Klassenlink", href: "/unterricht" },
+];
 const OUTLET = "text-warmgrau/70 hover:text-waldgruen-dark transition-colors";
 const ICON_LINK = "inline-flex items-center gap-2 font-body text-base text-waldgruen-dark hover:text-waldgruen transition-colors";
+const DOWNLOAD_BUTTON =
+  "inline-flex items-center justify-center gap-2 rounded-sm border-2 border-waldgruen-dark/30 px-2 py-3 text-center font-body font-bold text-waldgruen-dark transition-colors hover:border-waldgruen-dark hover:bg-waldgruen/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen sm:px-3";
 
 function OutletLink({ item, className }: { item: (typeof PRESS_COVERAGE)[number]; className: string }) {
   const label = item.short ?? item.outlet;
@@ -229,20 +237,23 @@ export default async function PressePage() {
             />
           </figure>
           <p className={`${BODY} md:text-xl mb-4`}>
-            {PRESS_DEK} Für Rückfragen, Interviews oder Bildmaterial schreiben Sie mir gern.
+            {PRESS_DEK}
           </p>
           <p className="font-body text-base text-warmgrau/80 mb-6">
             {FOUNDER_NAME}, Gründer. Ich antworte meist am selben oder am nächsten Werktag.
           </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <PressContactButton icon={<MailIcon className="w-5 h-5" />} />
-            <a
-              href="/presse/pressemappe.pdf"
-              className="inline-flex items-center justify-center gap-2 font-body font-bold text-waldgruen-dark border-2 border-waldgruen-dark/30 hover:border-waldgruen-dark hover:bg-waldgruen/5 px-6 py-3 rounded-sm transition-colors"
-            >
-              <DownloadIcon className="w-5 h-5" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="col-span-2 sm:col-span-1">
+              <PressContactButton icon={<MailIcon className="h-5 w-5 shrink-0" />} />
+            </div>
+            <a href="/presse/pressemappe.pdf" className={DOWNLOAD_BUTTON}>
+              <DownloadIcon className="h-4 w-4 shrink-0" />
               Pressemappe (PDF)
             </a>
+            <PressPhotoPackage
+              icon={<DownloadIcon className="h-4 w-4 shrink-0" />}
+              className={DOWNLOAD_BUTTON}
+            />
           </div>
         </header>
 
@@ -253,8 +264,22 @@ export default async function PressePage() {
           <dl className="grid grid-cols-1 sm:grid-cols-[8.5rem_1fr] gap-x-6 gap-y-1 sm:gap-y-3 font-body">
             {facts.map((fact) => (
               <div key={fact.label} className="contents">
-                <dt className="text-sm font-bold text-waldgruen pt-0.5 mt-3 sm:mt-0">{fact.label}</dt>
-                <dd className="text-base text-warmgrau leading-snug">{fact.value}</dd>
+                <dt className="text-sm font-bold text-waldgruen pt-0.5 mt-3 sm:mt-0">
+                  {fact.label === "Was" ? "Angebote" : fact.label}
+                </dt>
+                <dd className="text-base text-warmgrau leading-snug">
+                  {fact.label === "Was" ? (
+                    <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                      {PRESS_OFFERINGS.map(({ label, href }) => (
+                        <li key={href}>
+                          <Link href={href} className={`${LINK} focus-visible:outline-2 focus-visible:outline-offset-2`}>
+                            {label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : fact.value}
+                </dd>
               </div>
             ))}
           </dl>
@@ -376,8 +401,7 @@ export default async function PressePage() {
 
         <p className="font-body text-base text-warmgrau/80 leading-relaxed mb-8">
           Mehr Hintergrund: <Link href="/warum" className={LINK}>wie es dazu kam</Link>,{" "}
-          <Link href="/handschriftliche-briefe-wirkung" className={LINK}>Studien zur Wirkung handgeschriebener Briefe</Link>{" "}
-          und <Link href="/ngo-briefkampagne" className={LINK}>Briefkampagnen für NGOs</Link>.
+          <Link href="/handschriftliche-briefe-wirkung" className={LINK}>Studien zur Wirkung handgeschriebener Briefe</Link>.
         </p>
 
         <LiveFiguresNotes data={pressData} />

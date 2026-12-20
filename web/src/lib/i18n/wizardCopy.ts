@@ -76,6 +76,10 @@ type PickerKey =
   | "backupBadge"
   | "backupShowMdbs"
   | "backupHideMdbs"
+  | "otherStatesToggle"
+  | "otherStatesTitle"
+  | "otherStatesIntro"
+  | "ownStateBadge"
   | "fixedNote"
   | "badgeBezirksamt"
   | "badgeBuergermeisteramt"
@@ -341,6 +345,10 @@ const de: WizardCopy = {
     backupBadge: "Zuständig für das Anliegen",
     backupShowMdbs: "Lieber an ein MdB aus der Kampagnenauswahl schreiben",
     backupHideMdbs: "MdB-Auswahl ausblenden",
+    otherStatesToggle: "An andere Länder schreiben",
+    otherStatesTitle: "An welches Land willst du schreiben?",
+    otherStatesIntro: "Für dein Bundesland gibt es in dieser Kampagne keinen Brief. Wähle eines dieser Länder.",
+    ownStateBadge: "Dein Bundesland",
     fixedNote: "Du kannst aus ganz Deutschland teilnehmen.",
     badgeBezirksamt: "Bezirksamt",
     badgeBuergermeisteramt: "Bürgermeisteramt",
@@ -536,6 +544,10 @@ const en: WizardCopy = {
     backupBadge: "Responsible for this issue",
     backupShowMdbs: "Write to a Bundestag member from the campaign selection instead",
     backupHideMdbs: "Hide member selection",
+    otherStatesToggle: "Write to other states",
+    otherStatesTitle: "Which state do you want to write to?",
+    otherStatesIntro: "This campaign has no letter for your state. Choose one of these states.",
+    ownStateBadge: "Your state",
     fixedNote: "You can take part from anywhere in Germany.",
     badgeBezirksamt: "District office",
     badgeBuergermeisteramt: "Mayor's office",
@@ -731,6 +743,10 @@ const tr: WizardCopy = {
     backupBadge: "Bu konudan sorumlu",
     backupShowMdbs: "Bunun yerine kampanya seçiminden bir milletvekiline yazın",
     backupHideMdbs: "Milletvekili seçimini gizleyin",
+    otherStatesToggle: "Diğer eyaletlere yazın",
+    otherStatesTitle: "Hangi eyalete yazmak istiyorsunuz?",
+    otherStatesIntro: "Bu kampanyada eyaletiniz için mektup yok. Bu eyaletlerden birini seçin.",
+    ownStateBadge: "Eyaletiniz",
     fixedNote: "Almanya'nın her yerinden katılabilirsiniz.",
     badgeBezirksamt: "İlçe idaresi",
     badgeBuergermeisteramt: "Belediye başkanlığı",

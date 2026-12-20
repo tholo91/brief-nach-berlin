@@ -97,7 +97,7 @@ function recipientsForLevel(
   }
   if (level === "Kommune") return levelRouting.byLevel.Kommune;
   if (level === "Land") {
-    if (levelRouting.campaignLandRecipient) return [];
+    if (levelRouting.campaignLandRecipient || levelRouting.campaignExtraLandRecipients?.length) return [];
     const youthMinister = levelRouting.youthMinister;
     return [
       ...(youthMinister ? [youthMinister] : []),
@@ -836,7 +836,9 @@ export function WizardShell() {
                 : []
             )}
             optionalLandRecipients={
-              selectedLevel === "Land" && !levelRouting?.campaignLandRecipient
+              selectedLevel === "Land" &&
+              !levelRouting?.campaignLandRecipient &&
+              !levelRouting?.campaignExtraLandRecipients?.length
                 ? (levelRouting?.optionalByLevel.Land ?? []).map((p) => ({
                     ...p,
                     kind: "mdl" as const,

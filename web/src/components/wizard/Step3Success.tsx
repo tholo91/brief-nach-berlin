@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useCallback, useMemo, useRef, useEffect } from "react";
+import { useState, useCallback, useMemo, useRef, useEffect, type ReactNode } from "react";
 import type { WizardData, WizardActionResult, RecipientLevel, SchoolRecipientPayload } from "@/lib/types/wizard";
+import type { BundeslandKey } from "@/lib/campaigns/schema";
 import { describeSchoolRecipient } from "@/lib/schule/schoolRecipientView";
 import type {
   Recipient,
@@ -119,8 +120,16 @@ interface FixedRecipientCardProps {
   onSelect: () => void;
 }
 
-// Karte für feste Empfänger: Fixed-Kampagnen und der Ersatz-Empfänger einer Partei-Regel.
-function FixedRecipientCard({ recipient, selected, badge, note, onSelect }: FixedRecipientCardProps) {
+// Klickbare Radio-Karte; gemeinsame Hülle für feste Empfänger und Zusatz-Länder.
+function RecipientRadioCard({
+  selected,
+  onSelect,
+  children,
+}: {
+  selected: boolean;
+  onSelect: () => void;
+  children: ReactNode;
+}) {
   return (
     <div
       role="radio"
@@ -137,6 +146,15 @@ function FixedRecipientCard({ recipient, selected, badge, note, onSelect }: Fixe
         selected ? "border-waldgruen bg-waldgruen/10" : "border-waldgruen/20 bg-creme"
       }`}
     >
+      {children}
+    </div>
+  );
+}
+
+// Karte für feste Empfänger: Fixed-Kampagnen und der Ersatz-Empfänger einer Partei-Regel.
+function FixedRecipientCard({ recipient, selected, badge, note, onSelect }: FixedRecipientCardProps) {
+  return (
+    <RecipientRadioCard selected={selected} onSelect={onSelect}>
       <span className="inline-block rounded bg-waldgruen/15 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-waldgruen-dark">{badge}</span>
       {recipient.organizationName && <p className="mt-2 font-body text-base font-semibold text-warmgrau">{recipient.organizationName}</p>}
       {recipient.personName && <p className="font-body text-sm text-warmgrau">{recipient.personName}</p>}
@@ -145,7 +163,37 @@ function FixedRecipientCard({ recipient, selected, badge, note, onSelect }: Fixe
         {recipient.address.postalCode} {recipient.address.city}
       </p>
       {note && <p className="mt-2 font-body text-xs text-warmgrau/65">{note}</p>}
-    </div>
+    </RecipientRadioCard>
+  );
+}
+
+// Karte für ein Land einer Landeskampagne (eigenes Land oder Zusatz-Land).
+function LandRecipientCard({
+  recipient,
+  badge,
+  selected,
+  onSelect,
+}: {
+  recipient: LandesregierungRecipient;
+  badge: string;
+  selected: boolean;
+  onSelect: () => void;
+}) {
+  const view = describeSchoolRecipient(recipient);
+  return (
+    <RecipientRadioCard selected={selected} onSelect={onSelect}>
+      <span className="inline-block rounded bg-waldgruen/15 px-2 py-0.5 font-body text-[11px] font-semibold uppercase tracking-wide text-waldgruen-dark">{badge}</span>
+      <p className="mt-2 font-body text-base font-semibold text-warmgrau">{view.name}</p>
+      {view.office && <p className="font-body text-sm text-warmgrau">{view.office}</p>}
+      <p className="mt-1 font-body text-sm leading-relaxed text-warmgrau">
+        {view.addressLines.map((line, index) => (
+          <span key={line}>
+            {index > 0 && <br />}
+            {line}
+          </span>
+        ))}
+      </p>
+    </RecipientRadioCard>
   );
 }
 
@@ -195,6 +243,21 @@ export function Step3Success({
     result && "disambiguationNeeded" in result && result.disambiguationNeeded
       ? result.levelRouting?.campaignLandRecipient
       : undefined;
+  const campaignExtraLandRecipients = useMemo(
+    () =>
+      result && "disambiguationNeeded" in result && result.disambiguationNeeded
+        ? (result.levelRouting?.campaignExtraLandRecipients ?? [])
+        : [],
+    [result]
+  );
+  const [extraLandKey, setExtraLandKey] = useState<BundeslandKey | null>(null);
+  const [showOtherStates, setShowOtherStates] = useState(false);
+  const ownLandExcluded = !campaignLandRecipient && campaignExtraLandRecipients.length > 0;
+  const selectedExtraLand = useMemo(
+    () =>
+      campaignExtraLandRecipients.find((extra) => extra.selection.bundeslandKey === extraLandKey) ?? null,
+    [campaignExtraLandRecipients, extraLandKey]
+  );
   const landtagFirst =
     Boolean(wizardData.campaign) &&
     optionalLandRecipients.length > 0 &&
@@ -584,6 +647,7 @@ export function Step3Success({
   // ID (LOCK-5), Abgeordnete gehen mit kind + Abgeordnetenwatch-ID raus.
   const currentSelection = useMemo<RecipientSelection | null>(() => {
     // Schulmodus: feste Auswahl vom Server; der Server leitet sie bei der Prüfung ohnehin selbst ab.
+    if (selectedExtraLand) return selectedExtraLand.selection;
     if (campaignLandRecipient) return campaignLandRecipient.selection;
     if (schoolRecipient) return schoolRecipient.selection;
     if (campaignFixedRecipient && campaignFixedSelected) return { kind: "campaign_fixed" };
@@ -603,7 +667,7 @@ export function Step3Success({
       return { kind: selectedPolitician.kind, selectedPoliticianId: selectedPolitician.id };
     }
     return null;
-  }, [bundeskanzler, bundeskanzlerSelected, campaignBackupRecipient, campaignBackupSelected, campaignFixedRecipient, campaignFixedSelected, campaignLandRecipient, governmentHead, landAddressee, landesminister, landesregierung, landesregierungSelected, mdbLaterSelected, rathaus, rathausSelected, schoolRecipient, selectedPolitician]);
+  }, [bundeskanzler, bundeskanzlerSelected, campaignBackupRecipient, campaignBackupSelected, campaignFixedRecipient, campaignFixedSelected, campaignLandRecipient, governmentHead, landAddressee, landesminister, landesregierung, landesregierungSelected, mdbLaterSelected, rathaus, rathausSelected, schoolRecipient, selectedExtraLand, selectedPolitician]);
 
   // Group the disambiguation cards by Wahlkreis. sortedPoliticians is already
   // Direkt-first, so insertion order puts the group holding the pre-selected
@@ -1472,9 +1536,13 @@ export function Step3Success({
     const campaignLandView = campaignLandRecipient
       ? describeSchoolRecipient(campaignLandRecipient.recipient)
       : null;
+    const chosenLandView = selectedExtraLand
+      ? describeSchoolRecipient(selectedExtraLand.recipient)
+      : campaignLandView;
+    const hasExtraLands = campaignExtraLandRecipients.length > 0;
     const selectedPoliticianLabel =
-      campaignLandView
-        ? campaignLandView.name
+      chosenLandView
+        ? chosenLandView.name
         : mdbLaterSelected
         ? pc.later
         : campaignFixedRecipient && campaignFixedSelected
@@ -1504,8 +1572,10 @@ export function Step3Success({
     const isKommune = selectedLevel === "Kommune" && rathaus !== null;
     const isLand = selectedLevel === "Land";
     const isFixed = selectedLevel === "Fixed" && campaignFixedRecipient !== null;
-    const selectionTitle = campaignLandView
-      ? fill(pc.fixedTitle, { name: campaignLandView.name })
+    const selectionTitle = ownLandExcluded && !selectedExtraLand
+      ? pc.otherStatesTitle
+      : chosenLandView
+      ? fill(pc.fixedTitle, { name: chosenLandView.name })
       : isFixed
       ? fill(pc.fixedTitle, { name: campaignFixedRecipient.label })
       : campaignBackupRecipient && campaignBackupSelected
@@ -1529,7 +1599,9 @@ export function Step3Success({
         : !hasNoLocalMdb && sortedPoliticians.length > 1
           ? fill(pc.manyTitle, { count: sortedPoliticians.length, plz: wizardData.plz })
           : pc.whoTitle;
-    const introCopy = campaignLandRecipient || isFixed
+    const introCopy = ownLandExcluded && !selectedExtraLand
+      ? pc.otherStatesIntro
+      : campaignLandRecipient || isFixed
       ? pc.introFixed
       : campaignBackupRecipient
       ? pc.campaignBackupHint
@@ -1695,7 +1767,42 @@ export function Step3Success({
             disambiguation step doesn't turn into an endless scroll. All cards
             stay one logical radiogroup; a flat index keeps arrow-key nav working
             across groups. */}
-        {campaignLandView && (
+        {hasExtraLands && (
+          <div role="radiogroup" aria-label={pc.chooseRecipientAria} className="mt-6 space-y-3">
+            {campaignLandRecipient && campaignLandRecipient.recipient.kind === "landesregierung" && (
+              <LandRecipientCard
+                recipient={campaignLandRecipient.recipient}
+                badge={pc.ownStateBadge}
+                selected={!selectedExtraLand}
+                onSelect={() => setExtraLandKey(null)}
+              />
+            )}
+            {campaignLandRecipient && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (showOtherStates) setExtraLandKey(null);
+                  setShowOtherStates((current) => !current);
+                }}
+                aria-expanded={showOtherStates}
+                className="font-body text-sm font-semibold text-waldgruen underline decoration-waldgruen/35 underline-offset-4 hover:text-waldgruen-dark"
+              >
+                {pc.otherStatesToggle}
+              </button>
+            )}
+            {(showOtherStates || ownLandExcluded) &&
+              campaignExtraLandRecipients.map((extra) => (
+                <LandRecipientCard
+                  key={extra.selection.bundeslandKey}
+                  recipient={extra.recipient}
+                  badge={extra.recipient.bundeslandName}
+                  selected={extra.selection.bundeslandKey === extraLandKey}
+                  onSelect={() => setExtraLandKey(extra.selection.bundeslandKey ?? null)}
+                />
+              ))}
+          </div>
+        )}
+        {campaignLandView && !hasExtraLands && (
           <div className="mt-6 rounded-lg border-2 border-waldgruen bg-waldgruen/10 p-4">
             <p className="font-body text-xs font-semibold uppercase text-waldgruen-dark">{pc.fixedBadge}</p>
             <address className="mt-2 font-body text-sm not-italic text-warmgrau">

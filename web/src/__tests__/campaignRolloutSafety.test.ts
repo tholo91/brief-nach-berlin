@@ -443,4 +443,104 @@ describe("campaign rollout safety", () => {
     expect(result).not.toHaveProperty("campaignTargetLevel");
     expect(result).not.toHaveProperty("campaignRestricted");
   });
+
+  describe("Zusatz-Länder einer Landeskampagne", () => {
+    const landHead = (extra: Partial<Campaign> = {}): Campaign => ({
+      ...campaign("Land", null),
+      landRecipient: "head",
+      ...extra,
+    });
+    const lookupFor = (key: string) => {
+      const own = getLandesregierungRecipient(key, "head")!;
+      jest.mocked(lookupPLZWithLevel).mockReturnValue({
+        ...levelLookup,
+        byLevel: { ...levelLookup.byLevel, Land: [own] },
+        coverage: { ...levelLookup.coverage, landSupported: true },
+        bundeslandKey: key,
+      });
+    };
+    const run = () =>
+      submitWizardAction({
+        ...baseData,
+        campaign: { slug: "sichere-schulwege", title: "Sichere Schulwege" },
+      });
+    const extraSelection = (key: string) => ({
+      kind: "landesregierung",
+      addressee: "head",
+      bundeslandKey: key,
+    });
+
+    beforeEach(() => {
+      process.env.LANDTAG_ROUTING_ENABLED = "true";
+    });
+
+    it("bietet neben dem eigenen Land (BE) alle drei Zusatz-Länder in Reihenfolge an", async () => {
+      jest.mocked(getPublicCampaignBySlug).mockResolvedValue(landHead({ extraStates: ["BY", "SN", "HE"] }));
+      lookupFor("BE");
+
+      const result = await run();
+
+      expect(result).toMatchObject({
+        levelRouting: {
+          campaignLandRecipient: { recipient: getLandesregierungRecipient("BE", "head") },
+        },
+      });
+      const extras = (result as { levelRouting: { campaignExtraLandRecipients: unknown[] } })
+        .levelRouting.campaignExtraLandRecipients;
+      expect(extras).toEqual(
+        (["BY", "SN", "HE"] as const).map((key) => ({
+          recipient: getLandesregierungRecipient(key, "head"),
+          selection: extraSelection(key),
+        }))
+      );
+    });
+
+    it("blendet das eigene Land aus der Zusatzliste aus", async () => {
+      jest.mocked(getPublicCampaignBySlug).mockResolvedValue(landHead({ extraStates: ["BY", "SN", "HE"] }));
+      lookupFor("BY");
+
+      const result = await run();
+
+      expect(result).toMatchObject({
+        levelRouting: { campaignLandRecipient: { recipient: getLandesregierungRecipient("BY", "head") } },
+      });
+      const extras = (result as { levelRouting: { campaignExtraLandRecipients: Array<{ selection: { bundeslandKey: string } }> } })
+        .levelRouting.campaignExtraLandRecipients;
+      expect(extras.map((extra) => extra.selection.bundeslandKey)).toEqual(["SN", "HE"]);
+    });
+
+    it("zeigt Sachsen-Anhalt nur die Zusatz-Länder, ohne Fehler und ohne eigenes Land", async () => {
+      jest.mocked(getPublicCampaignBySlug).mockResolvedValue(
+        landHead({ extraStates: ["BY", "SN", "HE"], excludedStates: ["ST"] })
+      );
+      lookupFor("ST");
+
+      const result = await run();
+
+      expect(result).not.toHaveProperty("error");
+      const routing = (result as { levelRouting: { campaignLandRecipient?: unknown; campaignExtraLandRecipients: unknown[] } })
+        .levelRouting;
+      expect(routing.campaignLandRecipient).toBeUndefined();
+      expect(routing.campaignExtraLandRecipients).toHaveLength(3);
+    });
+
+    it("liefert ohne Zusatz-Länder bei ausgeschlossenem Land den bisherigen Fehler", async () => {
+      jest.mocked(getPublicCampaignBySlug).mockResolvedValue(landHead({ excludedStates: ["ST"] }));
+      lookupFor("ST");
+
+      await expect(run()).resolves.toMatchObject({ error: "level_data_missing", level: "Land" });
+    });
+
+    it("lässt campaignExtraLandRecipients ohne Listen ganz weg", async () => {
+      jest.mocked(getPublicCampaignBySlug).mockResolvedValue(landHead());
+      lookupFor("BE");
+
+      const result = await run();
+
+      expect(result).toMatchObject({ levelRouting: { campaignLandRecipient: expect.anything() } });
+      expect((result as { levelRouting: object }).levelRouting).not.toHaveProperty(
+        "campaignExtraLandRecipients"
+      );
+    });
+  });
 });

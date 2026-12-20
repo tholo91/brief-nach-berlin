@@ -163,6 +163,8 @@ export async function submitWizardAction(
           targetLevel: CampaignTargetLevel;
           targetState: BundeslandKey | null;
           landRecipient?: CampaignLandRecipient | null;
+          extraStates: BundeslandKey[];
+          excludedStates: BundeslandKey[];
           targetRecipient: CampaignFixedRecipient | null;
           targetPoliticianIds: number[];
           targetParties: string[];
@@ -186,6 +188,8 @@ export async function submitWizardAction(
           targetLevel: campaign.targetLevel,
           targetState: campaign.targetState,
           landRecipient: campaign.landRecipient,
+          extraStates: campaign.extraStates ?? [],
+          excludedStates: campaign.excludedStates ?? [],
           targetRecipient: campaign.targetRecipient,
           targetPoliticianIds: campaign.targetPoliticianIds,
           targetParties: campaign.targetParties ?? [],
@@ -344,8 +348,33 @@ export async function submitWizardAction(
       const campaignLandResult = campaignLandSelectionValue && campaignTarget
         ? resolveRecipientSelection(data.plz, campaignLandSelectionValue, { campaignLandTarget: campaignTarget })
         : null;
+      // Zusatz-Länder laufen durch denselben Guard wie die spätere Auswahl, damit
+      // die Optionen im Wizard und die serverseitige Annahme übereinstimmen.
+      const campaignExtraLandRecipients: NonNullable<
+        LevelRoutingContext["campaignExtraLandRecipients"]
+      > = [];
+      if (
+        campaignTarget &&
+        (campaignTarget.landRecipient === "institution" || campaignTarget.landRecipient === "head")
+      ) {
+        for (const key of campaignTarget.extraStates) {
+          if (key === levelResult.bundeslandKey) continue;
+          const selection = {
+            kind: "landesregierung" as const,
+            addressee: campaignTarget.landRecipient,
+            bundeslandKey: key,
+          };
+          const extra = resolveRecipientSelection(data.plz, selection, {
+            campaignLandTarget: campaignTarget,
+          });
+          if (extra.ok && extra.recipient.kind === "landesregierung") {
+            campaignExtraLandRecipients.push({ recipient: extra.recipient, selection });
+          }
+        }
+      }
       if (
         campaignTarget?.targetLevel === "Land" &&
+        campaignExtraLandRecipients.length === 0 &&
         (campaignLandResult ? !campaignLandResult.ok
           : !levelResult.coverage.landSupported || levelResult.byLevel.Land.length === 0)
       ) {
@@ -375,6 +404,7 @@ export async function submitWizardAction(
               selection: campaignLandSelectionValue,
             } }
           : {}),
+        ...(campaignExtraLandRecipients.length > 0 ? { campaignExtraLandRecipients } : {}),
         coverageHint:
           recommended && !campaignFixedRecipient
             ? buildCoverageHint(levelResult, recommended.level)

@@ -100,6 +100,14 @@ export interface LevelRoutingContext {
     recipient: Recipient;
     selection: RecipientSelection;
   };
+  /**
+   * Serverseitig gebaute Zusatz-Länder einer Landeskampagne (Regierungsspitze oder
+   * Landesregierung je Land). Das eigene Land und ausgeschlossene Länder sind nie enthalten.
+   */
+  campaignExtraLandRecipients?: Array<{
+    recipient: LandesregierungRecipient;
+    selection: Extract<RecipientSelection, { kind: "landesregierung" }>;
+  }>;
   /** Ehrlicher Hinweis, wenn die empfohlene Ebene für die PLZ nicht abgedeckt ist */
   coverageHint: string | null;
 }

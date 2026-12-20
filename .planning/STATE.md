@@ -281,6 +281,7 @@ Recent decisions affecting current work:
 | 261213-b5k | Hide public press cohort counts below 30 and fix existing main lint error | 2026-12-13 | d732e79 | [261213-b5k-hide-public-press-cohort-counts-below-30](./quick/261213-b5k-hide-public-press-cohort-counts-below-30/) |
 | 261217-nzf | Story 999.14 Partnerlinks: text-Grenze, Partnerliste mit Herkunftshinweis, /integrationen | 2026-12-17 | 576ecff | [261217-nzf-story-999-14-partnerlinks-text-laengengr](./quick/261217-nzf-story-999-14-partnerlinks-text-laengengr/) |
 | 261217-q0r | Pressemappe PDF und Presseseite verbessern | 2026-12-17 | cb80d68 | [261217-q0r-pressemappe-pdf-und-presseseite-verbesse](./quick/261217-q0r-pressemappe-pdf-und-presseseite-verbesse/) |
+| 261220-dqd | Prüfungsverfahren: ?plz= von Kampagnenseite in den Wizard, Hub /pruefungsverfahren mit PLZ-Weiche (ST nur Innenminister-Brief) | 2026-12-20 | 1f29028 | [261220-dqd-pruefungsverfahren-hub-und-plz-uebergabe](./quick/261220-dqd-pruefungsverfahren-hub-und-plz-uebergabe/) |
 
 ## Session Continuity
 

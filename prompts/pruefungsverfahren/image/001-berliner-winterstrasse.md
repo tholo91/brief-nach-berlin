@@ -1,0 +1,13 @@
+# Prüfungsverfahren: Berliner Winterstraße
+
+- Bildstil nach [Branding-Guide, Abschnitt 6.4a](../../../.planning/brand-identity.md)
+- Stilreferenz: [Schreibtisch am Berliner Fenster](../../../web/public/images/letter-on-desk.webp)
+- Header im Format 2:1, erzeugt mit ImageGen
+
+```text
+Paint an original wide 2:1 hero background illustration for Brief-nach-Berlin. The supplied Brief-nach-Berlin desk illustration is a reference for brushwork, palette, apartment perspective and illustrated warmth. Build a new winter composition with a visibly handmade, traditional hand-painted animation-background look inspired by Studio Ghibli and Kazuo Oga, and the warmth of a European children's letter-travel storybook. Use imperfect pencil contours, flat matte gouache color shapes, visible dry-brush edges and watercolor washes. Prioritize lively, slightly uneven painted shapes over fine realistic detail. No photo texture, precise architectural linework, digital gradients, or photoreal finish.
+
+View from inside an old Berlin apartment, looking over a simple honey-colored writing table and through a tall cream-painted Altbau window onto an ordinary Berlin street in winter. The receding narrow street and pale stucco Altbau façades with muted sage details are the main outdoor view. A few patches of snow along the cobbled sidewalks and on roofs; cool blue-green shadows and quiet winter daylight. At the distant vanishing point behind the rows of rooftops, barely glimpsed through a gap, show ONLY the little upper curve of the Reichstag glass dome in pale hazy blue-green. The dome is a quiet detail less than 8% of the total image width. The main façade of the Reichstag is hidden by the street buildings, and there is no monumental open plaza.
+
+The tabletop fills the lower third. Show only three small foreground things with calm breathing room around them: a slim, closed, pocket-size matte WHITE paperback on the flat tabletop, with a modest small ink heading spelled exactly “GRUNDGESETZ” and a tiny dash each of black, red and gold to recall a white German Basic Law edition; beside it a cream AIRMAIL envelope with simple muted red and blue edge stripes; and an unadorned dark blue-green fountain pen. The three objects should feel normally sized on the desk, grouped together in the center-left, clearly visible above the bottom margin. The book is a humble small booklet rather than a hardback. No other readable lettering, people, ornaments, giant flags, or props. Warm paper cream and sandstone, touches of moss and sage, soft honey-colored indoor light, cool blue-green outdoors. Full bleed to the clean edges without a border. Keep the booklet, envelope, pen and far dome inside the center 75% of the image height for a wide desktop crop.
+```

@@ -1,0 +1,9 @@
+# Prüfungsverfahren: Grundgesetz-Cover
+
+- Bildbasis: [Luftpost und Grundgesetz](005-luftpost-und-grundgesetz.md)
+- Coverreferenz: bereitgestellte Abbildung der weißen Grundgesetz-Ausgabe der Bundeszentrale für politische Bildung
+- Quadratische Illustration, bearbeitet mit ImageGen
+
+```text
+Precisely retouch the FIRST image, the square watercolor of a winter desk. The SECOND image is solely the design reference for the white paperback already on top of the stack on the right. Change ONLY the graphics on the existing top cover surface of that small paperback. Maintain its exact outline, position, perspective, size, exposed page block, shadow, surface brightness and paper grain. Paint the second reference's distinctive cover layout on that existing cover plane, in the same delicate hand-inked watercolor style as the rest of the square scene. Specific reference design: large light-gray German federal eagle with fine hatched strokes high on the white cover, a compact horizontal band of three stripes black, muted red, muted golden yellow beneath it, then the dark serif title exactly “GRUNDGESETZ” and a smaller line “für die Bundesrepublik Deutschland”. If the tiny footer fits, show “Bundeszentrale für politische Bildung” subtly near the bottom of the cover. All typography and icon work must be foreshortened to match the paperback's angle and subdued paper colors. Do not paste a photo or render the design beyond the existing cover. Do not rotate or enlarge the book. Match the reference cover especially by correct order eagle, stripes, title, subtitle. Keep everything else in the FIRST image unchanged: exact square frame and original paper edges, composition, colors, weather, table, airmail envelope, cup, pen, open letter, other books, curtain, and view. No new objects or text anywhere else.
+```

@@ -11,6 +11,8 @@ const ROUTE_LABEL = {
   bundesrat: "Brief an deine Landesregierung",
 } as const;
 
+const OTHER_STATE_LABEL = "Brief an eine andere Landesregierung";
+
 const routeLink =
   "group flex min-h-14 items-center justify-center gap-2 rounded-lg bg-waldgruen px-5 py-3 text-center font-body text-base font-semibold text-creme shadow-md shadow-waldgruen/15 transition-[background-color,box-shadow,translate] duration-200 hover:-translate-y-0.5 hover:bg-waldgruen-dark hover:shadow-lg hover:shadow-waldgruen/25 motion-reduce:transition-colors motion-reduce:hover:translate-y-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen-dark";
 
@@ -112,17 +114,19 @@ export function PlzWeiche({ initialState }: { initialState: PlzWeicheState }) {
             <div className="pt-6">
               <p className="mb-3 font-body text-base text-waldgruen-dark">
                 <span className="font-semibold">Dein Bundesland: {result.bundeslandName}.</span>{" "}
-                {result.bundesratExcluded
-                  ? "Die Landesregierung hat im Bundesrat gegen den Beschluss gestimmt. Deshalb biete ich hier nur den Brief an den Bundesinnenminister an."
+                {result.ownStateExcluded
+                  ? "Die Landesregierung hat im Bundesrat gegen den Beschluss gestimmt. Du kannst dem Bundesinnenminister oder einer anderen Landesregierung schreiben."
                   : "Wem willst du schreiben?"}
               </p>
               {result.ready ? (
-                <div
-                  className={`grid gap-3 ${result.routes.length > 1 ? "sm:grid-cols-2" : ""}`}
-                >
+                <div className="grid gap-3 sm:grid-cols-2">
                   {result.routes.map((route) => (
                     <Link key={route.key} href={route.href} prefetch={false} className={routeLink}>
-                      <span>{ROUTE_LABEL[route.key]}</span>
+                      <span>
+                        {route.key === "bundesrat" && result.ownStateExcluded
+                          ? OTHER_STATE_LABEL
+                          : ROUTE_LABEL[route.key]}
+                      </span>
                       <ArrowIcon />
                     </Link>
                   ))}

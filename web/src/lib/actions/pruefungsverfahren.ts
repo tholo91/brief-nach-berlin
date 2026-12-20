@@ -14,7 +14,7 @@ export type PlzWeicheState = {
   result: {
     bundeslandName: string;
     routes: PruefungsverfahrenRoute[];
-    bundesratExcluded: boolean;
+    ownStateExcluded: boolean;
     ready: boolean;
   } | null;
 };
@@ -51,7 +51,7 @@ export async function getPlzWeicheState(
     result: {
       bundeslandName: resolved.bundeslandName,
       routes: resolved.routes,
-      bundesratExcluded: resolved.bundesratExcluded,
+      ownStateExcluded: resolved.ownStateExcluded,
       ready: await campaignsReady(),
     },
   };

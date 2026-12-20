@@ -66,6 +66,46 @@ describe("campaign hero", () => {
     expect(markup).toContain("flex-nowrap");
   });
 
+  describe("Zusatz-Länder", () => {
+    const withExtras = (
+      overrides: Partial<typeof campaign>,
+    ): typeof campaign => ({ ...campaign, ...overrides });
+    const render = (c: typeof campaign) =>
+      renderToStaticMarkup(createElement(CampaignHero, { campaign: c }));
+
+    it("nennt die Zusatz-Länder bei einer Regierungsspitzen-Kampagne", () => {
+      const markup = render(
+        withExtras({ landRecipient: "head", extraStates: ["BY", "SN", "HE"] }),
+      );
+      expect(markup).toContain(
+        "Du kannst auch an die Regierungsspitzen von Bayern, Sachsen und Hessen schreiben.",
+      );
+      expect(markup).not.toMatch(/[\u2013\u2014]/);
+    });
+
+    it("spricht bei institution von Landesregierungen", () => {
+      const markup = render(
+        withExtras({ landRecipient: "institution", extraStates: ["BY", "SN"] }),
+      );
+      expect(markup).toContain(
+        "Du kannst auch an die Landesregierungen von Bayern und Sachsen schreiben.",
+      );
+    });
+
+    it("zeigt ohne Zusatz-Länder und bei anderen Kampagnenarten keinen Hinweis", () => {
+      expect(render(withExtras({ landRecipient: "head" }))).not.toContain("Du kannst auch an die");
+      expect(render(withExtras({ landRecipient: "head", extraStates: [] }))).not.toContain(
+        "Du kannst auch an die",
+      );
+      expect(
+        render(withExtras({ targetLevel: "Bund", extraStates: ["BY"] })),
+      ).not.toContain("Du kannst auch an die");
+      expect(
+        render(withExtras({ landRecipient: "bildung", extraStates: ["BY"] })),
+      ).not.toContain("Du kannst auch an die");
+    });
+  });
+
   it("zeigt die Meldezeile ganz unten und das Meldeformular, ohne den Hero zu ändern", () => {
     const markup = renderToStaticMarkup(
       createElement(CampaignHero, { campaign })

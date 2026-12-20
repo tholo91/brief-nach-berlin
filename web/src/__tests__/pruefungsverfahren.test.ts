@@ -51,7 +51,7 @@ describe("resolvePruefungsverfahren", () => {
       plz: "10115",
       bundeslandKey: "BE",
       bundeslandName: "Berlin",
-      bundesratExcluded: false,
+      ownStateExcluded: false,
       routes: [
         { key: "innenminister", href: `${INNENMINISTER}?plz=10115` },
         { key: "bundesrat", href: `${BUNDESRAT}?plz=10115` },
@@ -61,18 +61,21 @@ describe("resolvePruefungsverfahren", () => {
 
   it("offers both routes for Bremen", () => {
     const result = resolvePruefungsverfahren("28195");
-    expect(result).toMatchObject({ status: "ok", bundeslandKey: "HB", bundesratExcluded: false });
+    expect(result).toMatchObject({ status: "ok", bundeslandKey: "HB", ownStateExcluded: false });
     if (result.status === "ok") expect(result.routes).toHaveLength(2);
   });
 
-  it.each(["39104", "06108"])("offers only the Innenminister route in Sachsen-Anhalt: %s", (plz) => {
+  it.each(["39104", "06108"])("offers both routes in Sachsen-Anhalt and flags the own Land: %s", (plz) => {
     expect(resolvePruefungsverfahren(plz)).toEqual({
       status: "ok",
       plz,
       bundeslandKey: "ST",
       bundeslandName: "Sachsen-Anhalt",
-      bundesratExcluded: true,
-      routes: [{ key: "innenminister", href: `${INNENMINISTER}?plz=${plz}` }],
+      ownStateExcluded: true,
+      routes: [
+        { key: "innenminister", href: `${INNENMINISTER}?plz=${plz}` },
+        { key: "bundesrat", href: `${BUNDESRAT}?plz=${plz}` },
+      ],
     });
   });
 
@@ -141,13 +144,24 @@ describe("/pruefungsverfahren page", () => {
     },
   );
 
-  it("shows only the Innenminister link plus a note for Sachsen-Anhalt", async () => {
+  it("gives Sachsen-Anhalt both links with a hint about the other Länder", async () => {
     const html = await render({ plz: "39104" });
     expect(html).toContain('href="/kampagne/pruefungsverfahren-dobrindt?plz=39104"');
-    expect(html).not.toContain("pruefungsverfahren-bundesrat");
+    expect(html).toContain('href="/kampagne/pruefungsverfahren-bundesrat?plz=39104"');
     expect(html).toContain("Sachsen-Anhalt");
-    expect(html).toContain("hier nur den Brief an den Bundesinnenminister");
+    expect(html).toContain("Brief an eine andere Landesregierung");
+    expect(html).toContain(
+      "Die Landesregierung hat im Bundesrat gegen den Beschluss gestimmt. Du kannst dem Bundesinnenminister oder einer anderen Landesregierung schreiben.",
+    );
+    expect(html).not.toContain("Brief an deine Landesregierung");
     expect(html.indexOf("gegen den Beschluss")).toBeLessThan(html.indexOf('href="/kampagne/'));
+  });
+
+  it("keeps the normal labels for a Berlin PLZ", async () => {
+    const html = await render({ plz: "10115" });
+    expect(html).toContain("Brief an deine Landesregierung");
+    expect(html).toContain("Wem willst du schreiben?");
+    expect(html).not.toContain("Brief an eine andere Landesregierung");
   });
 
   it("shows a friendly error for an unknown PLZ", async () => {

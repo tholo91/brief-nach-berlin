@@ -26,11 +26,12 @@ export type PruefungsverfahrenResult =
       bundeslandKey: BundeslandKey;
       bundeslandName: string;
       routes: PruefungsverfahrenRoute[];
-      bundesratExcluded: boolean;
+      ownStateExcluded: boolean;
     };
 
-// Sachsen-Anhalt hat im Bundesrat gegen den Beschluss gestimmt.
-const BUNDESRAT_EXCLUDED_STATE: BundeslandKey = "ST";
+// Sachsen-Anhalt hat im Bundesrat gegen den Beschluss gestimmt; die Bundesrat-Kampagne
+// bietet dort nur andere Länder an (campaigns.excluded_states).
+const OWN_STATE_EXCLUDED: BundeslandKey = "ST";
 
 function routeFor(key: PruefungsverfahrenRouteKey, plz: string): PruefungsverfahrenRoute {
   return { key, href: `/kampagne/${PRUEFUNGSVERFAHREN_SLUGS[key]}?plz=${plz}` };
@@ -48,16 +49,13 @@ export function resolvePruefungsverfahren(
   const bundeslandKey = lookupPLZWithLevel(plz).bundeslandKey as BundeslandKey | null;
   if (!bundeslandKey) return { status: "unknown", plz };
 
-  const bundesratExcluded = bundeslandKey === BUNDESRAT_EXCLUDED_STATE;
+  const ownStateExcluded = bundeslandKey === OWN_STATE_EXCLUDED;
   return {
     status: "ok",
     plz,
     bundeslandKey,
     bundeslandName: BUNDESLAND_NAMES[bundeslandKey],
-    routes: [
-      routeFor("innenminister", plz),
-      ...(bundesratExcluded ? [] : [routeFor("bundesrat", plz)]),
-    ],
-    bundesratExcluded,
+    routes: [routeFor("innenminister", plz), routeFor("bundesrat", plz)],
+    ownStateExcluded,
   };
 }

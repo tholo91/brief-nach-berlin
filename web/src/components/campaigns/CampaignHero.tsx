@@ -24,6 +24,7 @@ type PublicCampaign = Pick<
   | "targetLevel"
   | "targetState"
   | "landRecipient"
+  | "extraStates"
   | "targetRecipient"
   | "targetPoliticianIds"
 >;
@@ -126,6 +127,14 @@ export function CampaignHero({
       : campaign.landRecipient === "head"
         ? `die Regierungsspitze ${landScope}`
         : null;
+  const extraStateNames =
+    isLandCampaign &&
+    (campaign.landRecipient === "head" || campaign.landRecipient === "institution") &&
+    campaign.extraStates?.length
+      ? new Intl.ListFormat("de", { type: "conjunction" }).format(
+          campaign.extraStates.map((key) => BUNDESLAND_NAMES[key])
+        )
+      : null;
   const heroRecipient = isFixedCampaign && fixedRecipient
     ? fixedRecipient.label
     : !isLandCampaign
@@ -208,6 +217,11 @@ export function CampaignHero({
           <p className="mt-5 max-w-xl font-body text-lg leading-relaxed text-warmgrau/75">
             Brief-nach-Berlin macht aus diesem vorbereiteten Anliegen einen persönlichen Brief an {heroRecipient}. Du ergänzt, was dir wichtig ist, prüfst den Text und kannst den Brief abschicken.
           </p>
+          {extraStateNames && (
+            <p className="mt-2 max-w-xl font-body text-base leading-relaxed text-warmgrau/75">
+              {`Du kannst auch an die ${campaign.landRecipient === "institution" ? "Landesregierungen" : "Regierungsspitzen"} von ${extraStateNames} schreiben.`}
+            </p>
+          )}
           <div className="mt-5 flex flex-nowrap items-center gap-x-2 font-body text-[11px] font-semibold leading-tight text-waldgruen sm:gap-x-4 sm:text-sm">
             {TRUST_ITEMS.map((item) => (
               <span key={item} className="inline-flex shrink-0 items-center gap-1">

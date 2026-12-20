@@ -22,6 +22,11 @@ export function replaceDashes(text: string): string {
     .replace(/(?<=\S)[ \t]*[–—][ \t]*(?=\S)/g, ", ");
 }
 
+// Ganzes Wort: "Bürgerinnen" im Transkript erlaubt kein "Bürgerin" im Brief.
+function inSource(source: string, word: string): boolean {
+  return new RegExp(`(?<!\\p{L})${word.toLowerCase()}(?!\\p{L})`, "u").test(source);
+}
+
 export function findRuleViolations(letter: string, sourceText: string): RuleViolation[] {
   const source = sourceText.toLowerCase();
   const violations: RuleViolation[] = [];
@@ -29,7 +34,7 @@ export function findRuleViolations(letter: string, sourceText: string): RuleViol
     const sentence = raw.trim();
     for (const match of sentence.matchAll(GENDERED_SELF)) {
       const word = match[1];
-      if (NOT_A_PERSON.has(word) || RECIPIENT_ROLE.test(word) || source.includes(word.toLowerCase())) continue;
+      if (NOT_A_PERSON.has(word) || RECIPIENT_ROLE.test(word) || inSource(source, word)) continue;
       violations.push({ sentence, word });
     }
   }

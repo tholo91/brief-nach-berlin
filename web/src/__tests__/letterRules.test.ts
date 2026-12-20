@@ -44,6 +44,13 @@ describe("findRuleViolations", () => {
     expect(findRuleViolations("Als Lehrerin sehe ich das jeden Tag.", "Ich bin Lehrerin an einer Grundschule.")).toEqual([]);
   });
 
+  it("zählt die Pluralform im Transkript nicht als Selbstbezeichnung", () => {
+    const sentence = "Als Bürgerin dieses Landes erwarte ich das.";
+    expect(findRuleViolations(sentence, "Weder Regierungen noch Bürgerinnen und Bürger können das feststellen.")).toEqual([
+      { sentence, word: "Bürgerin" },
+    ]);
+  });
+
   it.each([
     "Viele Bürgerinnen und Bürger sind besorgt.",
     "Gerade Sie als Ministerpräsidentin können das anstoßen.",

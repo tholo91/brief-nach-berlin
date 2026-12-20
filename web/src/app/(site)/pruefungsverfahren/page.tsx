@@ -2,14 +2,13 @@ import Link from "next/link";
 import Image from "next/image";
 import type { Metadata } from "next";
 import { APP_URL } from "@/lib/config";
-import { CampaignLogo } from "@/components/campaigns/CampaignLogo";
 import { FAQAccordion } from "@/components/FAQAccordion";
-import { getPlzWeicheState } from "@/lib/actions/pruefungsverfahren";
+import { isCampaignEnded } from "@/lib/campaigns/endDate";
+import { PRUEFUNGSVERFAHREN_SLUGS } from "@/lib/campaigns/pruefungsverfahren";
 import { getPublicCampaignBySlug } from "@/lib/campaigns/repository";
-import { PlzWeiche } from "./PlzWeiche";
 
 const URL_PATH = "/pruefungsverfahren";
-const FORM_ANCHOR = "plz-weiche";
+const RECIPIENTS_ANCHOR = "empfaenger";
 const PUBLISHED = "2026-12-20";
 const HEADLINE = "AfD-Verbotsverfahren prüfen";
 const TITLE = `${HEADLINE} | Brief-nach-Berlin`;
@@ -54,11 +53,11 @@ const faqs = [
   },
   {
     q: "Wem kann ich schreiben?",
-    a: "Du kannst dem Bundesinnenminister oder deiner Landesregierung schreiben. Der Innenminister gehört der Bundesregierung an. Deine Landesregierung stimmt im Bundesrat ab. Für beide Wege gibt es einen Entwurf, den du anpassen und von Hand abschreiben kannst.",
+    a: "Du kannst dem Bundesinnenminister oder einer Landesregierung schreiben. Der Innenminister gehört der Bundesregierung an. Die Landesregierungen stimmen im Bundesrat ab. Für beide Wege gibt es einen Entwurf, den du anpassen und von Hand abschreiben kannst.",
   },
   {
-    q: "Warum bekomme ich in Sachsen-Anhalt nur einen Brief zur Auswahl?",
-    a: "Die Landesregierung von Sachsen-Anhalt hat im Bundesrat gegen den Beschluss gestimmt. Deshalb biete ich für Sachsen-Anhalt hier nur den Brief an den Bundesinnenminister an.",
+    q: "Kann ich auch an ein anderes Bundesland schreiben?",
+    a: "Ja. Neben deiner eigenen Landesregierung kannst du an Bayern, Sachsen oder Hessen schreiben. Bayern hat im Bundesrat dagegen gestimmt, Sachsen und Hessen haben sich enthalten. Wer in Sachsen-Anhalt wohnt, wählt eines dieser drei Länder, weil die eigene Landesregierung dagegen gestimmt hat.",
   },
   {
     q: "Ist Brief-nach-Berlin parteipolitisch neutral?",
@@ -96,15 +95,38 @@ const articleJsonLd = {
 const listLink =
   "font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen";
 
-type PageProps = {
-  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
-};
+const recipients = [
+  {
+    key: "innenminister",
+    addressee: "Alexander Dobrindt",
+    role: "Bundesminister des Innern",
+    text: "Er entscheidet, ob die Arbeitsgruppe von Bund und Ländern zustande kommt.",
+    cta: "Brief an Dobrindt",
+  },
+  {
+    key: "bundesrat",
+    addressee: "Eine Landesregierung",
+    role: "Stimme im Bundesrat",
+    text: "Mit deiner PLZ finde ich deine eigene. Du kannst auch Bayern, Sachsen oder Hessen schreiben, die nicht zugestimmt haben.",
+    cta: "Brief an eine Landesregierung",
+  },
+] as const;
 
-export default async function PruefungsverfahrenPage({ searchParams }: PageProps) {
-  const [previousCampaign, initialState] = await Promise.all([
-    getPublicCampaignBySlug("unterschrift-ist-kein-dienstvergehen").catch(() => null),
-    searchParams.then(({ plz }) => getPlzWeicheState(plz)),
-  ]);
+const cardLink =
+  "group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-waldgruen px-5 py-3 text-center font-body text-base font-semibold text-creme transition-colors duration-200 hover:bg-waldgruen-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen-dark sm:w-auto";
+
+async function campaignsReady(): Promise<boolean> {
+  const now = new Date();
+  const campaigns = await Promise.all(
+    Object.values(PRUEFUNGSVERFAHREN_SLUGS).map((slug) =>
+      getPublicCampaignBySlug(slug).catch(() => null),
+    ),
+  );
+  return campaigns.every((campaign) => campaign && !isCampaignEnded(campaign, now));
+}
+
+export default async function PruefungsverfahrenPage() {
+  const ready = await campaignsReady();
 
   return (
     <div className="min-h-screen bg-creme px-6 py-10 md:py-14">
@@ -147,32 +169,71 @@ export default async function PruefungsverfahrenPage({ searchParams }: PageProps
                 deiner Meinung!
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <CampaignLogo
-                logoPath={previousCampaign?.logoPath ?? null}
-                name="Steffi Beyrich"
-                size="wizard"
+            <a
+              href="https://all-eyes-on.letscast.fm/episode/brief-nach-berlin-beweg-etwas-mit-thomas-lorenz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-fit items-center gap-3"
+            >
+              <Image
+                src="/press-logos/all-eyes-on.png"
+                alt="All Eyes On Podcast"
+                width={52}
+                height={40}
+                className="h-10 w-auto object-contain"
               />
-              <div>
-                <p className="font-body font-semibold text-waldgruen-dark">Steffi Beyrich</p>
-                <p className="font-body text-sm text-warmgrau">ALL EYES ON Podcast</p>
-              </div>
-            </div>
+              <span className="font-body text-sm font-semibold text-waldgruen-dark">
+                All Eyes On Podcast
+              </span>
+            </a>
           </div>
         </section>
 
         <section
-          id={FORM_ANCHOR}
-          aria-labelledby="plz-weiche-titel"
+          id={RECIPIENTS_ANCHOR}
+          aria-labelledby="empfaenger-titel"
           className="mb-12 mt-10 scroll-mt-6 border-t border-waldgruen/15 pt-8 md:mt-12 md:pt-10"
         >
           <h2
-            id="plz-weiche-titel"
-            className="mb-4 font-body text-2xl font-bold text-waldgruen-dark"
+            id="empfaenger-titel"
+            className="font-body text-2xl font-bold text-waldgruen-dark"
           >
-            An wen schreibe ich?
+            An wen willst du schreiben?
           </h2>
-          <PlzWeiche initialState={initialState} />
+          <p className="mt-2 max-w-2xl font-body text-base leading-relaxed text-pretty text-warmgrau">
+            Dobrindt entscheidet, ob die Arbeitsgruppe kommt. Eine Landesregierung kann im
+            Bundesrat nochmal nachlegen.
+          </p>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+            {recipients.map((recipient) => (
+              <li
+                key={recipient.key}
+                className="flex flex-col rounded-xl border border-waldgruen/20 bg-surface p-5 md:p-6"
+              >
+                <p className="font-typewriter text-sm text-warmgrau">An</p>
+                <p className="mt-1 font-typewriter text-xl text-waldgruen-dark">
+                  {recipient.addressee}
+                </p>
+                <p className="font-typewriter text-sm text-waldgruen-dark/80">{recipient.role}</p>
+                <p className="mt-4 flex-1 font-body text-base leading-relaxed text-pretty text-warmgrau">
+                  {recipient.text}
+                </p>
+                {ready ? (
+                  <Link
+                    href={`/kampagne/${PRUEFUNGSVERFAHREN_SLUGS[recipient.key]}`}
+                    prefetch={false}
+                    className={`mt-5 ${cardLink}`}
+                  >
+                    {recipient.cta}
+                  </Link>
+                ) : (
+                  <p className="mt-5 font-body text-sm text-warmgrau">
+                    Die Briefvorlage ist noch in Vorbereitung.
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section aria-labelledby="faq-titel">

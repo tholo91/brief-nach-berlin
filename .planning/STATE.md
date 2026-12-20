@@ -4,10 +4,10 @@ milestone: v1.0
 current_phase: 05
 status: verifying
 stopped_at: Completed 05-04-PLAN.md
-last_updated: "2026-12-17T17:47:36.873Z"
+last_updated: "2026-12-20T18:59:46.819Z"
 last_activity: 2026-12-13
 last_activity_desc: Stats-/Presse-Redesign umgesetzt, Datenschutz-Schwelle und Lint-Fix geprüft
-state_head: cb80d68aedaa91595ab448514ebd20bbe6d5c984
+state_head: 54afd67b7c564b63dc5118605bac973574e205e8
 progress:
   total_phases: 33
   completed_phases: 4
@@ -49,7 +49,7 @@ Der level-aware E-Mail-Betreff ist dagegen bereits implementiert und getestet; d
 Phase: 05 — EXECUTING
 Plan: 4 of 4
 Status: Phase complete — ready for verification
-Last activity: 2026-12-13 - Stats-/Presse-Redesign umgesetzt, Datenschutz-Schwelle und Lint-Fix geprüft
+Last activity: 2026-12-20 - Completed quick task 261220-r9x: Zusatz-Länder für Land-Kampagnen
 
 Progress: [███████░░░] 68%
 
@@ -282,6 +282,7 @@ Recent decisions affecting current work:
 | 261217-nzf | Story 999.14 Partnerlinks: text-Grenze, Partnerliste mit Herkunftshinweis, /integrationen | 2026-12-17 | 576ecff | [261217-nzf-story-999-14-partnerlinks-text-laengengr](./quick/261217-nzf-story-999-14-partnerlinks-text-laengengr/) |
 | 261217-q0r | Pressemappe PDF und Presseseite verbessern | 2026-12-17 | cb80d68 | [261217-q0r-pressemappe-pdf-und-presseseite-verbesse](./quick/261217-q0r-pressemappe-pdf-und-presseseite-verbesse/) |
 | 261220-dqd | Prüfungsverfahren: ?plz= von Kampagnenseite in den Wizard, Hub /pruefungsverfahren mit PLZ-Weiche (ST nur Innenminister-Brief) | 2026-12-20 | 1f29028 | [261220-dqd-pruefungsverfahren-hub-und-plz-uebergabe](./quick/261220-dqd-pruefungsverfahren-hub-und-plz-uebergabe/) |
+| 261220-r9x | Zusatz-Länder für Land-Kampagnen | 2026-12-20 | 54afd67 | [261220-r9x-zusatz-laender-fuer-land-kampagnen](./quick/261220-r9x-zusatz-laender-fuer-land-kampagnen/) |
 
 ## Session Continuity
 

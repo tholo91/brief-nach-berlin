@@ -59,10 +59,6 @@ const faqs = [
     q: "Kann ich auch an ein anderes Bundesland schreiben?",
     a: "Ja. Neben deiner eigenen Landesregierung kannst du an Bayern, Sachsen oder Hessen schreiben. Bayern hat im Bundesrat dagegen gestimmt, Sachsen und Hessen haben sich enthalten. Wer in Sachsen-Anhalt wohnt, wählt eines dieser drei Länder, weil die eigene Landesregierung dagegen gestimmt hat.",
   },
-  {
-    q: "Ist Brief-nach-Berlin parteipolitisch neutral?",
-    a: "Ja. Brief-nach-Berlin empfiehlt keine Partei. Du prüfst und änderst den Briefentwurf selbst, bevor du ihn von Hand abschreibst. Betrieben wird das Projekt von der WE AID gGmbH, einer gemeinnützigen Gesellschaft, die parteipolitisch neutral bleibt.",
-  },
 ];
 
 const faqJsonLd = {
@@ -100,14 +96,14 @@ const recipients = [
     key: "innenminister",
     addressee: "Alexander Dobrindt",
     role: "Bundesminister des Innern",
-    text: "Er entscheidet, ob die Arbeitsgruppe von Bund und Ländern zustande kommt.",
+    text: "Sein Ministerium müsste die Arbeitsgruppe mit den Ländern aufsetzen. Bisher schlägt er ein anderes Gremium vor.",
     cta: "Brief an Dobrindt",
   },
   {
     key: "bundesrat",
     addressee: "Eine Landesregierung",
     role: "Stimme im Bundesrat",
-    text: "Mit deiner PLZ finde ich deine eigene. Du kannst auch Bayern, Sachsen oder Hessen schreiben, die nicht zugestimmt haben.",
+    text: "Die Länder können im Bundesrat nochmal nachlegen. Über deine PLZ finde ich deine eigene, oder du schreibst Bayern, Sachsen oder Hessen. Sie haben nicht zugestimmt.",
     cta: "Brief an eine Landesregierung",
   },
 ] as const;
@@ -201,8 +197,8 @@ export default async function PruefungsverfahrenPage() {
             An wen willst du schreiben?
           </h2>
           <p className="mt-2 max-w-2xl font-body text-base leading-relaxed text-pretty text-warmgrau">
-            Dobrindt entscheidet, ob die Arbeitsgruppe kommt. Eine Landesregierung kann im
-            Bundesrat nochmal nachlegen.
+            Die Arbeitsgruppe braucht Bund und Länder. Such dir aus, welche Seite deinen
+            Brief bekommt.
           </p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {recipients.map((recipient) => (
@@ -210,8 +206,7 @@ export default async function PruefungsverfahrenPage() {
                 key={recipient.key}
                 className="flex flex-col rounded-xl border border-waldgruen/20 bg-surface p-5 md:p-6"
               >
-                <p className="font-typewriter text-sm text-warmgrau">An</p>
-                <p className="mt-1 font-typewriter text-xl text-waldgruen-dark">
+                <p className="font-typewriter text-xl text-waldgruen-dark">
                   {recipient.addressee}
                 </p>
                 <p className="font-typewriter text-sm text-waldgruen-dark/80">{recipient.role}</p>
@@ -225,6 +220,18 @@ export default async function PruefungsverfahrenPage() {
                     className={`mt-5 ${cardLink}`}
                   >
                     {recipient.cta}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    >
+                      <path d="M4 10h12M11 5l5 5-5 5" />
+                    </svg>
                   </Link>
                 ) : (
                   <p className="mt-5 font-body text-sm text-warmgrau">

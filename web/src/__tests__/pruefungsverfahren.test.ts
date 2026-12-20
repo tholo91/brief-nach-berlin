@@ -92,7 +92,7 @@ describe("/pruefungsverfahren page", () => {
     expect(html).toContain('"@type":"Article"');
     expect(html).toContain('"@type":"FAQPage"');
     const questions = html.match(/"@type":"Question"/g) ?? [];
-    expect(questions).toHaveLength(6);
+    expect(questions).toHaveLength(5);
   });
 
   it("is listed in the sitemap", () => {

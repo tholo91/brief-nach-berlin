@@ -216,6 +216,9 @@ export default function FollowerAktivierenPage() {
             .
           </p>
 
+          <h2>Eine eigene Briefkampagne für deine Community</h2>
+          <p>Du möchtest ein gemeinsames Anliegen teilen? Auf der Seite <Link className={linkClass} href="/briefkampagne-fuer-creator">Briefkampagne für Creator</Link> erfährst du, wie du eine Kampagne anfragst.</p>
+
           <h2>So läuft es für deine Follower</h2>
           <p>
             Du legst eine Kampagne an und teilst den Link. Deine Follower

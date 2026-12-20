@@ -126,7 +126,7 @@ export default function OhnmachtPage() {
           kann. Der erste Hebel darf klein sein.
         </p>
         <p className="font-typewriter text-xs uppercase tracking-widest text-warmgrau/50 mb-12">
-          9 Minuten Lesezeit
+          Kurzantwort und Hintergründe
         </p>
 
         <Prose>
@@ -179,9 +179,9 @@ export default function OhnmachtPage() {
           </PullQuote>
 
           <FactCallout
-            number="630"
-            label="Bundestagsabgeordnete vertreten dich gerade, von denen mindestens eine oder einer direkt aus deinem Wahlkreis kommt. Das ist deine konkreteste politische Adresse."
-            source="Bundestag, Wahlperiode 21"
+            number="87 %"
+            label="der Antwortenden gaben an, sich nach dem Brief eher oder deutlich politisch einbringen zu können (445 von 510)."
+            source="Freiwillige Rückmeldungen bei Brief-nach-Berlin, Stand 23.11.2026. Ohne Vorhermessung oder Vergleichsgruppe."
           />
 
           <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
@@ -328,9 +328,9 @@ export default function OhnmachtPage() {
             automatisch zum nächsten führt.
           </p>
 
-          <h2 className="font-body text-2xl md:text-3xl font-bold text-waldgruen-dark pt-4">
-            Was die Forschung dazu sagt
-          </h2>
+          <details className="clear-both border-y border-waldgruen/20 py-5">
+          <summary className="font-body text-xl font-bold text-waldgruen-dark cursor-pointer">Was sagt die Forschung dazu?</summary>
+          <div className="space-y-7 mt-5">
           <p>
             Forschung unterscheidet dabei zwei Dinge: interne politische
             Selbstwirksamkeit, also „Ich kann politisch handeln“, und externe
@@ -448,6 +448,9 @@ export default function OhnmachtPage() {
             langfristig stärker engagieren, ist eine plausible, aber noch zu
             prüfende Wirkungshypothese.
           </p>
+
+          </div>
+          </details>
 
           <PullQuote>
             Ein machbarer erster Schritt kann aus Ohnmacht Handlung machen. Ob

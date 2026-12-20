@@ -7,6 +7,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const lastModified = new Date();
 
   return [
+    { url: `${BASE_URL}/briefkampagne-fuer-creator`, lastModified, changeFrequency: "monthly", priority: 0.8 },
+    { url: `${BASE_URL}/was-ist-neu`, lastModified, changeFrequency: "monthly", priority: 0.7 },
     {
       url: BASE_URL,
       lastModified,

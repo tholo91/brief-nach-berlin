@@ -160,7 +160,7 @@ export default async function NgoBriefkampagnePage() {
           className="mx-auto mt-10 max-w-3xl scroll-mt-28"
         >
           <p className="font-typewriter text-xs font-bold uppercase tracking-widest text-waldgruen/60 sm:text-sm">
-            Für NGOs, Vereine, Initiativen und Creator
+            Für NGOs, Vereine und Initiativen
           </p>
           <h1 className="mt-3 text-balance font-body text-4xl font-bold leading-tight tracking-tight text-waldgruen-dark sm:text-5xl">
             Aus eurem Anliegen{" "}
@@ -171,9 +171,9 @@ export default async function NgoBriefkampagnePage() {
           </h1>
           <div className="mt-6 grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_13rem] md:gap-10">
             <p className="font-body text-lg font-medium leading-relaxed text-warmgrau/85">
-              Für alle, die eine Community haben und politisch etwas bewegen
-              wollen. Ihr beschreibt mit euren Argumenten ein Anliegen. Euer
-              Publikum verfasst damit persönliche Briefe an MdBs, die
+              Ihr wollt eure Unterstützer:innen für ein konkretes politisches
+              Anliegen gewinnen. Ihr beschreibt mit euren Argumenten euer Ziel.
+              Eure Unterstützer:innen verfassen persönliche Briefe an MdBs, die
               Landesregierung oder eine Adresse eurer Wahl.
             </p>
             <div className="flex items-center gap-4 md:flex-col md:gap-3">
@@ -312,6 +312,7 @@ export default async function NgoBriefkampagnePage() {
               Mehr dazu
             </p>
             <ul className="grid gap-x-8 gap-y-2.5 md:grid-cols-2">
+              <li><Link href="/briefkampagne-fuer-creator" className="font-body text-waldgruen underline underline-offset-2">Briefkampagnen für Creator</Link></li>
               <li>
                 <Link
                   href="/lohnt-sich-brief-an-politiker"

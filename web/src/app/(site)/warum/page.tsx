@@ -382,6 +382,8 @@ export default function WarumPage() {
             funktionieren darf.
             </p>
 
+          <p>Was sich seit dem Start verändert hat, steht im <Link href="/was-ist-neu" className="text-waldgruen underline underline-offset-2">Rückblick auf Brief-nach-Berlin</Link>.</p>
+
           <h2 className="font-body text-2xl font-bold text-waldgruen-dark pt-4">
             Häufige Fragen
           </h2>

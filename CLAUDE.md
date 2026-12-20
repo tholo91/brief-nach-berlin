@@ -22,6 +22,8 @@ A web app that turns citizens' frustrations into effective, personalized letters
 
 In `CLAUDE.md` und `AGENTS.md` identisch halten.
 
+- **Bildreferenzen prüfen.** Vor jeder Bildgenerierung den Brand Guide und passende bestehende Projektbilder ansehen und als Stilreferenz verwenden. Solarpunk nur sehr dezent; keine surrealen oder futuristischen Motive ohne ausdrücklichen Wunsch.
+
 - **Lean und nachhaltig bauen.** Die einfachste Lösung, die das echte Problem der Nutzer:innen löst. Keine komplexen Funktionen, die jeden denkbaren Edge Case abdecken. Seltene Fälle lieber sauber scheitern lassen (klare Meldung, erneut versuchen möglich), statt Sonderlogik zu bauen.
 - **Nur das Wichtigste shippen.** Vor jedem Fix fragen: Merken echte Nutzer:innen es, kostet es Geld, oder geht es um Recht und Datenschutz? Wenn nein, notieren statt bauen. Review-Funde und Kleinigkeiten nicht automatisch abarbeiten: erst den Einfluss auf Nutzer:innen einschätzen und Thomas aktiv bremsen, wenn es Richtung Perfektionieren geht. Nachhaltig heißt sauber gebaut, nicht vollständig.
 - **Jede Kampagne braucht einen Admin-Link für Thomas.** Wird eine Kampagne angelegt, freigegeben oder per SQL eingespielt, danach prüfen, ob `campaign_admin_links` einen aktiven Eintrag hat (`cd web && npx tsx scripts/backfill-campaign-admin-links.ts` zählt, `--write` legt nach). Den Link nie in Chat, Commit oder Mail schreiben, Thomas liest ihn im Supabase SQL Editor aus der Sicht.

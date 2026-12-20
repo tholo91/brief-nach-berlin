@@ -57,11 +57,10 @@ describe("landesregierung-addresses", () => {
     expect(getLandesregierungRecipient("XX")).toBeNull();
   });
 
-  it("ignoriert selbst bei direktem Resolver-Aufruf manipulierte Client-Felder", () => {
+  it("ignoriert bei direktem Resolver-Aufruf manipulierte Client-Felder und lehnt einen Land-Key ohne Kampagne ab", () => {
     const manipulated = {
       kind: "landesregierung",
       selectedPoliticianId: 999,
-      bundeslandKey: "BY",
       label: "Falscher Empfänger",
       address: "Manipulierte Adresse",
     } as unknown as RecipientSelection;
@@ -79,6 +78,10 @@ describe("landesregierung-addresses", () => {
     if (resolved.ok) {
       expect(resolved.recipient.postalAddress).not.toContain("Manipulierte Adresse");
     }
+
+    expect(
+      resolveRecipientSelection("28203", { kind: "landesregierung", bundeslandKey: "BY" })
+    ).toEqual({ ok: false, reason: "not_found" });
   });
 
 });

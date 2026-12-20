@@ -251,6 +251,35 @@ describe("buildSystemPrompt — Empfängerlogik", () => {
     expect(prompt).not.toContain("- SPD:");
   });
 
+  describe("Landesregierung eines anderen Bundeslandes", () => {
+    const bayern = getLandesregierungRecipient("BY", "head")!;
+
+    it("ersetzt den Wahlkreis-Block durch einen Satz zum eigenen Bundesland", () => {
+      const prompt = buildSystemPrompt(input({
+        level: "Land", landesregierung: bayern, politicians: [], senderBundeslandName: "Berlin",
+      }));
+      expect(prompt).toContain("LANDES-BEZUG BEI EINEM ANDEREN BUNDESLAND");
+      expect(prompt).toContain("Ich schreibe Ihnen aus Berlin, weil die Entscheidung alle betrifft");
+      expect(prompt).toContain("nicht in Bayern");
+      expect(prompt).not.toContain("WAHLKREIS-BEZUG KONKRET");
+    });
+
+    it("lässt den Prompt ohne senderBundeslandName unverändert", () => {
+      const prompt = buildSystemPrompt(input({
+        level: "Land", landesregierung: bayern, politicians: [],
+      }));
+      expect(prompt).toContain("WAHLKREIS-BEZUG KONKRET");
+      expect(prompt).not.toContain("LANDES-BEZUG BEI EINEM ANDEREN BUNDESLAND");
+    });
+
+    it("gilt nicht für Landtagsabgeordnete", () => {
+      const prompt = buildSystemPrompt(input({
+        level: "Land", politicians: [mdl], senderBundeslandName: "Berlin",
+      }));
+      expect(prompt).not.toContain("LANDES-BEZUG BEI EINEM ANDEREN BUNDESLAND");
+    });
+  });
+
   it("Kommune: politischer Empfänger + neutrale Anrede + Partei-Neutralität", () => {
     const prompt = buildSystemPrompt(input({ level: "Kommune", rathaus, politicians: [] }));
     expect(prompt).toContain("STRATEGIE FÜR DIE KOMMUNALE EBENE");

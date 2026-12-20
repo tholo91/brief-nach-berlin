@@ -121,6 +121,8 @@ export interface GenerateLetterInput {
   landesregierung?: LandesregierungRecipient;
   /** Land, nur Schulmodus: serverseitig aufgelöste Fachminister:in statt politicians[]. */
   landesminister?: LandesministerRecipient;
+  /** Nur bei einer Landesregierung außerhalb des PLZ-Landes: Name des Landes, in dem der Absender wohnt. */
+  senderBundeslandName?: string;
   /** Schreib-Merz: serverseitig aufgelöster Bundeskanzler statt politicians[]. */
   bundeskanzler?: BundeskanzlerRecipient;
   /** Neutraler Bund-Entwurf, dessen konkrete Person später eingesetzt wird. */

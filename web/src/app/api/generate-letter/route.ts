@@ -283,6 +283,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Empfänger nicht gefunden." }, { status: 400 });
     }
     const recipient = resolved.recipient;
+    // Brief an die Regierung eines anderen Landes (Zusatz-Länder einer Landeskampagne):
+    // der Prompt bekommt das Land des Absenders für einen Kontextsatz.
+    const senderState = lookupPLZWithLevel(data.plz);
+    const senderBundeslandName =
+      recipient.kind === "landesregierung" &&
+      senderState.bundeslandKey &&
+      senderState.bundeslandKey !== recipient.bundeslandKey
+        ? senderState.bundeslandName ?? undefined
+        : undefined;
 
     // Jugendmodus: kein Signal-Kontext, keine Folge-Mail, Briefkopie ohne Spendenbitte.
     const youth = resolveYouthLetterContext(data);
@@ -366,6 +375,7 @@ export async function POST(req: NextRequest) {
         recipient.kind === "landesregierung" ? recipient : undefined,
       landesminister:
         recipient.kind === "landesminister" ? recipient : undefined,
+      ...(senderBundeslandName ? { senderBundeslandName } : {}),
       campaignFixedRecipient:
         recipient.kind === "campaign_fixed" ? recipient : undefined,
       bundeskanzler:

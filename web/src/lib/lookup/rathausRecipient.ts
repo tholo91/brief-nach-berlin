@@ -4,6 +4,7 @@ import type { LandesministerRecipient } from "./landesministerRecipient";
 import type { Ressort } from "./ressorts";
 import type { BundeskanzlerRecipient } from "./bundeskanzlerRecipient";
 import type { CampaignFixedRecipientRecipient } from "./campaignFixedRecipient";
+import type { BundeslandKey } from "@/lib/campaigns/schema";
 import berlinBezirksaemterJson from "../../../data/berlin-bezirksaemter.json";
 
 interface BerlinBezirksamtEntry {
@@ -128,7 +129,12 @@ export type RecipientSelection =
   | { kind: "mdb_later" }
   | { kind: "bundeskanzler" }
   | { kind: "campaign_fixed" }
-  | { kind: "landesregierung"; addressee?: "institution" | "head" }
+  | {
+      kind: "landesregierung";
+      addressee?: "institution" | "head";
+      /** Nur Landeskampagnen mit Zusatz-Ländern: Land, an dessen Regierung statt der PLZ-Heimat geschrieben wird. */
+      bundeslandKey?: BundeslandKey;
+    }
   | { kind: "landesminister"; ressort: Ressort }
   | { kind: "rathaus" };
 

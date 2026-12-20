@@ -255,6 +255,11 @@ Nutze, wenn möglich, Stadtteil, Straße oder Ortsteil aus dem Input ("ich wohne
 const OUTSIDE_CONSTITUENCY_BLOCK = `WAHLKREIS-BEZUG BEI NICHTLOKALER PERSON (nicht verhandelbar):
 Die ausgewählte Person vertritt NICHT den Wahlkreis des Absenders. Behaupte niemals, sie sei die zuständige, lokale oder direkt gewählte Vertretung des Absenders. Ein Ort aus dem <transkript> darf als Lebensrealität des Absenders genannt werden, aber nie als gemeinsame Wahlkreisbeziehung.`;
 
+function otherStateBlock(sender: string, recipientState: string): string {
+  return `LANDES-BEZUG BEI EINEM ANDEREN BUNDESLAND (nicht verhandelbar):
+Der Absender lebt in ${sender} und schreibt bewusst an die Regierung von ${recipientState}. Drücke das in genau einem Satz in der Ich-Form aus, sinngemäß: „Ich schreibe Ihnen aus ${sender}, weil die Entscheidung alle betrifft.“ Der Absender wohnt und wählt nicht in ${recipientState}; stelle ihn deshalb nie als Einwohner oder Wähler von ${recipientState} dar.`;
+}
+
 function adoptionBlock(reason: AdoptionReason): string {
   const sentence =
     reason === "afd_only"
@@ -524,6 +529,12 @@ export function buildSystemPrompt(input: GenerateLetterInput): string {
         .replace(BUND_PARTEI_HEADER, LANDESREGIERUNG_PARTEI_HEADER)
         .replace(`\n${BUND_PARTEI_LIST}`, "")
         .replace(`${BUND_MDB_CONTEXT_BLOCK}\n\n`, "");
+      if (input.senderBundeslandName) {
+        prompt = prompt.replace(
+          BUND_WAHLKREIS_BLOCK,
+          otherStateBlock(input.senderBundeslandName, input.landesregierung.bundeslandName)
+        );
+      }
     } else {
       prompt = prompt
         .replace(BUND_ZUSTAENDIGKEIT_BLOCK, LAND_ZUSTAENDIGKEIT_BLOCK)

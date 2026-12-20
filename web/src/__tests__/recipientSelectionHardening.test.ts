@@ -226,6 +226,89 @@ describe("RecipientSelection server hardening", () => {
     expect(mockedResolveRecipientSelection).not.toHaveBeenCalled();
   });
 
+  describe("Zusatz-Länder einer Landeskampagne", () => {
+    const landCampaign = {
+      slug: "pruefungsverfahren-bundesrat",
+      targetLevel: "Land",
+      targetState: null,
+      landRecipient: "head",
+      extraStates: ["BY", "SN", "HE"],
+      excludedStates: ["ST"],
+      targetRecipient: null,
+      targetPoliticianIds: [],
+      topic: null,
+    } as const;
+    const campaignData = {
+      ...data,
+      campaign: { slug: landCampaign.slug, title: "Prüfungsverfahren" },
+    };
+    const byHead = { kind: "landesregierung", addressee: "head", bundeslandKey: "BY" } as const;
+    const byRecipient = getLandesregierungRecipient("BY", "head")!;
+
+    it("reicht die Zusatz-Länder und den bundeslandKey in selectPoliticianAction an den Guard", async () => {
+      mockedGetPublicCampaignBySlug.mockResolvedValue(landCampaign as never);
+      mockedResolveRecipientSelection.mockReturnValue({
+        ok: true,
+        recipient: byRecipient,
+        availableCount: 1,
+        relation: "institutional",
+      });
+
+      await expect(selectPoliticianAction({ ...campaignData }, byHead)).resolves.toMatchObject({
+        preCheckOk: true,
+      });
+      expect(mockedResolveRecipientSelection).toHaveBeenCalledWith(
+        "50667",
+        byHead,
+        expect.objectContaining({
+          campaignLandTarget: expect.objectContaining({
+            landRecipient: "head",
+            extraStates: ["BY", "SN", "HE"],
+            excludedStates: ["ST"],
+          }),
+        })
+      );
+    });
+
+    it("reicht sie in resendLetterAction unverändert an den Guard", async () => {
+      mockedGetPublicCampaignBySlug.mockResolvedValue(landCampaign as never);
+      mockedResolveRecipientSelection.mockReturnValue({
+        ok: true,
+        recipient: byRecipient,
+        availableCount: 1,
+        relation: "institutional",
+      });
+
+      await resendLetterAction(
+        { ...campaignData },
+        byHead,
+        "Ein gültiger Brieftext",
+        proofFor(byRecipient, "Ein gültiger Brieftext", landCampaign.slug),
+      );
+      expect(mockedResolveRecipientSelection).toHaveBeenCalledWith(
+        "50667",
+        byHead,
+        expect.objectContaining({
+          campaignLandTarget: expect.objectContaining({
+            extraStates: ["BY", "SN", "HE"],
+            excludedStates: ["ST"],
+          }),
+        })
+      );
+    });
+
+    it("lehnt einen ungültigen bundeslandKey als fehlerhafte Eingabe ab, bevor der Guard läuft", async () => {
+      mockedGetPublicCampaignBySlug.mockResolvedValue(landCampaign as never);
+      const malformed = { ...byHead, bundeslandKey: "XX" } as unknown as RecipientSelection;
+
+      await expect(selectPoliticianAction({ ...campaignData }, malformed)).resolves.toMatchObject({
+        error: "server_error",
+        message: "Ungültige Eingabe.",
+      });
+      expect(mockedResolveRecipientSelection).not.toHaveBeenCalled();
+    });
+  });
+
   it("lehnt dieselbe Manipulation auch beim erneuten Versand ab", async () => {
     mockedGetPublicCampaignBySlug.mockResolvedValue(fixedRecipientCampaign as never);
 

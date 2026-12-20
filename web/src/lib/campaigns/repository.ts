@@ -10,6 +10,7 @@ import {
   campaignLandRecipientSchema,
   compactCampaignSlug,
   isCampaignTargetLocked,
+  parseCampaignLandStates,
   parseCampaignPartyRule,
   parseCampaignTopic,
   resolveCampaignTarget,
@@ -52,6 +53,8 @@ type CampaignRow = {
   target_politician_ids: number[] | null;
   target_parties?: string[] | null;
   backup_recipient?: unknown;
+  extra_states?: string[] | null;
+  excluded_states?: string[] | null;
   topic_categories?: string[] | null;
   topic_labels?: string[] | null;
   topic_taxonomy_version?: string | null;
@@ -205,6 +208,7 @@ function mapCampaign(row: CampaignRow): Campaign {
     landRecipient: row.land_recipient == null ? null : campaignLandRecipientSchema.parse(row.land_recipient),
     targetPoliticianIds: row.target_politician_ids ?? [],
     ...parseCampaignPartyRule(row),
+    ...parseCampaignLandStates(row),
     topic: parseCampaignTopic(row),
     endsAt: row.ends_at ?? null,
     milestones:

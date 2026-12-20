@@ -71,6 +71,7 @@ import { checkRateLimit, hashIdentifier } from "@/lib/rateLimit";
 import { getPublicCampaignBySlug } from "@/lib/campaigns/repository";
 import { incrementLetterCounters } from "@/lib/counter";
 import { MistralStageError } from "@/lib/mistral";
+import { getLandesregierungRecipient } from "@/lib/lookup/landesregierungRecipient";
 
 function requestWith(body: unknown) {
   return {
@@ -214,7 +215,7 @@ describe("generate-letter RecipientSelection hardening", () => {
     { kind: "mdl", selectedPoliticianId: "12" },
     { kind: "landesregierung", selectedPoliticianId: 1 },
     { kind: "landesregierung", address: "Manipulierte Adresse" },
-    { kind: "landesregierung", bundeslandKey: "BY" },
+    { kind: "landesregierung", bundeslandKey: "XX" },
     { kind: "rathaus", selectedPoliticianId: 1 },
     { kind: "anderes" },
   ])("weist eine ungültige Auswahl am finalen API-Boundary ab", async (selection) => {
@@ -648,5 +649,91 @@ describe("generate-letter RecipientSelection hardening", () => {
 
       expect(claimAndSendCampaignMilestone).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe("generate-letter: Landesregierung eines anderen Bundeslandes", () => {
+  const landCampaign = {
+    slug: "pruefungsverfahren-bundesrat",
+    targetLevel: "Land",
+    targetState: null,
+    landRecipient: "head",
+    extraStates: ["BY", "SN", "HE"],
+    excludedStates: ["ST"],
+    targetRecipient: null,
+    targetPoliticianIds: [],
+    topic: null,
+  } as const;
+  const selection = { kind: "landesregierung", addressee: "head", bundeslandKey: "BY" } as const;
+
+  function setup(recipientKey: "BY" | "HB") {
+    const recipient = getLandesregierungRecipient(recipientKey, "head")!;
+    jest.clearAllMocks();
+    process.env.LANDTAG_ROUTING_ENABLED = "false";
+    process.env.LETTER_PROMPT_LEVEL_AWARE = "true";
+    process.env.LETTER_SIGNAL_TOKEN_SECRET = "generate-letter-route-test-secret";
+    process.env.LETTER_SIGNAL_EMAIL_HASH_SECRET = "generate-letter-route-email-test-secret";
+    jest.mocked(checkRateLimit).mockReturnValue({ allowed: true });
+    jest.mocked(hashIdentifier).mockReturnValue("hashed");
+    jest.mocked(getPublicCampaignBySlug).mockResolvedValue(landCampaign as never);
+    jest.mocked(resolveRecipientSelection).mockReturnValue({
+      ok: true,
+      availableCount: 1,
+      relation: "institutional",
+      recipient,
+    });
+    jest.mocked(generateLetter).mockResolvedValue({
+      letter: "Ein Brief.",
+      topic: null,
+      selectedRecipient: recipient,
+      selectedPolitician: null,
+      politicalLevel: "Land",
+      wordCount: 2,
+      wordCountInRange: false,
+      fallbackUsed: false,
+      mdbContextUsed: false,
+      retried: false,
+      model: "test-model",
+      temperature: 0,
+      generationMs: 1,
+    });
+  }
+
+  const body = (sel: unknown) => ({
+    wizardData: {
+      plz: "28203",
+      email: "test@example.org",
+      issueText: "Ein ausreichend langes Anliegen für den Test.",
+      letterLength: "1.5",
+      toneLevel: 3,
+      campaign: { slug: landCampaign.slug, title: "Prüfungsverfahren" },
+    },
+    selection: sel,
+  });
+
+  it("übergibt das Bundesland der PLZ als senderBundeslandName und die Zusatz-Länder an den Guard", async () => {
+    setup("BY");
+    const response = await POST(requestWith(body(selection)));
+
+    expect(response.status).toBe(200);
+    expect(resolveRecipientSelection).toHaveBeenCalledWith(
+      "28203",
+      selection,
+      expect.objectContaining({
+        campaignLandTarget: expect.objectContaining({ extraStates: ["BY", "SN", "HE"] }),
+      }),
+    );
+    expect(generateLetter).toHaveBeenCalledWith(
+      expect.objectContaining({ senderBundeslandName: "Bremen" }),
+    );
+  });
+
+  it("setzt senderBundeslandName nicht, wenn der Empfänger im eigenen Bundesland sitzt", async () => {
+    setup("HB");
+    const response = await POST(requestWith(body({ kind: "landesregierung", addressee: "head" })));
+
+    expect(response.status).toBe(200);
+    const input = jest.mocked(generateLetter).mock.calls[0][0];
+    expect(input).not.toHaveProperty("senderBundeslandName");
   });
 });

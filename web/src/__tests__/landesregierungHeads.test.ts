@@ -71,7 +71,7 @@ describe("Landeskampagne — 16 Regierungschef:innen", () => {
     expect(recipientSelectionSchema.safeParse({ kind: "landesregierung", addressee: "head" }).success).toBe(true);
     for (const payload of [
       { kind: "landesregierung", addressee: "head", headName: "Falscher Name" },
-      { kind: "landesregierung", addressee: "head", bundeslandKey: "BY" },
+      { kind: "landesregierung", addressee: "head", bundeslandKey: "XX" },
       { kind: "landesregierung", addressee: "head", postalAddress: "Falsche Anschrift" },
       { kind: "landesregierung", addressee: "other" },
     ]) {

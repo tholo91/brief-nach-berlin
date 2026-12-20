@@ -31,7 +31,10 @@ export type ResolveRecipientResult =
     }
   | { ok: false; reason: "not_found" | "kommune_not_applicable" };
 
-type CampaignLandTarget = Pick<Campaign, "landRecipient" | "targetState">;
+type CampaignLandTarget = Pick<
+  Campaign,
+  "landRecipient" | "targetState" | "extraStates" | "excludedStates"
+>;
 
 export function campaignLandSelection(
   choice: NonNullable<CampaignLandTarget["landRecipient"]>
@@ -57,6 +60,8 @@ type ResolveRecipientOptions = {
  * - landesminister: nur Bundesland (aus der PLZ) und Ressort-Code; keine Client-ID.
  * - rathaus/landesregierung: es wird KEINE Client-ID akzeptiert; der Empfänger
  *   wird aus der PLZ oder aus dem serverseitig geladenen Kampagnenziel gebaut.
+ * - landesregierung mit bundeslandKey: nur für eine serverseitig geladene Landeskampagne,
+ *   deren extraStates den Key enthalten; ist das PLZ-Land in excludedStates, geht nur das.
  */
 export function resolveRecipientSelection(
   plz: string,
@@ -64,6 +69,7 @@ export function resolveRecipientSelection(
   options: ResolveRecipientOptions = {}
 ): ResolveRecipientResult {
   const target = options.campaignLandTarget;
+  const extraKey = selection.kind === "landesregierung" ? selection.bundeslandKey : undefined;
   if (target?.landRecipient) {
     const required = campaignLandSelection(target.landRecipient);
     const matches = required.kind === "landesminister"
@@ -73,6 +79,19 @@ export function resolveRecipientSelection(
     if (!matches || (target.targetState && lookupPLZWithLevel(plz).bundeslandKey !== target.targetState)) {
       return { ok: false, reason: "not_found" };
     }
+    if (extraKey) {
+      if (!(target.extraStates ?? []).includes(extraKey)) {
+        return { ok: false, reason: "not_found" };
+      }
+    } else {
+      const ownKey = lookupPLZWithLevel(plz).bundeslandKey;
+      const excluded: readonly string[] = target.excludedStates ?? [];
+      if (ownKey && excluded.includes(ownKey)) {
+        return { ok: false, reason: "not_found" };
+      }
+    }
+  } else if (extraKey) {
+    return { ok: false, reason: "not_found" };
   } else if (options.campaignSlug && selection.kind === "landesminister") {
     return { ok: false, reason: "not_found" };
   }
@@ -177,9 +196,10 @@ export function resolveRecipientSelection(
 
   if (selection.kind === "landesregierung") {
     const result = lookupPLZWithLevel(plz);
-    const landesregierung = result.bundeslandKey
+    const governmentKey = extraKey ?? result.bundeslandKey;
+    const landesregierung = governmentKey
       ? getLandesregierungRecipient(
-          result.bundeslandKey,
+          governmentKey,
           selection.addressee === "head" ? "head" : "institution"
         )
       : null;

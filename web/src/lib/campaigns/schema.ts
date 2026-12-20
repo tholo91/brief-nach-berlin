@@ -314,6 +314,10 @@ export type Campaign = {
   targetLevel: CampaignTargetLevel;
   targetState: BundeslandKey | null;
   landRecipient?: CampaignLandRecipient | null;
+  /** Nur Land mit land_recipient institution/head: weitere Länder, die zusätzlich zum eigenen Land wählbar sind. */
+  extraStates?: BundeslandKey[];
+  /** Nur Land mit land_recipient institution/head: Länder, deren eigene Landesregierung nicht angeboten wird. */
+  excludedStates?: BundeslandKey[];
   targetRecipient: CampaignFixedRecipient | null;
   targetPoliticianIds: number[];
   /** Nur Bund: Parteien, deren MdBs infrage kommen (exakte Politician.party-Strings). */
@@ -370,6 +374,29 @@ export function parseCampaignPartyRule(row: {
     }
   }
   return { targetParties, backupRecipient };
+}
+
+// Liest Zusatz-Länder und ausgeschlossene Länder aus der Zeile. Ein Tippfehler im SQL
+// darf die Kampagnenseite nicht lahmlegen: ungültige und doppelte Keys fallen weg,
+// ein Key in beiden Listen zählt nur als ausgeschlossen.
+export function parseCampaignLandStates(row: {
+  target_level?: string | null;
+  extra_states?: unknown;
+  excluded_states?: unknown;
+}): { extraStates: BundeslandKey[]; excludedStates: BundeslandKey[] } {
+  if (row.target_level !== "Land") return { extraStates: [], excludedStates: [] };
+  const parseKeys = (value: unknown): BundeslandKey[] => {
+    if (!Array.isArray(value)) return [];
+    const keys: BundeslandKey[] = [];
+    for (const item of value) {
+      const parsed = campaignTargetStateSchema.safeParse(item);
+      if (parsed.success && !keys.includes(parsed.data)) keys.push(parsed.data);
+    }
+    return keys;
+  };
+  const excludedStates = parseKeys(row.excluded_states);
+  const extraStates = parseKeys(row.extra_states).filter((key) => !excludedStates.includes(key));
+  return { extraStates, excludedStates };
 }
 
 export function parseCampaignTopic(row: {

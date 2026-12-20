@@ -1,5 +1,16 @@
 jest.mock("@/lib/mistral", () => ({}));
+jest.mock("next/link", () => {
+  const { createElement } = jest.requireActual<typeof import("react")>("react");
+  return {
+    __esModule: true,
+    default: ({ children, href }: { children: React.ReactNode; href: string }) =>
+      createElement("a", { href }, children),
+  };
+});
 
+import { renderToStaticMarkup } from "react-dom/server";
+import PruefungsverfahrenPage, { metadata } from "@/app/(site)/pruefungsverfahren/page";
+import sitemap from "@/app/sitemap";
 import {
   PRUEFUNGSVERFAHREN_SLUGS,
   resolvePruefungsverfahren,
@@ -66,5 +77,109 @@ describe("resolvePruefungsverfahren", () => {
       innenminister: "pruefungsverfahren-dobrindt",
       bundesrat: "pruefungsverfahren-bundesrat",
     });
+  });
+});
+
+describe("/pruefungsverfahren page", () => {
+  const DASHES = /[\u2013\u2014]/;
+
+  async function render(searchParams: { [key: string]: string | string[] | undefined } = {}) {
+    return renderToStaticMarkup(
+      await PruefungsverfahrenPage({ searchParams: Promise.resolve(searchParams) }),
+    );
+  }
+
+  const states: Array<[string, { [key: string]: string | string[] | undefined }]> = [
+    ["no input", {}],
+    ["Berlin", { plz: "10115" }],
+    ["Sachsen-Anhalt", { plz: "39104" }],
+    ["unknown", { plz: "99999" }],
+    ["invalid", { plz: "1234" }],
+  ];
+
+  it("shows facts and the form, but no results or errors without input", async () => {
+    const html = await render();
+    expect(html).toContain("Zwölf Länder");
+    expect(html).toContain('name="plz"');
+    expect(html).not.toContain("/kampagne/");
+    expect(html).not.toContain('role="alert"');
+  });
+
+  it("shows both campaign links and the Bundesland for a normal PLZ", async () => {
+    const html = await render({ plz: "10115" });
+    expect(html).toContain('href="/kampagne/pruefungsverfahren-dobrindt?plz=10115"');
+    expect(html).toContain('href="/kampagne/pruefungsverfahren-bundesrat?plz=10115"');
+    expect(html).toContain("Berlin");
+  });
+
+  it("shows only the Innenminister link plus a note for Sachsen-Anhalt", async () => {
+    const html = await render({ plz: "39104" });
+    expect(html).toContain('href="/kampagne/pruefungsverfahren-dobrindt?plz=39104"');
+    expect(html).not.toContain("pruefungsverfahren-bundesrat");
+    expect(html).toContain("Sachsen-Anhalt");
+    expect(html).toContain("hier nur den Brief an den Bundesinnenminister");
+  });
+
+  it("shows a friendly error for an unknown PLZ", async () => {
+    const html = await render({ plz: "99999" });
+    expect(html).toContain('role="alert"');
+    expect(html).toContain("Diese Postleitzahl finde ich nicht.");
+    expect(html).not.toContain("/kampagne/");
+  });
+
+  it("shows the format error for a malformed PLZ and keeps the input", async () => {
+    const html = await render({ plz: "1234" });
+    expect(html).toContain("Bitte gib eine gültige 5-stellige Postleitzahl ein.");
+    expect(html).toContain('value="1234"');
+    expect(html).toContain('aria-invalid="true"');
+    expect(html).toContain('aria-describedby="plz-fehler"');
+    expect(html).toContain('id="plz-fehler"');
+    expect(html).not.toContain("/kampagne/");
+  });
+
+  it("has an accessible PLZ input", async () => {
+    const html = await render();
+    expect(html).toMatch(/<label[^>]*for="plz"[^>]*>Deine Postleitzahl<\/label>/);
+    expect(html).toContain('inputMode="numeric"');
+    expect(html).toContain('pattern="[0-9]{5}"');
+    expect(html).toContain('maxLength="5"');
+    expect(html).toContain("required");
+    expect(html).toContain('autoComplete="postal-code"');
+    expect(html).not.toContain("aria-invalid");
+  });
+
+  it.each(states)("passes the copy gates: %s", async (_label, searchParams) => {
+    const html = await render(searchParams);
+    expect(html).not.toMatch(DASHES);
+    expect(html).not.toMatch(/verbot/i);
+    expect(html).not.toMatch(/\b(wir|uns|unser\w*)\b/i);
+    expect(html).not.toContain("Brief nach Berlin");
+    expect(html).not.toMatch(/\b(CDU|CSU|SPD|FDP|BSW)\b|Grünen|Linke/);
+    expect(html).toContain("Prüfung durch das Bundesverfassungsgericht");
+    expect(html).toContain("18. Dezember 2026");
+  });
+
+  it("has snippet-safe metadata", () => {
+    const title = String(metadata.title);
+    const description = String(metadata.description);
+    expect(title.split(" | ")[0].length).toBeLessThanOrEqual(50);
+    expect(title.length).toBeLessThanOrEqual(70);
+    expect(description.length).toBeLessThanOrEqual(155);
+    expect(title).not.toMatch(DASHES);
+    expect(description).not.toMatch(DASHES);
+    expect(String(metadata.alternates?.canonical)).toMatch(/\/pruefungsverfahren$/);
+  });
+
+  it("includes FAQPage and Article JSON-LD with 4 to 5 questions", async () => {
+    const html = await render();
+    expect(html).toContain('"@type":"Article"');
+    expect(html).toContain('"@type":"FAQPage"');
+    const questions = html.match(/"@type":"Question"/g) ?? [];
+    expect(questions.length).toBeGreaterThanOrEqual(4);
+    expect(questions.length).toBeLessThanOrEqual(5);
+  });
+
+  it("is listed in the sitemap", () => {
+    expect(sitemap().some((entry) => entry.url.endsWith("/pruefungsverfahren"))).toBe(true);
   });
 });

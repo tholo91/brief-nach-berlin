@@ -3,10 +3,15 @@ export type MdbContactQuery =
   | { type: "mdb"; mdbId: number; plz?: string }
   | null;
 
+export function parsePlzParam(
+  value: string | string[] | null | undefined,
+): string | undefined {
+  return typeof value === "string" && /^\d{5}$/.test(value) ? value : undefined;
+}
+
 export function resolveMdbContactQuery(search: string): MdbContactQuery {
   const params = new URLSearchParams(search);
-  const rawPlz = params.get("plz");
-  const plz = rawPlz && /^\d{5}$/.test(rawPlz) ? rawPlz : undefined;
+  const plz = parsePlzParam(params.get("plz"));
 
   const mdb = params.get("mdb");
   if (mdb && /^\d+$/.test(mdb)) {

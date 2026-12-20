@@ -8,6 +8,7 @@ import {
   getRecentActiveCampaigns,
 } from "@/lib/campaigns/repository";
 import { isCampaignEnded } from "@/lib/campaigns/endDate";
+import { parsePlzParam } from "@/lib/lookup/mdbContactQuery";
 import { campaignSlugSchema } from "@/lib/campaigns/schema";
 import {
   getSpecialCampaignBySlug,
@@ -16,6 +17,7 @@ import {
 
 type CampaignPageProps = {
   params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
 async function resolveCampaign(rawSlug: string) {
@@ -79,15 +81,21 @@ export async function generateMetadata({
   };
 }
 
-export default async function CampaignPage({ params }: CampaignPageProps) {
+export default async function CampaignPage({
+  params,
+  searchParams,
+}: CampaignPageProps) {
   const { slug: rawSlug } = await params;
+  const initialPlz = parsePlzParam((await searchParams)?.plz);
   if (getSpecialCampaignBySlug(rawSlug)) {
     permanentRedirect(SCHREIB_MERZ_CAMPAIGN.path);
   }
   const resolved = await resolveCampaign(rawSlug);
   if (!resolved) notFound();
   if (resolved.shouldRedirect) {
-    permanentRedirect(`/kampagne/${resolved.campaign.slug}`);
+    permanentRedirect(
+      `/kampagne/${resolved.campaign.slug}${initialPlz ? `?plz=${initialPlz}` : ""}`
+    );
   }
 
   const { campaign } = resolved;
@@ -104,5 +112,5 @@ export default async function CampaignPage({ params }: CampaignPageProps) {
     );
   }
 
-  return <CampaignHero campaign={campaign} />;
+  return <CampaignHero campaign={campaign} initialPlz={initialPlz} />;
 }

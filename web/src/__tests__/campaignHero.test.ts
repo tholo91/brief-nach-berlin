@@ -14,8 +14,12 @@ jest.mock("@/components/campaigns/CampaignBackground", () => {
   };
 });
 
+const mockIssueStarter = jest.fn((props: { initialPlz?: string }) => {
+  void props;
+  return null;
+});
 jest.mock("@/components/campaigns/CampaignIssueStarter", () => ({
-  CampaignIssueStarter: () => null,
+  CampaignIssueStarter: (props: { initialPlz?: string }) => mockIssueStarter(props),
 }));
 
 const campaign: Parameters<typeof CampaignHero>[0]["campaign"] = {
@@ -34,6 +38,19 @@ const campaign: Parameters<typeof CampaignHero>[0]["campaign"] = {
 };
 
 describe("campaign hero", () => {
+  beforeEach(() => {
+    mockIssueStarter.mockClear();
+  });
+
+  it("gibt initialPlz unverändert an den Starter weiter", () => {
+    renderToStaticMarkup(createElement(CampaignHero, { campaign, initialPlz: "10115" }));
+    expect(mockIssueStarter.mock.calls[0][0].initialPlz).toBe("10115");
+
+    mockIssueStarter.mockClear();
+    renderToStaticMarkup(createElement(CampaignHero, { campaign }));
+    expect(mockIssueStarter.mock.calls[0][0].initialPlz).toBeUndefined();
+  });
+
   it("shows the mobile land campaign header as a link to the description", () => {
     const markup = renderToStaticMarkup(
       createElement(CampaignHero, { campaign })

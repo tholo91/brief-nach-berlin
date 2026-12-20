@@ -19,7 +19,8 @@ jest.mock("@/lib/actions/reportCampaign", () => ({
 }));
 
 jest.mock("@/components/campaigns/CampaignHero", () => ({
-  CampaignHero: () => createElement("div", { "data-testid": "campaign-hero" }),
+  CampaignHero: ({ initialPlz }: { initialPlz?: string }) =>
+    createElement("div", { "data-testid": "campaign-hero", "data-plz": initialPlz ?? "" }),
 }));
 jest.mock("@/components/campaigns/CampaignBackground", () => ({
   CampaignBackground: ({ children }: { children: React.ReactNode }) =>
@@ -96,12 +97,67 @@ describe("campaign page resolution", () => {
     expect(getActiveCampaignByCompactSlug).toHaveBeenCalledWith("ab");
   });
 
+  it("keeps a valid plz when redirecting a compact alias", async () => {
+    jest.mocked(getActiveCampaignByCompactSlug).mockResolvedValue(campaign);
+
+    await expect(
+      CampaignPage({
+        params: Promise.resolve({ slug: "duisburgretten" }),
+        searchParams: Promise.resolve({ plz: "10115" }),
+      })
+    ).rejects.toThrow("redirect:/kampagne/duisburg-retten?plz=10115");
+
+    await expect(
+      CampaignPage({
+        params: Promise.resolve({ slug: "duisburgretten" }),
+        searchParams: Promise.resolve({ plz: "1011a" }),
+      })
+    ).rejects.toThrow(/^redirect:\/kampagne\/duisburg-retten$/);
+
+    await expect(
+      CampaignPage({ params: Promise.resolve({ slug: "duisburgretten" }) })
+    ).rejects.toThrow(/^redirect:\/kampagne\/duisburg-retten$/);
+  });
+
   it("does not redirect an ambiguous compact alias", async () => {
     await expect(
       CampaignPage({ params: Promise.resolve({ slug: "duisburgretten" }) })
     ).rejects.toThrow("not found");
 
     expect(permanentRedirect).not.toHaveBeenCalled();
+  });
+});
+
+describe("campaign page plz param", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    jest.mocked(getPublicCampaignBySlug).mockResolvedValue(campaign);
+    jest.mocked(getActiveCampaignByCompactSlug).mockResolvedValue(null);
+  });
+
+  async function renderWith(searchParams?: { [key: string]: string | string[] | undefined }) {
+    return renderToStaticMarkup(
+      await CampaignPage({
+        params: Promise.resolve({ slug: campaign.slug }),
+        ...(searchParams ? { searchParams: Promise.resolve(searchParams) } : {}),
+      })
+    );
+  }
+
+  it("passes a valid plz to the hero", async () => {
+    expect(await renderWith({ plz: "10115" })).toContain('data-plz="10115"');
+  });
+
+  it.each([
+    ["malformed", { plz: "1011a" }],
+    ["repeated", { plz: ["10115", "28195"] }],
+    ["missing", {}],
+  ])("ignores a %s plz", async (_label, searchParams) => {
+    expect(await renderWith(searchParams)).toContain('data-plz=""');
+  });
+
+  it("renders without searchParams at all", async () => {
+    expect(await renderWith()).toContain('data-plz=""');
   });
 });
 

@@ -1,4 +1,4 @@
-import { resolveMdbContactQuery } from "@/lib/lookup/mdbContactQuery";
+import { parsePlzParam, resolveMdbContactQuery } from "@/lib/lookup/mdbContactQuery";
 
 describe("resolveMdbContactQuery", () => {
   it.each(["?plz=28195&mdb=123", "?mdb=123&plz=28195"])(
@@ -44,4 +44,21 @@ describe("resolveMdbContactQuery", () => {
       expect(resolveMdbContactQuery(search)).toBeNull();
     },
   );
+});
+
+describe("parsePlzParam", () => {
+  it("accepts exactly five digits", () => {
+    expect(parsePlzParam("10115")).toBe("10115");
+  });
+
+  it.each(["1011", "101155", "1011a", " 10115", "10115\n", "", null, undefined])(
+    "ignores anything else: %p",
+    (value) => {
+      expect(parsePlzParam(value)).toBeUndefined();
+    },
+  );
+
+  it("ignores a repeated param", () => {
+    expect(parsePlzParam(["10115", "28195"])).toBeUndefined();
+  });
 });

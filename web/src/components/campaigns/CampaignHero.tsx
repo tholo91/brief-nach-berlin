@@ -95,7 +95,13 @@ function formatHostname(url: string | null): string | null {
   }
 }
 
-export function CampaignHero({ campaign }: { campaign: PublicCampaign }) {
+export function CampaignHero({
+  campaign,
+  initialPlz,
+}: {
+  campaign: PublicCampaign;
+  initialPlz?: string;
+}) {
   const attribution = campaign.creatorName?.trim();
   const formattedLetterCount = new Intl.NumberFormat("de-DE").format(
     campaign.letterCount
@@ -225,6 +231,7 @@ export function CampaignHero({ campaign }: { campaign: PublicCampaign }) {
             logoPath={campaign.logoPath}
             targetLevel={campaign.targetLevel}
             targetState={campaign.targetState}
+            initialPlz={initialPlz}
           />
         </div>
 

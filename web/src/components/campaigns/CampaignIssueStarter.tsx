@@ -46,6 +46,7 @@ type CampaignIssueStarterProps = {
   logoPath?: string | null;
   targetLevel?: "Bund" | "Land" | "Fixed";
   targetState?: string | null;
+  initialPlz?: string;
 };
 
 export function CampaignIssueStarter({
@@ -60,6 +61,7 @@ export function CampaignIssueStarter({
   logoPath,
   targetLevel,
   targetState,
+  initialPlz,
 }: CampaignIssueStarterProps) {
   const router = useRouter();
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -127,12 +129,14 @@ export function CampaignIssueStarter({
       campaignLogoPath: logoPath?.trim() || undefined,
       ...(targetLevel ? { campaignTargetLevel: targetLevel } : {}),
       ...(targetState ? { campaignTargetState: targetState } : {}),
+      ...(initialPlz ? { plz: initialPlz } : {}),
     });
     router.push(WIZARD_PATH);
   }, [
     creatorName,
     externalUrl,
     initialIssueText,
+    initialPlz,
     issueTextAlternatives,
     issueTextAlternativesBase,
     logoPath,

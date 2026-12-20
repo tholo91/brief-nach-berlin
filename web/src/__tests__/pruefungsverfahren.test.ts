@@ -1,4 +1,7 @@
 jest.mock("@/lib/mistral", () => ({}));
+jest.mock("@/lib/campaigns/repository", () => ({
+  getPublicCampaignBySlug: jest.fn(),
+}));
 jest.mock("next/link", () => {
   const { createElement } = jest.requireActual<typeof import("react")>("react");
   return {
@@ -15,6 +18,7 @@ import {
   PRUEFUNGSVERFAHREN_SLUGS,
   resolvePruefungsverfahren,
 } from "@/lib/campaigns/pruefungsverfahren";
+import { getPublicCampaignBySlug } from "@/lib/campaigns/repository";
 
 const INNENMINISTER = "/kampagne/pruefungsverfahren-dobrindt";
 const BUNDESRAT = "/kampagne/pruefungsverfahren-bundesrat";
@@ -82,6 +86,15 @@ describe("resolvePruefungsverfahren", () => {
 
 describe("/pruefungsverfahren page", () => {
   const DASHES = /[\u2013\u2014]/;
+  const getPublicCampaign = jest.mocked(getPublicCampaignBySlug);
+  const openCampaign = {
+    endsAt: null,
+    logoPath: null,
+  } as NonNullable<Awaited<ReturnType<typeof getPublicCampaignBySlug>>>;
+
+  beforeEach(() => {
+    getPublicCampaign.mockReset().mockResolvedValue(openCampaign);
+  });
 
   async function render(searchParams: { [key: string]: string | string[] | undefined } = {}) {
     return renderToStaticMarkup(
@@ -110,7 +123,23 @@ describe("/pruefungsverfahren page", () => {
     expect(html).toContain('href="/kampagne/pruefungsverfahren-dobrindt?plz=10115"');
     expect(html).toContain('href="/kampagne/pruefungsverfahren-bundesrat?plz=10115"');
     expect(html).toContain("Berlin");
+    expect(html).toContain("Brief an A. Dobrindt (Bundesinnenminister)");
+    expect(html).toContain("Wem willst du schreiben?");
+    expect(html).toContain("Schreib einen Brief mit deiner Meinung!");
   });
+
+  it.each([null, { ...openCampaign, endsAt: "2000-01-01T00:00:00Z" }])(
+    "holds both links until both campaigns are open (%p)",
+    async (bundesratCampaign) => {
+      getPublicCampaign.mockImplementation(async (slug) =>
+        slug === PRUEFUNGSVERFAHREN_SLUGS.bundesrat ? bundesratCampaign : openCampaign,
+      );
+      const html = await render({ plz: "10115" });
+      expect(html).toContain("Die Briefvorlagen sind noch in Vorbereitung.");
+      expect(html).toContain("Berlin");
+      expect(html).not.toContain('href="/kampagne/');
+    },
+  );
 
   it("shows only the Innenminister link plus a note for Sachsen-Anhalt", async () => {
     const html = await render({ plz: "39104" });
@@ -118,6 +147,7 @@ describe("/pruefungsverfahren page", () => {
     expect(html).not.toContain("pruefungsverfahren-bundesrat");
     expect(html).toContain("Sachsen-Anhalt");
     expect(html).toContain("hier nur den Brief an den Bundesinnenminister");
+    expect(html.indexOf("gegen den Beschluss")).toBeLessThan(html.indexOf('href="/kampagne/'));
   });
 
   it("shows a friendly error for an unknown PLZ", async () => {
@@ -145,13 +175,15 @@ describe("/pruefungsverfahren page", () => {
     expect(html).toContain('maxLength="5"');
     expect(html).toContain("required");
     expect(html).toContain('autoComplete="postal-code"');
+    expect(html).toContain('aria-label="Warum brauche ich meine Postleitzahl?"');
+    expect(html).not.toContain("aria-describedby");
     expect(html).not.toContain("aria-invalid");
   });
 
   it.each(states)("passes the copy gates: %s", async (_label, searchParams) => {
     const html = await render(searchParams);
     expect(html).not.toMatch(DASHES);
-    expect(html).not.toMatch(/verbot/i);
+    expect(html).toContain("AfD-Verbotsverfahren prüfen");
     expect(html).not.toMatch(/\b(wir|uns|unser\w*)\b/i);
     expect(html).not.toContain("Brief nach Berlin");
     expect(html).not.toMatch(/\b(CDU|CSU|SPD|FDP|BSW)\b|Grünen|Linke/);
@@ -170,13 +202,12 @@ describe("/pruefungsverfahren page", () => {
     expect(String(metadata.alternates?.canonical)).toMatch(/\/pruefungsverfahren$/);
   });
 
-  it("includes FAQPage and Article JSON-LD with 4 to 5 questions", async () => {
+  it("includes Article and FAQPage JSON-LD for the factual FAQ entries", async () => {
     const html = await render();
     expect(html).toContain('"@type":"Article"');
     expect(html).toContain('"@type":"FAQPage"');
     const questions = html.match(/"@type":"Question"/g) ?? [];
-    expect(questions.length).toBeGreaterThanOrEqual(4);
-    expect(questions.length).toBeLessThanOrEqual(5);
+    expect(questions).toHaveLength(6);
   });
 
   it("is listed in the sitemap", () => {

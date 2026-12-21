@@ -206,10 +206,7 @@ export default async function AfdVerbotJetztPage() {
           >
             An wen willst du schreiben?
           </h2>
-          <p className="mt-2 max-w-2xl font-body text-base leading-relaxed text-pretty text-warmgrau">
-            Such dir aus, welche Seite deinen Brief bekommt.
-          </p>
-          <p className="mt-3 max-w-2xl font-body text-base leading-relaxed text-pretty text-waldgruen-dark">
+          <p className="mt-2 max-w-2xl font-body text-base leading-relaxed text-pretty text-waldgruen-dark">
             {`Die Forderungen kommen von der Initiative ${INITIATIVE.name} Brief-nach-Berlin ist nur das Werkzeug für den handgeschriebenen Brief.`}
           </p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">

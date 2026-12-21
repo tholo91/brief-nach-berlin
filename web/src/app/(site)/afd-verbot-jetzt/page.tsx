@@ -107,6 +107,8 @@ const recipients = [
     key: "innenminister",
     addressee: "Alexander Dobrindt",
     role: "Bundesminister des Innern",
+    image: "/images/afd-verbot-jetzt/karte-dobrindt.webp",
+    imageAlt: "Gemaltes Porträt von Alexander Dobrindt",
     text: "Die Bundesregierung soll die Arbeitsgruppe jetzt einsetzen und einen Verbotsantrag vorbereiten lassen. Der Bundesinnenminister gehört ihr an.",
     cta: "Brief an Dobrindt",
   },
@@ -114,6 +116,8 @@ const recipients = [
     key: "bundesrat",
     addressee: "Eine Landesregierung",
     role: "Stimme im Bundesrat",
+    image: "/images/afd-verbot-jetzt/karte-landesregierung.webp",
+    imageAlt: "Gemalte Deutschlandkarte mit den Grenzen der Bundesländer",
     text: "Der Bundesrat kann den Antrag auch selbst stellen. Über deine PLZ finde ich deine Landesregierung, oder du schreibst Bayern, Sachsen oder Hessen.",
     cta: "Brief an eine Landesregierung",
   },
@@ -182,15 +186,14 @@ export default async function AfdVerbotJetztPage() {
               className="flex w-fit items-center gap-3"
             >
               <CampaignLogo logoPath={logoPath} name={INITIATIVE.name} size="lg" />
-              <span className="font-body text-base font-semibold text-waldgruen-dark">
-                {INITIATIVE.name}
+              <span className="flex flex-col">
+                <span className="font-body text-base font-semibold text-waldgruen-dark">
+                  {INITIATIVE.name}
+                </span>
+                <span className="font-body text-sm text-warmgrau underline decoration-waldgruen/30 underline-offset-4">
+                  afd-verbot.jetzt
+                </span>
               </span>
-            </a>
-            <a
-              href={`#${RECIPIENTS_ANCHOR}`}
-              className="font-body text-base font-semibold text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
-            >
-              Direkt zu den Empfängern
             </a>
           </div>
         </section>
@@ -215,10 +218,21 @@ export default async function AfdVerbotJetztPage() {
                 key={recipient.key}
                 className="flex flex-col rounded-xl border border-waldgruen/20 bg-surface p-5 md:p-6"
               >
-                <p className="font-typewriter text-xl text-waldgruen-dark">
-                  {recipient.addressee}
-                </p>
-                <p className="font-typewriter text-sm text-waldgruen-dark/80">{recipient.role}</p>
+                <div className="flex items-start justify-between gap-4">
+                  <div>
+                    <p className="font-typewriter text-xl text-waldgruen-dark">
+                      {recipient.addressee}
+                    </p>
+                    <p className="font-typewriter text-sm text-waldgruen-dark/80">{recipient.role}</p>
+                  </div>
+                  <Image
+                    src={recipient.image}
+                    alt={recipient.imageAlt}
+                    width={64}
+                    height={64}
+                    className="h-14 w-14 shrink-0 rounded-full border border-waldgruen/20 object-cover md:h-16 md:w-16"
+                  />
+                </div>
                 <p className="mt-4 flex-1 font-body text-base leading-relaxed text-pretty text-warmgrau">
                   {recipient.text}
                 </p>

@@ -77,7 +77,8 @@ describe("/afd-verbot-jetzt page", () => {
     expect(html).toContain("Brief-nach-Berlin");
     expect(html).toContain('href="https://afd-verbot.jetzt/de/offener-brief"');
     expect(html).toContain('href="https://afd-verbot.jetzt/de/abgeordnetentool"');
-    expect(html).toContain('href="#empfaenger"');
+    expect(html).not.toContain('href="#empfaenger"');
+    expect(html).toContain(">afd-verbot.jetzt<");
   });
 
   it("passes the copy gates", async () => {

@@ -1,0 +1,285 @@
+import Link from "next/link";
+import Image from "next/image";
+import type { Metadata } from "next";
+import { APP_URL } from "@/lib/config";
+import { FAQAccordion } from "@/components/FAQAccordion";
+import { isCampaignEnded } from "@/lib/campaigns/endDate";
+import {
+  AFD_VERBOT_JETZT_INITIATIVE,
+  AFD_VERBOT_JETZT_SLUGS,
+} from "@/lib/campaigns/afdVerbotJetzt";
+import { getPublicCampaignBySlug } from "@/lib/campaigns/repository";
+
+const URL_PATH = "/afd-verbot-jetzt";
+const RECIPIENTS_ANCHOR = "empfaenger";
+const PUBLISHED = "2026-12-21";
+const HEADLINE = "AfD-Verbot jetzt vorbereiten";
+const TITLE = `${HEADLINE} | Brief-nach-Berlin`;
+const HERO_IMAGE = "/images/letter-on-desk-winter-grundgesetz.webp";
+const HERO_IMAGE_ALT =
+  "Brief, Luftpostumschlag, Füller und weißes Grundgesetz auf dem Schreibtisch. Durch das Fenster ist die Reichstagskuppel im Schnee zu sehen.";
+const SHARE_TEXT =
+  "Die Initiative AfD-Verbot Jetzt! fordert, dass ein Verbotsantrag jetzt vorbereitet wird. Schreib einen Brief mit deiner Meinung!";
+const DESCRIPTION =
+  "Die Initiative AfD-Verbot Jetzt! will einen Verbotsantrag vorbereiten lassen. Schreib per Hand an den Bundesinnenminister oder deine Landesregierung.";
+
+export const metadata: Metadata = {
+  title: TITLE,
+  description: DESCRIPTION,
+  alternates: { canonical: `${APP_URL}${URL_PATH}` },
+  robots: { index: false, follow: false },
+  openGraph: {
+    title: HEADLINE,
+    description: SHARE_TEXT,
+    type: "article",
+    locale: "de_DE",
+    url: `${APP_URL}${URL_PATH}`,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: HEADLINE,
+    description: SHARE_TEXT,
+  },
+};
+
+const faqs = [
+  {
+    q: "Was hat der Bundesrat am 18. Dezember 2026 beschlossen?",
+    a: "Der Bundesrat hat die Bundesregierung aufgefordert, eine Arbeitsgruppe von Bund und Ländern zum rechtlichen Umgang mit der AfD einzurichten. Zwölf Länder stimmten dafür. Die Arbeitsgruppe soll ergebnisoffen prüfen, ob die Voraussetzungen für einen Verbotsantrag oder andere rechtliche Schritte vorliegen.",
+  },
+  {
+    q: "Was schlägt Alexander Dobrindt stattdessen vor?",
+    a: "Dobrindt hat ein Gremium mit sechs Richterinnen und Richtern vorgeschlagen. Es soll prüfen können, ob die Voraussetzungen für ein Parteiverbot vorliegen.",
+  },
+  {
+    q: "Wer kann eine Prüfung durch das Bundesverfassungsgericht beantragen?",
+    a: "Einen solchen Antrag beim Bundesverfassungsgericht können nur Bundestag, Bundesrat oder Bundesregierung stellen (§ 43 Bundesverfassungsgerichtsgesetz). Einzelne Bürgerinnen und Bürger können das nicht, sie können aber den Stellen schreiben, die darüber entscheiden.",
+  },
+  {
+    q: "Wem kann ich schreiben?",
+    a: "Du kannst dem Bundesinnenminister oder einer Landesregierung schreiben. Der Innenminister gehört der Bundesregierung an. Die Landesregierungen stimmen im Bundesrat ab. Für beide Wege gibt es einen Entwurf, den du anpassen und von Hand abschreiben kannst.",
+  },
+  {
+    q: "Kann ich auch an ein anderes Bundesland schreiben?",
+    a: "Ja. Neben deiner eigenen Landesregierung kannst du an Bayern, Sachsen oder Hessen schreiben. Bayern hat im Bundesrat dagegen gestimmt, Sachsen und Hessen haben sich enthalten. Wer in Sachsen-Anhalt wohnt, wählt eines dieser drei Länder, weil die eigene Landesregierung dagegen gestimmt hat.",
+  },
+];
+
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: { "@type": "Answer", text: f.a },
+  })),
+};
+
+const articleJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Article",
+  headline: HEADLINE,
+  description: DESCRIPTION,
+  datePublished: PUBLISHED,
+  dateModified: PUBLISHED,
+  author: { "@type": "Organization", name: "Brief-nach-Berlin" },
+  publisher: {
+    "@type": "Organization",
+    name: "Brief-nach-Berlin",
+    url: APP_URL,
+  },
+  mainEntityOfPage: `${APP_URL}${URL_PATH}`,
+  inLanguage: "de-DE",
+};
+
+const listLink =
+  "font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen";
+
+const recipients = [
+  {
+    key: "innenminister",
+    addressee: "Alexander Dobrindt",
+    role: "Bundesminister des Innern",
+    text: "Sein Ministerium müsste die Arbeitsgruppe mit den Ländern aufsetzen. Bisher schlägt er ein anderes Gremium vor.",
+    cta: "Brief an Dobrindt",
+  },
+  {
+    key: "bundesrat",
+    addressee: "Eine Landesregierung",
+    role: "Stimme im Bundesrat",
+    text: "Die Länder können im Bundesrat nochmal nachlegen. Über deine PLZ finde ich deine eigene, oder du schreibst Bayern, Sachsen oder Hessen. Sie haben nicht zugestimmt.",
+    cta: "Brief an eine Landesregierung",
+  },
+] as const;
+
+const cardLink =
+  "group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-waldgruen px-5 py-3 text-center font-body text-base font-semibold text-creme transition-colors duration-200 hover:bg-waldgruen-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen-dark sm:w-auto";
+
+async function loadCampaigns() {
+  const now = new Date();
+  const campaigns = await Promise.all(
+    Object.values(AFD_VERBOT_JETZT_SLUGS).map((slug) =>
+      getPublicCampaignBySlug(slug).catch(() => null),
+    ),
+  );
+  const ready = campaigns.every((campaign) => campaign && !isCampaignEnded(campaign, now));
+  return { ready, campaigns };
+}
+
+export default async function AfdVerbotJetztPage() {
+  const { ready } = await loadCampaigns();
+
+  return (
+    <div className="min-h-screen bg-creme px-6 py-10 md:py-14">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+
+      <div className="mx-auto max-w-4xl">
+        <Link
+          href="/"
+          className="font-typewriter text-sm text-waldgruen hover:text-waldgruen-dark transition-colors mb-8 inline-block"
+        >
+          &larr; Zurück
+        </Link>
+
+        <section className="grid gap-6 sm:grid-cols-[2fr_3fr] sm:items-center sm:gap-10">
+          <div className="relative aspect-square overflow-hidden rounded-2xl">
+            <Image
+              src={HERO_IMAGE}
+              alt={HERO_IMAGE_ALT}
+              fill
+              preload
+              sizes="(max-width: 639px) calc(100vw - 48px), (max-width: 944px) calc(40vw - 30px), 330px"
+            />
+          </div>
+          <div className="grid gap-5 md:gap-7">
+            <div>
+              <h1 className="font-body text-3xl font-bold tracking-tight text-balance text-waldgruen-dark md:text-5xl">
+                {HEADLINE}
+              </h1>
+              <p className="mt-3 font-body text-base leading-relaxed text-pretty text-warmgrau md:text-lg">
+                Die Initiative {AFD_VERBOT_JETZT_INITIATIVE.name} will, dass ein
+                Verbotsantrag jetzt vorbereitet wird. Schreib einen Brief mit
+                deiner Meinung!
+              </p>
+            </div>
+            <a
+              href="https://all-eyes-on.letscast.fm/episode/brief-nach-berlin-beweg-etwas-mit-thomas-lorenz"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex w-fit items-center gap-3"
+            >
+              <Image
+                src="/press-logos/all-eyes-on.png"
+                alt="All Eyes On Podcast"
+                width={52}
+                height={40}
+                className="h-10 w-auto object-contain"
+              />
+              <span className="font-body text-sm font-semibold text-waldgruen-dark">
+                All Eyes On Podcast
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <section
+          id={RECIPIENTS_ANCHOR}
+          aria-labelledby="empfaenger-titel"
+          className="mb-12 mt-10 scroll-mt-6 border-t border-waldgruen/15 pt-8 md:mt-12 md:pt-10"
+        >
+          <h2
+            id="empfaenger-titel"
+            className="font-body text-2xl font-bold text-waldgruen-dark"
+          >
+            An wen willst du schreiben?
+          </h2>
+          <p className="mt-2 max-w-2xl font-body text-base leading-relaxed text-pretty text-warmgrau">
+            Die Arbeitsgruppe braucht Bund und Länder. Such dir aus, welche Seite deinen
+            Brief bekommt.
+          </p>
+          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+            {recipients.map((recipient) => (
+              <li
+                key={recipient.key}
+                className="flex flex-col rounded-xl border border-waldgruen/20 bg-surface p-5 md:p-6"
+              >
+                <p className="font-typewriter text-xl text-waldgruen-dark">
+                  {recipient.addressee}
+                </p>
+                <p className="font-typewriter text-sm text-waldgruen-dark/80">{recipient.role}</p>
+                <p className="mt-4 flex-1 font-body text-base leading-relaxed text-pretty text-warmgrau">
+                  {recipient.text}
+                </p>
+                {ready ? (
+                  <Link
+                    href={`/kampagne/${AFD_VERBOT_JETZT_SLUGS[recipient.key]}`}
+                    prefetch={false}
+                    className={`mt-5 ${cardLink}`}
+                  >
+                    {recipient.cta}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 20 20"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-5 w-5 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                    >
+                      <path d="M4 10h12M11 5l5 5-5 5" />
+                    </svg>
+                  </Link>
+                ) : (
+                  <p className="mt-5 font-body text-sm text-warmgrau">
+                    Die Briefvorlage ist noch in Vorbereitung.
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="faq-titel">
+          <h2 id="faq-titel" className="mb-4 font-body text-2xl font-bold text-waldgruen-dark">
+            Häufige Fragen
+          </h2>
+          <FAQAccordion
+            items={[
+              ...faqs,
+              {
+                q: "Wo kann ich weiterlesen?",
+                aNode: (
+                  <span className="flex flex-col items-start gap-2">
+                    <a href="https://dserver.bundestag.de/brd/2026/0741-26B.pdf" className={listLink}>
+                      Beschluss des Bundesrats
+                    </a>
+                    <a href="https://www.tagesschau.de/inland/innenpolitik/bundesrat-afd-gegenvorschlag-dobrindt-100.html" className={listLink}>
+                      Dobrindts Gegenvorschlag bei der Tagesschau
+                    </a>
+                    <Link href="/was-tun-gegen-extreme-parteien" className={listLink}>
+                      Was tun gegen extreme Parteien?
+                    </Link>
+                    <Link href="/kampagnen-grundsaetze" className={listLink}>
+                      Grundsätze für Kampagnen auf Brief-nach-Berlin
+                    </Link>
+                    <Link href="/handschriftliche-briefe-wirkung" className={listLink}>
+                      Wie wirken handschriftliche Briefe?
+                    </Link>
+                  </span>
+                ),
+              },
+            ]}
+          />
+        </section>
+      </div>
+    </div>
+  );
+}

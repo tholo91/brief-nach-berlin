@@ -172,6 +172,9 @@ export default async function AfdVerbotJetztPage() {
           </div>
           <div className="grid gap-5 md:gap-7">
             <div>
+              <p className="mb-3 font-typewriter text-sm font-bold uppercase tracking-widest text-waldgruen/70">
+                {`Kampagne der Initiative ${INITIATIVE.name}`}
+              </p>
               <h1 className="font-body text-3xl font-bold tracking-tight text-balance text-waldgruen-dark md:text-5xl">
                 {HEADLINE}
               </h1>

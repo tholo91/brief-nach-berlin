@@ -3,6 +3,7 @@ import Image from "next/image";
 import type { Metadata } from "next";
 import { APP_URL } from "@/lib/config";
 import { FAQAccordion } from "@/components/FAQAccordion";
+import { CampaignLogo } from "@/components/campaigns/CampaignLogo";
 import { isCampaignEnded } from "@/lib/campaigns/endDate";
 import {
   AFD_VERBOT_JETZT_INITIATIVE,
@@ -42,18 +43,20 @@ export const metadata: Metadata = {
   },
 };
 
+const INITIATIVE = AFD_VERBOT_JETZT_INITIATIVE;
+
 const faqs = [
   {
     q: "Was hat der Bundesrat am 18. Dezember 2026 beschlossen?",
-    a: "Der Bundesrat hat die Bundesregierung aufgefordert, eine Arbeitsgruppe von Bund und Ländern zum rechtlichen Umgang mit der AfD einzurichten. Zwölf Länder stimmten dafür. Die Arbeitsgruppe soll ergebnisoffen prüfen, ob die Voraussetzungen für einen Verbotsantrag oder andere rechtliche Schritte vorliegen.",
+    a: "Der Bundesrat hat die Bundesregierung gebeten, eine Arbeitsgruppe von Bund und Ländern zum Umgang mit der AfD einzurichten. Zwölf Länder stimmten dafür, Bayern und Sachsen-Anhalt dagegen, Sachsen und Hessen enthielten sich.",
   },
   {
-    q: "Was schlägt Alexander Dobrindt stattdessen vor?",
-    a: "Dobrindt hat ein Gremium mit sechs Richterinnen und Richtern vorgeschlagen. Es soll prüfen können, ob die Voraussetzungen für ein Parteiverbot vorliegen.",
+    q: "Was fordert die Initiative AfD-Verbot Jetzt!?",
+    a: "Die Initiative will, dass die Arbeitsgruppe jetzt eingerichtet wird, einen Verbotsantrag vorbereitet und dass das Bundesverfassungsgericht ihn zügig prüfen kann. Sie weist darauf hin, dass die Gruppe sonst bis November 2027 nur Material sammeln würde. Das sind ihre Forderungen. Brief-nach-Berlin ist nur das Werkzeug für den handgeschriebenen Brief.",
   },
   {
-    q: "Wer kann eine Prüfung durch das Bundesverfassungsgericht beantragen?",
-    a: "Einen solchen Antrag beim Bundesverfassungsgericht können nur Bundestag, Bundesrat oder Bundesregierung stellen (§ 43 Bundesverfassungsgerichtsgesetz). Einzelne Bürgerinnen und Bürger können das nicht, sie können aber den Stellen schreiben, die darüber entscheiden.",
+    q: "Wer kann beim Bundesverfassungsgericht ein Parteiverbot beantragen?",
+    a: "Einen solchen Antrag können nur Bundestag, Bundesrat und Bundesregierung stellen (§ 43 Bundesverfassungsgerichtsgesetz). Ob eine Partei verboten wird, entscheidet allein das Gericht. Einzelne Bürgerinnen und Bürger können keinen Antrag stellen, aber den Stellen schreiben, die darüber entscheiden.",
   },
   {
     q: "Wem kann ich schreiben?",
@@ -62,6 +65,10 @@ const faqs = [
   {
     q: "Kann ich auch an ein anderes Bundesland schreiben?",
     a: "Ja. Neben deiner eigenen Landesregierung kannst du an Bayern, Sachsen oder Hessen schreiben. Bayern hat im Bundesrat dagegen gestimmt, Sachsen und Hessen haben sich enthalten. Wer in Sachsen-Anhalt wohnt, wählt eines dieser drei Länder, weil die eigene Landesregierung dagegen gestimmt hat.",
+  },
+  {
+    q: "Wer steckt hinter dieser Seite?",
+    a: "Die Forderungen stammen von der Initiative AfD-Verbot Jetzt!, die beiden Briefvorlagen laufen als ihre Kampagnen. Brief-nach-Berlin ist ein Soloprojekt und stellt nur das Werkzeug bereit: Du bekommst einen Entwurf, den du von Hand abschreibst und selbst abschickst.",
   },
 ];
 
@@ -100,14 +107,14 @@ const recipients = [
     key: "innenminister",
     addressee: "Alexander Dobrindt",
     role: "Bundesminister des Innern",
-    text: "Sein Ministerium müsste die Arbeitsgruppe mit den Ländern aufsetzen. Bisher schlägt er ein anderes Gremium vor.",
+    text: "Die Bundesregierung soll die Arbeitsgruppe jetzt einsetzen und einen Verbotsantrag vorbereiten lassen. Der Bundesinnenminister gehört ihr an.",
     cta: "Brief an Dobrindt",
   },
   {
     key: "bundesrat",
     addressee: "Eine Landesregierung",
     role: "Stimme im Bundesrat",
-    text: "Die Länder können im Bundesrat nochmal nachlegen. Über deine PLZ finde ich deine eigene, oder du schreibst Bayern, Sachsen oder Hessen. Sie haben nicht zugestimmt.",
+    text: "Der Bundesrat kann den Antrag auch selbst stellen. Über deine PLZ finde ich deine Landesregierung, oder du schreibst Bayern, Sachsen oder Hessen.",
     cta: "Brief an eine Landesregierung",
   },
 ] as const;
@@ -127,7 +134,8 @@ async function loadCampaigns() {
 }
 
 export default async function AfdVerbotJetztPage() {
-  const { ready } = await loadCampaigns();
+  const { ready, campaigns } = await loadCampaigns();
+  const logoPath = campaigns.find((campaign) => campaign?.logoPath)?.logoPath ?? null;
 
   return (
     <div className="min-h-screen bg-creme px-6 py-10 md:py-14">
@@ -164,27 +172,25 @@ export default async function AfdVerbotJetztPage() {
                 {HEADLINE}
               </h1>
               <p className="mt-3 font-body text-base leading-relaxed text-pretty text-warmgrau md:text-lg">
-                Die Initiative {AFD_VERBOT_JETZT_INITIATIVE.name} will, dass ein
-                Verbotsantrag jetzt vorbereitet wird. Schreib einen Brief mit
-                deiner Meinung!
+                {`Die Initiative ${INITIATIVE.name} will, dass ein Verbotsantrag jetzt vorbereitet wird. Ein handgeschriebener Brief dauert nur ein paar Minuten.`}
               </p>
             </div>
             <a
-              href="https://all-eyes-on.letscast.fm/episode/brief-nach-berlin-beweg-etwas-mit-thomas-lorenz"
+              href={INITIATIVE.siteUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="flex w-fit items-center gap-3"
             >
-              <Image
-                src="/press-logos/all-eyes-on.png"
-                alt="All Eyes On Podcast"
-                width={52}
-                height={40}
-                className="h-10 w-auto object-contain"
-              />
-              <span className="font-body text-sm font-semibold text-waldgruen-dark">
-                All Eyes On Podcast
+              <CampaignLogo logoPath={logoPath} name={INITIATIVE.name} size="lg" />
+              <span className="font-body text-base font-semibold text-waldgruen-dark">
+                {INITIATIVE.name}
               </span>
+            </a>
+            <a
+              href={`#${RECIPIENTS_ANCHOR}`}
+              className="font-body text-base font-semibold text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen"
+            >
+              Direkt zu den Empfängern
             </a>
           </div>
         </section>
@@ -201,8 +207,10 @@ export default async function AfdVerbotJetztPage() {
             An wen willst du schreiben?
           </h2>
           <p className="mt-2 max-w-2xl font-body text-base leading-relaxed text-pretty text-warmgrau">
-            Die Arbeitsgruppe braucht Bund und Länder. Such dir aus, welche Seite deinen
-            Brief bekommt.
+            Such dir aus, welche Seite deinen Brief bekommt.
+          </p>
+          <p className="mt-3 max-w-2xl font-body text-base leading-relaxed text-pretty text-waldgruen-dark">
+            {`Die Forderungen kommen von der Initiative ${INITIATIVE.name} Brief-nach-Berlin ist nur das Werkzeug für den handgeschriebenen Brief.`}
           </p>
           <ul className="mt-6 grid gap-4 sm:grid-cols-2">
             {recipients.map((recipient) => (
@@ -258,15 +266,15 @@ export default async function AfdVerbotJetztPage() {
                 q: "Wo kann ich weiterlesen?",
                 aNode: (
                   <span className="flex flex-col items-start gap-2">
+                    <a href={INITIATIVE.openLetterUrl} className={listLink}>
+                      Offener Brief der Initiative
+                    </a>
+                    <a href={INITIATIVE.toolUrl} className={listLink}>
+                      Abgeordnetentool der Initiative (mit weiteren Empfängern)
+                    </a>
                     <a href="https://dserver.bundestag.de/brd/2026/0741-26B.pdf" className={listLink}>
                       Beschluss des Bundesrats
                     </a>
-                    <a href="https://www.tagesschau.de/inland/innenpolitik/bundesrat-afd-gegenvorschlag-dobrindt-100.html" className={listLink}>
-                      Dobrindts Gegenvorschlag bei der Tagesschau
-                    </a>
-                    <Link href="/was-tun-gegen-extreme-parteien" className={listLink}>
-                      Was tun gegen extreme Parteien?
-                    </Link>
                     <Link href="/kampagnen-grundsaetze" className={listLink}>
                       Grundsätze für Kampagnen auf Brief-nach-Berlin
                     </Link>

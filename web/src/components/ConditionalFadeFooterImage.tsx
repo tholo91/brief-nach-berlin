@@ -6,8 +6,8 @@ import FadeFooterImage from "./FadeFooterImage";
 export default function ConditionalFadeFooterImage() {
   const pathname = usePathname();
 
-  // /schule setzt das Bild selbst hinter die FAQ; /weihnachten hat eigenen Hintergrund.
-  if (pathname.startsWith("/kampagne") || pathname === "/ngo-briefkampagne" || pathname === "/schule" || pathname === "/weihnachten") {
+  // Diese Seiten setzen eigene Footer-Bilder oder Hintergründe.
+  if (pathname.startsWith("/kampagne") || pathname === "/ngo-briefkampagne" || pathname === "/schule" || pathname === "/schreib-merz" || pathname === "/weihnachten") {
     return null;
   }
 

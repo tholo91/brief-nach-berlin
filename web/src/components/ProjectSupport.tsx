@@ -17,14 +17,22 @@ export default function ProjectSupport() {
     >
       <div className="mx-auto grid max-w-5xl grid-cols-[96px_minmax(0,1fr)] items-start gap-x-4 gap-y-0 md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)] md:items-center md:gap-x-16">
         <div className="col-start-1 row-start-4 w-24 self-center md:col-start-1 md:row-start-1 md:row-span-5 md:mx-0 md:w-full md:max-w-sm md:self-center">
-          <div className="relative aspect-square overflow-hidden rounded-2xl ring-1 ring-waldgruen/10 md:aspect-[10/9]">
-            <Image
-              src={SUPPORT_CONTENT.founder.portraitPath}
-              alt={copy.projectSupport.portraitAlt}
-              fill
-              sizes="(min-width: 768px) 32vw, 96px"
-              className="object-cover opacity-75 saturate-[0.78] md:opacity-100 md:saturate-100"
-            />
+          <div className="relative mx-auto aspect-square w-full md:max-w-60">
+            <div className="absolute inset-0 overflow-hidden rounded-full bg-waldgruen/20">
+              <Image
+                src={SUPPORT_CONTENT.founder.avatarPath}
+                alt={copy.projectSupport.portraitAlt}
+                fill
+                sizes="(min-width: 768px) 240px, 96px"
+                className="object-cover"
+              />
+            </div>
+            <span
+              lang="de"
+              className="absolute left-[84%] top-[10%] -translate-x-1/2 -translate-y-1/2 -rotate-6 whitespace-nowrap font-handwriting text-2xl font-bold leading-none text-waldgruen md:left-[92%] md:top-[17%] md:text-6xl"
+            >
+              Moin!
+            </span>
           </div>
         </div>
 

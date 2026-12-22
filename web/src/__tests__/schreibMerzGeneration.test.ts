@@ -20,6 +20,8 @@ import {
   generateLetter,
 } from "@/lib/generation/generateLetter";
 import { getBundeskanzlerRecipient } from "@/lib/lookup/bundeskanzlerRecipient";
+import { getCampaignFixedRecipient } from "@/lib/lookup/campaignFixedRecipient";
+import { resolveRecipientSelection } from "@/lib/lookup/resolveRecipient";
 import type { GenerateLetterInput } from "@/lib/types/wizard";
 
 const bundeskanzler = getBundeskanzlerRecipient();
@@ -96,4 +98,57 @@ describe("Schreib-Merz letter generation", () => {
     expect(result.fallbackUsed).toBe(false);
     expect(result.mdbContextUsed).toBe(false);
   });
+});
+
+it("keeps Merz as the fixed recipient of a separate campaign", async () => {
+  const campaignFixedRecipient = getCampaignFixedRecipient({
+    targetLevel: "Fixed",
+    targetRecipient: {
+      organizationName: bundeskanzler.officeName,
+      personName: bundeskanzler.label,
+      role: "Bundeskanzler",
+      salutation: bundeskanzler.anrede,
+      street: "Willy-Brandt-Straße",
+      houseNumber: "1",
+      postalCode: "10557",
+      city: "Berlin",
+      countryCode: "DE",
+    },
+  });
+  const resolved = resolveRecipientSelection("39104", { kind: "campaign_fixed" }, {
+    campaignSlug: "pruefungsverfahren-merz",
+    campaignFixedRecipient,
+  });
+  if (!resolved.ok || resolved.recipient.kind !== "campaign_fixed") {
+    throw new Error("Der feste Kampagnenempfänger konnte nicht aufgelöst werden.");
+  }
+
+  const issueText = "Der Bund soll sich an der ergebnisoffenen Arbeitsgruppe beteiligen.";
+  jest.mocked(mistral.chat.complete).mockReset().mockResolvedValue({
+    choices: [{ message: { content: JSON.stringify({
+      selected_politician_id: 999,
+      letter: `Bitte beteiligen Sie den Bund an der Arbeitsgruppe. ${Array(8).fill(issueText).join(" ")}`,
+    }) } }],
+  } as Awaited<ReturnType<typeof mistral.chat.complete>>);
+
+  const result = await generateLetter({
+    issueText,
+    politicians: [],
+    level: "Fixed",
+    campaignFixedRecipient: resolved.recipient,
+    fromCampaign: true,
+  });
+
+  expect(result.selectedRecipient).toMatchObject({
+    personName: "Bundeskanzler Friedrich Merz",
+    postalAddress: expect.stringContaining("Willy-Brandt-Straße 1, 10557 Berlin"),
+  });
+  expect(result.letter).toMatch(/^Sehr geehrter Herr Bundeskanzler,/);
+  expect(result.letter).toContain("Arbeitsgruppe");
+  expect(mistral.chat.complete).toHaveBeenCalledWith(expect.objectContaining({
+    messages: expect.arrayContaining([expect.objectContaining({
+      role: "user",
+      content: expect.stringContaining(issueText),
+    })]),
+  }));
 });

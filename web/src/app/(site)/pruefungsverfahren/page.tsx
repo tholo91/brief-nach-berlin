@@ -48,6 +48,10 @@ const faqs = [
     a: "Dobrindt hat ein Gremium mit sechs Richterinnen und Richtern vorgeschlagen. Es soll prüfen können, ob die Voraussetzungen für ein Parteiverbot vorliegen.",
   },
   {
+    q: "Wie steht Bundeskanzler Friedrich Merz zur Arbeitsgruppe?",
+    a: "Merz lehnt die vom Bundesrat vorgeschlagene Arbeitsgruppe ab und verweist auf die Länder. Du kannst ihm schreiben und dafür werben, dass sich der Bund an einer ergebnisoffenen Prüfung beteiligt.",
+  },
+  {
     q: "Wer kann eine Prüfung durch das Bundesverfassungsgericht beantragen?",
     a: "Einen solchen Antrag beim Bundesverfassungsgericht können nur Bundestag, Bundesrat oder Bundesregierung stellen (§ 43 Bundesverfassungsgerichtsgesetz). Einzelne Bürgerinnen und Bürger können das nicht, sie können aber den Stellen schreiben, die darüber entscheiden.",
   },
@@ -90,12 +94,16 @@ const articleJsonLd = {
 
 const listLink =
   "font-body text-waldgruen-dark underline decoration-waldgruen/30 underline-offset-4 hover:decoration-waldgruen";
+const MERZ_ARTICLE =
+  "https://www.n-tv.de/politik/Merz-Bund-Laender-AG-zu-AfD-Verbot-wird-es-nicht-geben-id31670245.html";
 
 const recipients = [
   {
     key: "innenminister",
     addressee: "Alexander Dobrindt",
     role: "Bundesminister des Innern",
+    image: "/images/afd-verbot-jetzt/karte-dobrindt.webp",
+    imageAlt: "Gemaltes Porträt von Alexander Dobrindt",
     text: "Sein Ministerium müsste die Arbeitsgruppe mit den Ländern aufsetzen. Bisher schlägt er ein anderes Gremium vor.",
     cta: "Brief an Dobrindt",
   },
@@ -103,26 +111,38 @@ const recipients = [
     key: "bundesrat",
     addressee: "Eine Landesregierung",
     role: "Stimme im Bundesrat",
+    image: "/images/afd-verbot-jetzt/karte-landesregierung.webp",
+    imageAlt: "Gemalte Deutschlandkarte mit den Grenzen der Bundesländer",
     text: "Die Länder können im Bundesrat nochmal nachlegen. Über deine PLZ finde ich deine eigene, oder du schreibst Bayern, Sachsen oder Hessen. Sie haben nicht zugestimmt.",
     cta: "Brief an eine Landesregierung",
+  },
+  {
+    key: "bundeskanzler",
+    addressee: "Friedrich Merz",
+    role: "Bundeskanzler",
+    image: "/images/pruefungsverfahren/karte-merz.webp",
+    imageAlt: "Gemaltes Porträt von Bundeskanzler Friedrich Merz",
+    text: "Der Kanzler lehnt die Arbeitsgruppe ab und verweist auf die Länder. Schreib ihm, warum sich auch der Bund an der ergebnisoffenen Prüfung beteiligen sollte.",
+    cta: "Brief an Merz",
   },
 ] as const;
 
 const cardLink =
-  "group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-waldgruen px-5 py-3 text-center font-body text-base font-semibold text-creme transition-colors duration-200 hover:bg-waldgruen-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen-dark sm:w-auto";
+  "group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-waldgruen px-3 py-3 text-center font-body text-base font-semibold text-creme transition-colors duration-200 hover:bg-waldgruen-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen-dark min-[900px]:text-sm";
 
-async function campaignsReady(): Promise<boolean> {
+async function campaignsReady(): Promise<Set<string>> {
   const now = new Date();
-  const campaigns = await Promise.all(
-    Object.values(PRUEFUNGSVERFAHREN_SLUGS).map((slug) =>
-      getPublicCampaignBySlug(slug).catch(() => null),
-    ),
+  const entries = await Promise.all(
+    Object.entries(PRUEFUNGSVERFAHREN_SLUGS).map(async ([key, slug]) => {
+      const campaign = await getPublicCampaignBySlug(slug).catch(() => null);
+      return campaign && !isCampaignEnded(campaign, now) ? key : null;
+    }),
   );
-  return campaigns.every((campaign) => campaign && !isCampaignEnded(campaign, now));
+  return new Set(entries.filter((key): key is string => key !== null));
 }
 
 export default async function PruefungsverfahrenPage() {
-  const ready = await campaignsReady();
+  const readyRecipients = await campaignsReady();
 
   return (
     <div className="min-h-screen bg-creme px-6 py-10 md:py-14">
@@ -161,8 +181,8 @@ export default async function PruefungsverfahrenPage() {
               <p className="mt-3 font-body text-base leading-relaxed text-pretty text-warmgrau md:text-lg">
                 Der Bundesrat will eine ergebnisoffene Arbeitsgruppe von Bund und
                 Ländern zum Umgang mit der AfD. Bundesinnenminister Alexander
-                Dobrindt schlägt ein anderes Gremium vor. Schreib einen Brief mit
-                deiner Meinung!
+                Dobrindt schlägt ein anderes Gremium vor. Bundeskanzler Friedrich
+                Merz lehnt die Arbeitsgruppe ab. Schreib einen Brief mit deiner Meinung!
               </p>
             </div>
             <a
@@ -200,20 +220,31 @@ export default async function PruefungsverfahrenPage() {
             Die Arbeitsgruppe braucht Bund und Länder. Such dir aus, welche Seite deinen
             Brief bekommt.
           </p>
-          <ul className="mt-6 grid gap-4 sm:grid-cols-2">
+          <ul className="mt-6 grid gap-4 min-[900px]:grid-cols-3">
             {recipients.map((recipient) => (
               <li
                 key={recipient.key}
-                className="flex flex-col rounded-xl border border-waldgruen/20 bg-surface p-5 md:p-6"
+                className="flex flex-col rounded-xl border border-waldgruen/20 bg-surface p-5 min-[900px]:p-4"
               >
-                <p className="font-typewriter text-xl text-waldgruen-dark">
-                  {recipient.addressee}
-                </p>
-                <p className="font-typewriter text-sm text-waldgruen-dark/80">{recipient.role}</p>
+                <div className="flex items-start justify-between gap-3 min-[900px]:min-h-24">
+                  <div className="min-w-0">
+                    <p className="font-typewriter text-xl text-waldgruen-dark min-[900px]:text-lg">
+                      {recipient.addressee}
+                    </p>
+                    <p className="font-typewriter text-sm text-waldgruen-dark/80">{recipient.role}</p>
+                  </div>
+                  <Image
+                    src={recipient.image}
+                    alt={recipient.imageAlt}
+                    width={64}
+                    height={64}
+                    className="h-14 w-14 shrink-0 rounded-full border border-waldgruen/20 object-cover md:h-16 md:w-16"
+                  />
+                </div>
                 <p className="mt-4 flex-1 font-body text-base leading-relaxed text-pretty text-warmgrau">
                   {recipient.text}
                 </p>
-                {ready ? (
+                {readyRecipients.has(recipient.key) ? (
                   <Link
                     href={`/kampagne/${PRUEFUNGSVERFAHREN_SLUGS[recipient.key]}`}
                     prefetch={false}
@@ -259,6 +290,9 @@ export default async function PruefungsverfahrenPage() {
                     </a>
                     <a href="https://www.tagesschau.de/inland/innenpolitik/bundesrat-afd-gegenvorschlag-dobrindt-100.html" className={listLink}>
                       Dobrindts Gegenvorschlag bei der Tagesschau
+                    </a>
+                    <a href={MERZ_ARTICLE} className={listLink}>
+                      Merz’ Absage an die Arbeitsgruppe bei n-tv
                     </a>
                     <Link href="/was-tun-gegen-extreme-parteien" className={listLink}>
                       Was tun gegen extreme Parteien?

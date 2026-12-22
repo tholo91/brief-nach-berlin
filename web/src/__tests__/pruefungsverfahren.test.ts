@@ -37,14 +37,19 @@ describe("/pruefungsverfahren page", () => {
     expect(PRUEFUNGSVERFAHREN_SLUGS).toEqual({
       innenminister: "pruefungsverfahren-dobrindt",
       bundesrat: "pruefungsverfahren-bundesrat",
+      bundeskanzler: "pruefungsverfahren-merz",
     });
   });
 
-  it("links both recipients directly, without asking for a PLZ", async () => {
+  it("links all three recipients directly and shows their images", async () => {
     const html = await render();
     expect(html).toContain("An wen willst du schreiben?");
     expect(html).toContain('href="/kampagne/pruefungsverfahren-dobrindt"');
     expect(html).toContain('href="/kampagne/pruefungsverfahren-bundesrat"');
+    expect(html).toContain('href="/kampagne/pruefungsverfahren-merz"');
+    expect(html).toContain("karte-dobrindt.webp");
+    expect(html).toContain("karte-landesregierung.webp");
+    expect(html).toContain("karte-merz.webp");
     expect(html).not.toContain('name="plz"');
     expect(html).toContain("Zwölf Länder");
     expect(html).toContain("Schreib einen Brief mit deiner Meinung!");
@@ -56,11 +61,15 @@ describe("/pruefungsverfahren page", () => {
   });
 
   it.each([null, { ...openCampaign, endsAt: "2000-01-01T00:00:00Z" }])(
-    "holds both links until both campaigns are open (%p)",
+    "keeps both existing links when the Merz campaign is unavailable (%p)",
     async (campaign) => {
-      getPublicCampaign.mockResolvedValueOnce(openCampaign).mockResolvedValueOnce(campaign as never);
+      getPublicCampaign.mockImplementation(async (slug) =>
+        slug === PRUEFUNGSVERFAHREN_SLUGS.bundeskanzler ? campaign : openCampaign,
+      );
       const html = await render();
-      expect(html).not.toContain("/kampagne/");
+      expect(html).toContain('href="/kampagne/pruefungsverfahren-dobrindt"');
+      expect(html).toContain('href="/kampagne/pruefungsverfahren-bundesrat"');
+      expect(html).not.toContain('href="/kampagne/pruefungsverfahren-merz"');
       expect(html).toContain("noch in Vorbereitung");
     },
   );
@@ -92,7 +101,7 @@ describe("/pruefungsverfahren page", () => {
     expect(html).toContain('"@type":"Article"');
     expect(html).toContain('"@type":"FAQPage"');
     const questions = html.match(/"@type":"Question"/g) ?? [];
-    expect(questions).toHaveLength(5);
+    expect(questions).toHaveLength(6);
   });
 
   it("is listed in the sitemap", () => {

@@ -1242,18 +1242,18 @@ Plans:
 Plans:
 - [ ] TBD (promote with /gsd-review-backlog when ready)
 
-### Phase 999.48: Porto auf 1,25 € anheben (BACKLOG)
+### Phase 999.48: Porto auf 1,15 € anheben (DONE)
 
 **Goal:** Tipps- und Guide-Seite nennen ab 1.1.2027 das richtige Briefporto.
-**Warum:** Ein Standardbrief kostet ab 1.1.2027 1,25 € statt 0,95 €. Die Briefmails nennen seit dem 31.10.2026 keinen Preis mehr, die Webseiten noch.
-**Termin:** 1.1.2027 (Stand 2026 in den Texten mitziehen).
+**Warum:** Ein Standardbrief kostet ab 1.1.2027 1,15 € statt 0,95 €. Die Briefmails nennen seit dem 31.10.2026 keinen Preis mehr, die Webseiten noch.
+**Termin:** Hinweis ab 31.12.2026, neuer Preis ab 01.01.2027, jeweils ab 00:00 Uhr deutscher Zeit.
 **Größe:** XS
-**Ansatz:** `web/src/app/(site)/tipps/page.tsx` (Zeilen 50, 161) und `web/src/app/(site)/guide/page.tsx` (Zeilen 68, 280, 284, 377) von 0,95 € bzw. 95 Cent auf 1,25 € bzw. 125 Cent ändern, "Stand 2026" auf "Stand 2027". Danach `rg "0,95|95 Cent" web/src` auf Reste prüfen, auch FAQ-JSON-LD.
+**Ansatz:** Tipps und Guide berechnen Preis und Hinweis bei jedem Seitenaufruf. Sichtbare Texte und FAQ-Daten verwenden dieselbe Preisregel.
 **Requirements:** TBD
-**Plans:** 0 plans
+**Plans:** 1 plan
 
 Plans:
-- [ ] TBD (promote with /gsd-review-backlog when ready)
+- [x] [Porto zum Jahreswechsel](quick/261222-o47-porto-hinweis-und-preis-zum-jahreswechse/261222-o47-PLAN.md)
 
 ### Phase 999.49: Anliegen-Text im Debug-Link bei Kampagnen kürzen (BACKLOG)
 

@@ -16,9 +16,9 @@ const HERO_IMAGE = "/images/letter-on-desk-winter-grundgesetz.webp";
 const HERO_IMAGE_ALT =
   "Brief, Luftpostumschlag, Füller und weißes Grundgesetz auf dem Schreibtisch. Durch das Fenster ist die Reichstagskuppel im Schnee zu sehen.";
 const SHARE_TEXT =
-  "Der Bundesrat will eine ergebnisoffene Arbeitsgruppe zum Umgang mit der AfD. Dobrindt schlägt ein anderes Gremium vor. Schreib einen Brief mit deiner Meinung!";
+  "Der Bundesrat will eine ergebnisoffene Arbeitsgruppe zum Umgang mit der AfD. Merz lehnt sie ab. Schreib an Merz, Dobrindt oder eine Landesregierung.";
 const DESCRIPTION =
-  "Der Bundesrat fordert eine ergebnisoffene Prüfung zum Umgang mit der AfD. Innenminister Dobrindt schlägt ein anderes Gremium vor.";
+  "Der Bundesrat fordert eine ergebnisoffene Prüfung zum Umgang mit der AfD. Schreib an Merz, Dobrindt oder eine Landesregierung.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -57,7 +57,7 @@ const faqs = [
   },
   {
     q: "Wem kann ich schreiben?",
-    a: "Du kannst dem Bundesinnenminister oder einer Landesregierung schreiben. Der Innenminister gehört der Bundesregierung an. Die Landesregierungen stimmen im Bundesrat ab. Für beide Wege gibt es einen Entwurf, den du anpassen und von Hand abschreiben kannst.",
+    a: "Du kannst Bundeskanzler Friedrich Merz, Bundesinnenminister Alexander Dobrindt oder einer Landesregierung schreiben. Die Landesregierungen stimmen im Bundesrat ab. Für alle drei Wege gibt es einen Entwurf, den du anpassen und von Hand abschreiben kannst.",
   },
   {
     q: "Kann ich auch an ein anderes Bundesland schreiben?",

@@ -11,6 +11,8 @@ Brief-nach-Berlin hilft Menschen, aus einem politischen Anliegen einen persönli
 
 ![Illustration einer handschriftlichen Postkarte auf dem Weg zu einem Briefkasten vor der Berliner Stadtsilhouette](web/src/app/opengraph-image.jpg)
 
+[![Jetzt für Brief-nach-Berlin spenden](https://img.shields.io/badge/Jetzt%20spenden-1f6feb?style=for-the-badge)](https://www.brief-nach-berlin.de/spenden)
+
 ## Für Nutzer:innen
 
 1. Anliegen als Text oder Sprachnachricht beschreiben

@@ -23,6 +23,7 @@ describe("/pruefungsverfahren page", () => {
   const openCampaign = {
     endsAt: null,
     logoPath: null,
+    letterCount: 0,
   } as NonNullable<Awaited<ReturnType<typeof getPublicCampaignBySlug>>>;
 
   beforeEach(() => {
@@ -53,6 +54,23 @@ describe("/pruefungsverfahren page", () => {
     expect(html).not.toContain('name="plz"');
     expect(html).toContain("Zwölf Länder");
     expect(html).toContain("Schreib einen Brief mit deiner Meinung!");
+  });
+
+  it("shows the combined letter count beside the podcast", async () => {
+    getPublicCampaign
+      .mockResolvedValueOnce({ ...openCampaign, letterCount: 1200 })
+      .mockResolvedValueOnce({ ...openCampaign, letterCount: 30 })
+      .mockResolvedValueOnce({ ...openCampaign, letterCount: 4 });
+    const html = await render();
+    expect(html).toContain("Schon <strong>1.234 Briefe</strong> entstanden");
+  });
+
+  it("hides the count when one campaign is unavailable", async () => {
+    getPublicCampaign.mockImplementation(async (slug) =>
+      slug === PRUEFUNGSVERFAHREN_SLUGS.bundeskanzler ? null : { ...openCampaign, letterCount: 15 },
+    );
+    const html = await render();
+    expect(html).not.toContain("Briefe</strong> entstanden");
   });
 
   it("tells readers they can also write to other Länder", async () => {

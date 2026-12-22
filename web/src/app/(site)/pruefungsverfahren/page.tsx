@@ -5,7 +5,10 @@ import { APP_URL } from "@/lib/config";
 import { FAQAccordion } from "@/components/FAQAccordion";
 import { isCampaignEnded } from "@/lib/campaigns/endDate";
 import { PRUEFUNGSVERFAHREN_SLUGS } from "@/lib/campaigns/pruefungsverfahren";
+import { formatLetterCount } from "@/lib/campaigns/milestones";
 import { getPublicCampaignBySlug } from "@/lib/campaigns/repository";
+
+export const revalidate = 60;
 
 const URL_PATH = "/pruefungsverfahren";
 const RECIPIENTS_ANCHOR = "empfaenger";
@@ -130,19 +133,25 @@ const recipients = [
 const cardLink =
   "group inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-waldgruen px-3 py-3 text-center font-body text-base font-semibold text-creme transition-colors duration-200 hover:bg-waldgruen-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-waldgruen-dark min-[900px]:text-sm";
 
-async function campaignsReady(): Promise<Set<string>> {
+async function loadCampaigns() {
   const now = new Date();
   const entries = await Promise.all(
     Object.entries(PRUEFUNGSVERFAHREN_SLUGS).map(async ([key, slug]) => {
       const campaign = await getPublicCampaignBySlug(slug).catch(() => null);
-      return campaign && !isCampaignEnded(campaign, now) ? key : null;
+      return { key, campaign };
     }),
   );
-  return new Set(entries.filter((key): key is string => key !== null));
+  const readyRecipients = new Set<string>();
+  let letterCount: number | null = 0;
+  for (const { key, campaign } of entries) {
+    if (campaign && !isCampaignEnded(campaign, now)) readyRecipients.add(key);
+    letterCount = campaign && letterCount !== null ? letterCount + campaign.letterCount : null;
+  }
+  return { readyRecipients, letterCount };
 }
 
 export default async function PruefungsverfahrenPage() {
-  const readyRecipients = await campaignsReady();
+  const { readyRecipients, letterCount } = await loadCampaigns();
 
   return (
     <div className="min-h-screen bg-creme px-6 py-10 md:py-14">
@@ -198,8 +207,17 @@ export default async function PruefungsverfahrenPage() {
                 height={40}
                 className="h-10 w-auto object-contain"
               />
-              <span className="font-body text-sm font-semibold text-waldgruen-dark">
-                All Eyes On Podcast
+              <span className="font-body text-sm text-waldgruen-dark">
+                <span className="block font-semibold">All Eyes On Podcast</span>
+                {letterCount !== null && letterCount > 0 && (
+                  <span className="block">
+                    Schon{" "}
+                    <strong>
+                      {formatLetterCount(letterCount)} {letterCount === 1 ? "Brief" : "Briefe"}
+                    </strong>{" "}
+                    entstanden
+                  </span>
+                )}
               </span>
             </a>
           </div>

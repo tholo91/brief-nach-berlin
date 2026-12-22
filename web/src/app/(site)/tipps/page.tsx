@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { getStandardBriefPorto } from "@/lib/standardBriefPorto";
 import { APP_URL, DEFAULT_OG_IMAGES } from "@/lib/config";
 import { Figure } from "@/components/editorial/Figure";
 import { FAQAccordion } from "@/components/FAQAccordion";
@@ -32,7 +34,7 @@ export const metadata: Metadata = {
   },
 };
 
-const faqs = [
+const buildFaqs = (portoText: string) => [
   {
     q: "Welches Papier soll ich für einen handgeschriebenen Brief nehmen?",
     a: "Weißes, unliniertes A4-Papier reicht. Wer kein Briefpapier hat, nimmt einfach Druckerpapier. Damit die Zeilen gerade bleiben, kann man ein liniertes Blatt unterlegen, die Linien scheinen durch und verschwinden, wenn man das Hilfsblatt herauszieht.",
@@ -47,7 +49,7 @@ const faqs = [
   },
   {
     q: "Was kostet ein Standardbrief in Deutschland?",
-    a: "0,95 Euro (Stand 2026). Briefmarken gibt es an Postschaltern, an Automaten in Bahnhöfen und Supermärkten, in Kiosken und online. Die Deutsche Post bietet auch eine mobile Briefmarke, die per App gekauft und als Code auf den Umschlag geschrieben wird.",
+    a: `${portoText} Briefmarken gibt es an Postschaltern, an Automaten in Bahnhöfen und Supermärkten, in Kiosken und online. Die Deutsche Post bietet auch eine mobile Briefmarke, die per App gekauft und als Code auf den Umschlag geschrieben wird.`,
   },
   {
     q: "Wann sollte ich den Brief abschicken?",
@@ -59,7 +61,7 @@ const faqs = [
   },
 ];
 
-const faqJsonLd = {
+const buildFaqJsonLd = (faqs: ReturnType<typeof buildFaqs>) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: faqs.map((f) => ({
@@ -67,7 +69,7 @@ const faqJsonLd = {
     name: f.q,
     acceptedAnswer: { "@type": "Answer", text: f.a },
   })),
-};
+});
 
 const articleJsonLd = {
   "@context": "https://schema.org",
@@ -92,7 +94,7 @@ type Tip = {
   body: React.ReactNode;
 };
 
-const tips: Tip[] = [
+const buildTips = (portoText: string): Tip[] => [
   {
     n: 1,
     title: "Das richtige Papier",
@@ -158,7 +160,7 @@ const tips: Tip[] = [
     title: "Briefmarke und Porto",
     body: (
       <p>
-        Ein Standardbrief kostet 0,95&nbsp;Euro (Stand 2026). Briefmarken gibt
+        {portoText} Briefmarken gibt
         es an Postschaltern, an Automaten in Bahnhöfen und Supermärkten, in
         vielen Kiosken und online. Die Deutsche Post bietet auch eine{" "}
         <a
@@ -210,7 +212,12 @@ const tips: Tip[] = [
   },
 ];
 
-export default function TippsPage() {
+export default async function TippsPage() {
+  await connection();
+  const porto = getStandardBriefPorto();
+  const faqs = buildFaqs(porto.text);
+  const faqJsonLd = buildFaqJsonLd(faqs);
+  const tips = buildTips(porto.text);
   return (
     <div className="min-h-screen bg-creme px-6 py-20">
       <script

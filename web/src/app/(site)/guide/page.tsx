@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { connection } from "next/server";
+import { getStandardBriefPorto } from "@/lib/standardBriefPorto";
 import { APP_URL, DEFAULT_OG_IMAGES } from "@/lib/config";
 import { Figure } from "@/components/editorial/Figure";
 import { PullQuote } from "@/components/editorial/PullQuote";
-import { FactCallout } from "@/components/editorial/FactCallout";
 
 const TITLE = "Der komplette Guide: Vom Frust zum Brief im Kasten";
 const DESCRIPTION =
@@ -32,7 +33,7 @@ export const metadata: Metadata = {
   },
 };
 
-const faqJsonLd = {
+const buildFaqJsonLd = (portoText: string) => ({
   "@context": "https://schema.org",
   "@type": "FAQPage",
   mainEntity: [
@@ -65,7 +66,7 @@ const faqJsonLd = {
       name: "Was kostet das Porto und wo bekomme ich die Briefmarke?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Ein Standardbrief in Deutschland kostet 95 Cent (Stand 2026). Briefmarken gibt es in jeder Postfiliale, an Automaten, online auf deutschepost.de und in vielen Kiosken. Bei elektronischer Bezahlung kannst du den Code auch handschriftlich auf den Umschlag schreiben.",
+        text: `${portoText} Briefmarken gibt es in jeder Postfiliale, an Automaten, online auf deutschepost.de und in vielen Kiosken. Bei elektronischer Bezahlung kannst du den Code auch handschriftlich auf den Umschlag schreiben.`,
       },
     },
     {
@@ -85,7 +86,7 @@ const faqJsonLd = {
       },
     },
   ],
-};
+});
 
 const articleJsonLd = {
   "@context": "https://schema.org",
@@ -111,7 +112,7 @@ type Step = {
   body: React.ReactNode;
 };
 
-const steps: Step[] = [
+const buildSteps = (porto: ReturnType<typeof getStandardBriefPorto>): Step[] => [
   {
     n: 1,
     title: "Mach dein Anliegen konkret",
@@ -277,11 +278,11 @@ const steps: Step[] = [
   {
     n: 5,
     title: "Verschicken",
-    effort: "5 Minuten und 95 Cent",
+    effort: `5 Minuten und ${porto.cents} Cent`,
     body: (
       <>
         <p>
-          Ein Standardbrief in Deutschland kostet aktuell 95 Cent. Briefmarke
+          {porto.text} Briefmarke
           auf den Umschlag, Empfängeradresse in die Mitte, deine eigene
           Adresse oben links, in den Kasten.
         </p>
@@ -337,7 +338,7 @@ const steps: Step[] = [
 
 type FaqItem = { q: string; a: React.ReactNode };
 
-const faqs: FaqItem[] = [
+const buildFaqs = (portoText: string): FaqItem[] => [
   {
     q: "Brauche ich Briefkopf, Datum, Adresse oben rechts?",
     a: (
@@ -374,7 +375,7 @@ const faqs: FaqItem[] = [
     q: "Was kostet das Porto und wo bekomme ich die Briefmarke?",
     a: (
       <p>
-        Ein Standardbrief in Deutschland kostet 95 Cent (Stand 2026).
+        {portoText}
         Briefmarken gibt es in jeder Postfiliale, an Automaten, online auf
         deutschepost.de und in vielen Kiosken. Bezahlst du elektronisch, kannst
         du den Code auch handschriftlich auf den Umschlag schreiben.
@@ -405,7 +406,12 @@ const faqs: FaqItem[] = [
   },
 ];
 
-export default function GuidePage() {
+export default async function GuidePage() {
+  await connection();
+  const porto = getStandardBriefPorto();
+  const faqJsonLd = buildFaqJsonLd(porto.text);
+  const steps = buildSteps(porto);
+  const faqs = buildFaqs(porto.text);
   return (
     <div className="min-h-screen bg-creme px-6 py-20">
       <script

@@ -57,6 +57,12 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
       locale,
       setLocale: (nextLocale) => {
         window.sessionStorage.setItem(LOCALE_SESSION_KEY, nextLocale);
+        // ?lang= hat Vorrang vor der Wahl, also muss er beim Umschalten weg.
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("lang")) {
+          url.searchParams.delete("lang");
+          window.history.replaceState(null, "", url);
+        }
         window.dispatchEvent(new Event(LOCALE_CHANGE_EVENT));
       },
     }),

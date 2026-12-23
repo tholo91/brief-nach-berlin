@@ -14,7 +14,7 @@ import { MobileCampaignStrip } from "@/components/campaigns/MobileCampaignStrip"
 import { getHeroReviews } from "@/lib/reviews/getHeroReviews";
 import { getLetterCount } from "@/lib/counter";
 import { getHomeCampaigns } from "@/lib/campaigns/homeCampaigns";
-import { formatNumber } from "@/lib/formatNumber";
+import { LetterCountLine } from "@/components/LetterCountLine";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
@@ -40,7 +40,6 @@ export default async function Home() {
     getLetterCount(),
     getHomeCampaigns(),
   ]);
-  const formattedLetterCount = formatNumber(letterCount);
 
   return (
     <div className="theme-auto bg-creme">
@@ -51,9 +50,7 @@ export default async function Home() {
         <section className="relative z-20 -mt-12 md:-mt-12 lg:-mt-24 pb-2">
           <PressMarquee />
           <MobileCampaignStrip campaigns={landingCampaigns} />
-          <p className="mt-4 md:mt-8 text-center font-typewriter text-xs sm:text-sm tracking-widest uppercase text-warmgrau/50 mb-1 px-6">
-            Schon <span className="font-bold text-waldgruen">{formattedLetterCount}</span> Briefe geschrieben
-          </p>
+          <LetterCountLine count={letterCount} />
           {heroReviews.length > 0 && (
             <div className="mt-4 md:mt-8">
               <ReviewMarquee reviews={heroReviews} variant="compact" limit={20} cardHref="/stimmen" />

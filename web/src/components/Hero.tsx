@@ -9,7 +9,7 @@ import { Step2Issue } from "@/components/wizard/Step2Issue";
 import { saveHandoff } from "@/lib/wizard-handoff";
 import { WIZARD_PATH } from "@/lib/config";
 import { useLocale, useUiCopy } from "@/components/i18n/LocaleProvider";
-import { HeroCampaignPills } from "@/components/campaigns/HeroCampaignPills";
+import { ALL_CAMPAIGNS_HREF, HeroCampaignPills } from "@/components/campaigns/HeroCampaignPills";
 import type { LandingCampaign } from "@/lib/campaigns/landing";
 
 // Only one sticky note at a time: the school note sits where the NGO note used to.
@@ -165,6 +165,18 @@ export default function Hero({ campaigns = [] }: { campaigns?: LandingCampaign[]
             </div>
             <HeroCampaignPills campaigns={campaigns} />
           </div>
+        )}
+
+        {/* Die Kampagnen sind deutsch: andere Sprachen bekommen nur einen Link. */}
+        {locale !== "de" && campaigns.length > 0 && (
+          <Link
+            href={ALL_CAMPAIGNS_HREF}
+            prefetch={false}
+            className="group mt-4 md:mt-6 inline-flex min-h-10 items-center gap-1 rounded-full px-2 font-body text-sm text-warmgrau/70 transition-colors duration-200 hover:text-warmgrau focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-waldgruen"
+          >
+            {copy.home.pickTopic}
+            <span aria-hidden="true" className="transition-transform duration-200 motion-safe:group-hover:translate-x-0.5">→</span>
+          </Link>
         )}
 
       </div>

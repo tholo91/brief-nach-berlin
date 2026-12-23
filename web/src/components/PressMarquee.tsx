@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useUiCopy } from "@/components/i18n/LocaleProvider";
 
 // LdN has highest priority (most trust signal) — always first.
 // Logos sourced from official brand assets / Wikimedia Commons, stored in
@@ -90,6 +91,7 @@ const PRESS_ITEMS = [
 
 export function PressMarquee() {
   const containerRef = useRef<HTMLDivElement>(null);
+  const { press } = useUiCopy();
 
   // Reset CSS animation when tab becomes visible again (same pattern as ReviewMarquee).
   useEffect(() => {
@@ -166,7 +168,7 @@ export function PressMarquee() {
 
       <div className="py-1 md:py-2">
         <p className="text-center font-typewriter text-xs sm:text-sm tracking-widest uppercase text-warmgrau/50 mb-1 px-6">
-          auch bekannt aus:
+          {press.knownFrom}:
         </p>
         <div className="press-marquee-shell relative w-full overflow-hidden">
           <div

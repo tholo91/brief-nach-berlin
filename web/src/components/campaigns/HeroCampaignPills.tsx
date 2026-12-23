@@ -19,7 +19,7 @@ function pillHref(campaign: LandingCampaign): string {
   return `${campaign.href}?${params.toString()}`;
 }
 
-const ALL_CAMPAIGNS_HREF =
+export const ALL_CAMPAIGNS_HREF =
   "/ngo-briefkampagne?utm_source=startseite&utm_medium=pille&utm_campaign=alle-kampagnen#laufende-kampagnen";
 
 export function HeroCampaignPills({

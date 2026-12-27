@@ -8,6 +8,7 @@
  *
  * Die Zuordnung bleibt bewusst streng:
  * - nur gleicher Bundeslandschlüssel und gleicher normalisierter Gemeindename
+ * - Kreis der Gemeinde muss zu einem Geonames-Kreis der PLZ passen (gleichnamige Orte)
  * - kein Fuzzy Matching, kein Kreis- oder Großstadt-Fallback
  * - eine klar bezeichnete Gemeinde-/Stadtverwaltung hat Vorrang vor einem
  *   zusätzlich gelisteten Verwaltungsverband
@@ -32,6 +33,12 @@ const PLZ_ENRICHMENT_FILE = path.resolve(
   __dirname,
   "../data/plz-bundesland-mapping.json"
 );
+
+const GEONAMES_FILE = path.resolve(__dirname, "../data/raw/geonames_de.txt");
+
+// Richtige Treffer, bei denen Geonames einen anderen Kreis nennt:
+// Hanau (seit 2026 kreisfrei), Kaiserslautern, Steinreich.
+const KREIS_CHECK_EXCEPTIONS = new Set(["06415000", "07312000", "12061471"]);
 
 const LAND_CODE_TO_ISO: Record<string, string> = {
   "01": "SH",
@@ -229,10 +236,25 @@ function buildOfficialAddresses(rows: DestatisRow[]) {
   };
 }
 
+function readKreiseByPlz(): Map<string, Set<string>> {
+  const kreise = new Map<string, Set<string>>();
+  for (const line of fs.readFileSync(GEONAMES_FILE, "utf8").split("\n")) {
+    const columns = line.split("\t");
+    const plz = columns[1];
+    const kreis = columns[8];
+    if (!plz || !kreis) continue;
+    const set = kreise.get(plz) ?? new Set<string>();
+    set.add(kreis);
+    kreise.set(plz, set);
+  }
+  return kreise;
+}
+
 function buildPlzLookup(
   rows: DestatisRow[],
   addresses: Record<string, OfficialMunicipalAddress>,
-  plzEnrichment: Record<string, PlzEnrichment>
+  plzEnrichment: Record<string, PlzEnrichment>,
+  kreiseByPlz: Map<string, Set<string>>
 ) {
   const nameIndex = new Map<string, Set<string>>();
   for (const row of rows) {
@@ -247,6 +269,7 @@ function buildPlzLookup(
   let ambiguousName = 0;
   let addressUnavailable = 0;
   let unmatchedName = 0;
+  let kreisMismatch = 0;
 
   for (const [plz, enrichment] of Object.entries(plzEnrichment).sort(([a], [b]) =>
     a.localeCompare(b)
@@ -266,6 +289,11 @@ function buildPlzLookup(
     }
 
     const ags = [...agsMatches][0];
+    if (!kreiseByPlz.get(plz)?.has(ags.slice(0, 5)) && !KREIS_CHECK_EXCEPTIONS.has(ags)) {
+      byPlz[plz] = null;
+      kreisMismatch++;
+      continue;
+    }
     if (!addresses[ags]) {
       byPlz[plz] = null;
       addressUnavailable++;
@@ -276,7 +304,7 @@ function buildPlzLookup(
     matched++;
   }
 
-  return { byPlz, matched, ambiguousName, addressUnavailable, unmatchedName };
+  return { byPlz, matched, ambiguousName, addressUnavailable, unmatchedName, kreisMismatch };
 }
 
 async function main() {
@@ -312,7 +340,7 @@ async function main() {
     string,
     PlzEnrichment
   >;
-  const plzLookup = buildPlzLookup(rows, official.addresses, plzEnrichment);
+  const plzLookup = buildPlzLookup(rows, official.addresses, plzEnrichment, readKreiseByPlz());
 
   const commonSource = {
     title: SOURCE_TITLE,
@@ -339,6 +367,7 @@ async function main() {
       ambiguousMunicipalityNames: plzLookup.ambiguousName,
       unavailableMunicipalityAddresses: plzLookup.addressUnavailable,
       unmatchedMunicipalityNames: plzLookup.unmatchedName,
+      districtMismatches: plzLookup.kreisMismatch,
     },
     byPlz: plzLookup.byPlz,
   };
@@ -355,7 +384,7 @@ async function main() {
     `  PLZ-Zuordnung: ${plzLookup.matched}/${Object.keys(plzLookup.byPlz).length} (${coverage} %)`
   );
   console.log(
-    `  Fallback: ${plzLookup.ambiguousName} Namensmehrdeutigkeiten, ${plzLookup.addressUnavailable} Adressmehrdeutigkeiten/-lücken, ${plzLookup.unmatchedName} ohne exakten Namenstreffer`
+    `  Fallback: ${plzLookup.ambiguousName} Namensmehrdeutigkeiten, ${plzLookup.addressUnavailable} Adressmehrdeutigkeiten/-lücken, ${plzLookup.unmatchedName} ohne exakten Namenstreffer, ${plzLookup.kreisMismatch} mit unpassendem Kreis`
   );
   console.log(`  Output: ${MUNICIPALITIES_OUT}`);
   console.log(`  Output: ${PLZ_LOOKUP_OUT}`);

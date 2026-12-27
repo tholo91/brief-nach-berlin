@@ -208,6 +208,8 @@ export type WizardActionResult =
       levelRouting?: LevelRoutingContext;
       campaignRestricted?: boolean;
       campaignRestrictedNoLocalMatch?: boolean;
+      /** Die PLZ gehört zu mehreren Bundestagswahlkreisen: kein Direktmandat vorauswählen. */
+      multipleConstituencies?: boolean;
       campaignTargetCount?: number;
       /** Ersatz-Empfänger der Kampagne, nur gesetzt wenn die PLZ keinen lokalen Treffer der Regel hat. */
       campaignBackupRecipient?: CampaignFixedRecipientRecipient;

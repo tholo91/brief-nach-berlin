@@ -46,6 +46,7 @@ type PickerKey =
   | "introNoLocal"
   | "introOneConstituency"
   | "introBorder"
+  | "constituencySearch"
   | "backToSenat"
   | "backToRegierung"
   | "changeLevel"
@@ -314,7 +315,8 @@ const de: WizardCopy = {
     introNoLocalCampaign: "Für die PLZ {plz} wurde kein lokales MdB gefunden. Suche bundesweit nach der Person, an die dein Brief gehen soll.",
     introNoLocal: "Für die PLZ {plz} wurde kein lokales MdB gefunden. Suche bundesweit nach einer Person oder erstelle einen neutralen Entwurf, den du später adressierst.",
     introOneConstituency: "Dein Wahlkreis wird von folgenden MdBs vertreten. Das MdB mit Direktmandat ist vorausgewählt, du kannst aber auch jemand anderen wählen.",
-    introBorder: "Deine PLZ liegt an einer Wahlkreis-Grenze. Wähle das MdB, das deinen Wahlkreis vertritt. Das Direktmandat ist je Wahlkreis vorausgewählt.",
+    introBorder: "Für deine PLZ kommen mehrere Wahlkreise infrage. Wähle das MdB, das deinen Wahlkreis vertritt.",
+    constituencySearch: "Wahlkreis auf bundestag.de nachschlagen",
     backToSenat: "Zurück zum Senat",
     backToRegierung: "Zurück zur Landesregierung",
     changeLevel: "Ebene ändern",
@@ -513,7 +515,8 @@ const en: WizardCopy = {
     introNoLocalCampaign: "No local Bundestag member was found for postal code {plz}. Search nationwide for the person your letter should go to.",
     introNoLocal: "No local Bundestag member was found for postal code {plz}. Search nationwide for a person or create a neutral draft that you address later.",
     introOneConstituency: "Your constituency is represented by the following Bundestag members. The member with the direct mandate is preselected, but you can choose someone else.",
-    introBorder: "Your postal code lies on a constituency border. Choose the Bundestag member who represents your constituency. The direct mandate is preselected for each constituency.",
+    introBorder: "Your postal code may belong to several constituencies. Choose the Bundestag member who represents your constituency.",
+    constituencySearch: "Look up your constituency on bundestag.de (in German)",
     backToSenat: "Back to the Senate",
     backToRegierung: "Back to the state government",
     changeLevel: "Change level",
@@ -712,7 +715,8 @@ const tr: WizardCopy = {
     introNoLocalCampaign: "{plz} posta kodu için yerel bir Bundestag milletvekili bulunamadı. Mektubunuzun gideceği kişiyi ülke genelinde arayın.",
     introNoLocal: "{plz} posta kodu için yerel bir Bundestag milletvekili bulunamadı. Ülke genelinde bir kişi arayın ya da daha sonra adresleyeceğiniz tarafsız bir taslak oluşturun.",
     introOneConstituency: "Seçim bölgeniz aşağıdaki Bundestag milletvekilleri tarafından temsil ediliyor. Doğrudan mandatlı milletvekili önceden seçilidir, ama başka birini de seçebilirsiniz.",
-    introBorder: "Posta kodunuz bir seçim bölgesi sınırında yer alıyor. Seçim bölgenizi temsil eden Bundestag milletvekilini seçin. Doğrudan mandat her seçim bölgesinde önceden seçilidir.",
+    introBorder: "Posta kodunuz birden fazla seçim bölgesine ait olabilir. Seçim bölgenizi temsil eden Bundestag milletvekilini seçin.",
+    constituencySearch: "Seçim bölgenizi bundestag.de adresinde arayın (Almanca)",
     backToSenat: "Senatoya geri dön",
     backToRegierung: "Eyalet hükümetine geri dönün",
     changeLevel: "Düzeyi değiştirin",

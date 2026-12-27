@@ -6,6 +6,7 @@ type PickerPolitician = Pick<
   | "firstName"
   | "lastName"
   | "party"
+  | "wahlkreisId"
   | "wahlkreisName"
   | "isDirect"
   | "committees"
@@ -26,9 +27,16 @@ export function initialPoliticianId(
     ambiguousLand: boolean;
     campaignRestricted: boolean;
     campaignRestrictedNoLocalMatch: boolean;
+    /** Die PLZ hat mehrere Wahlkreise, auch wenn die Liste nur einen davon zeigt. */
+    multipleConstituencies?: boolean;
   }
 ): number | null {
   if (options.ambiguousLand || options.campaignRestrictedNoLocalMatch) return null;
+
+  // Die PLZ-Daten nennen in Großstädten alle Wahlkreise der Stadt: ein Direktmandat
+  // daraus wäre geraten, deshalb wählen Nutzer:innen hier selbst.
+  if (options.multipleConstituencies) return null;
+  if (new Set(politicians.map((politician) => politician.wahlkreisId)).size > 1) return null;
 
   const direct = politicians.find((politician) => politician.isDirect);
   if (direct) return direct.id;

@@ -447,13 +447,14 @@ export async function submitWizardAction(
     // Wahlkreis there are typically 4-5 candidates (1 Direktmandat + list
     // candidates) and the user benefits from being able to (a) see who
     // they're writing to and (b) open the Abgeordnetenwatch profile before
-    // committing. The Direktmandat holder is pre-selected in Step3Success,
-    // so users on a confident-1-Wahlkreis flow can confirm with one click.
+    // committing. With exactly one Wahlkreis, Step3Success pre-selects the
+    // Direktmandat holder; with several, the user has to choose.
     // Letter generation + email send happen in selectPoliticianAction once
     // the user picks (or confirms the pre-selected) candidate.
     return {
       disambiguationNeeded: true,
       politicians,
+      ...(wahlkreisIds.length > 1 ? { multipleConstituencies: true } : {}),
       ...(campaignRestricted ? { campaignRestricted: true } : {}),
       ...(campaignRestrictedNoLocalMatch ? { campaignRestrictedNoLocalMatch: true } : {}),
       ...(campaignBackup ? { campaignBackupRecipient: campaignBackup } : {}),

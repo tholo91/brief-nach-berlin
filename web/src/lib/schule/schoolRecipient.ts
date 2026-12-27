@@ -103,7 +103,7 @@ function landRecipient(plz: string, routing: SchoolRoutingInput | null | undefin
 }
 
 function bundRecipient(plz: string): SchoolRecipient | null {
-  const local = lookupPLZ(plz).politicians;
+  const { wahlkreisIds, politicians: local } = lookupPLZ(plz);
   const mdb = local.find((politician) => politician.isDirect) ?? local[0];
   if (!mdb) {
     return resolved("Bund", plz, { kind: "mdb_later" }, () =>
@@ -112,7 +112,11 @@ function bundRecipient(plz: string): SchoolRecipient | null {
   }
   return resolved("Bund", plz, { kind: "mdb", selectedPoliticianId: mdb.id }, (recipient) =>
     recipient.kind === "mdb"
-      ? `Dieses Thema wird im Bundestag entschieden. Du schreibst an ${recipient.firstName} ${recipient.lastName}, die oder der deinen Wahlkreis im Bundestag vertritt.`
+      ? `Dieses Thema wird im Bundestag entschieden. Du schreibst an ${recipient.firstName} ${recipient.lastName}, ${
+          wahlkreisIds.length > 1
+            ? "aus einem der Wahlkreise, die für deine Postleitzahl infrage kommen."
+            : "die oder der deinen Wahlkreis im Bundestag vertritt."
+        }`
       : ""
   );
 }

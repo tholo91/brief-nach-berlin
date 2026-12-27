@@ -349,6 +349,13 @@ export function Step3Success({
       result.disambiguationNeeded &&
       result.campaignRestrictedNoLocalMatch
   );
+  const multipleConstituencies = Boolean(
+    selectedLevel !== "Land" &&
+      result &&
+      "disambiguationNeeded" in result &&
+      result.disambiguationNeeded &&
+      result.multipleConstituencies
+  );
   const campaignBackupRecipient =
     result && "disambiguationNeeded" in result && result.disambiguationNeeded
       ? result.campaignBackupRecipient ?? null
@@ -375,6 +382,7 @@ export function Step3Success({
             ambiguousLand: isAmbiguousLand,
             campaignRestricted,
             campaignRestrictedNoLocalMatch,
+            multipleConstituencies,
           })
   );
   const [campaignSearch, setCampaignSearch] = useState("");
@@ -1629,7 +1637,7 @@ export function Step3Success({
           ? campaignSlug
             ? fill(pc.introNoLocalCampaign, { plz: wizardData.plz })
             : fill(pc.introNoLocal, { plz: wizardData.plz })
-          : wahlkreisGroups.length === 1
+          : wahlkreisGroups.length === 1 && !multipleConstituencies
             ? pc.introOneConstituency
             : pc.introBorder;
 
@@ -2181,6 +2189,18 @@ export function Step3Success({
           {bundeskanzler && (
             <p className="mb-3 font-body text-sm font-semibold text-waldgruen-dark">
               {pc.orBundestagMember}
+            </p>
+          )}
+          {!isLand && !campaignRestrictedNoLocalMatch && (multipleConstituencies || wahlkreisGroups.length > 1) && (
+            <p className="mb-5 font-body text-sm">
+              <a
+                href="https://www.bundestag.de/abgeordnete/wahlkreise"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-waldgruen underline underline-offset-2 hover:text-waldgruen-dark"
+              >
+                {pc.constituencySearch}
+              </a>
             </p>
           )}
           {(campaignRestrictedNoLocalMatch || landPersonFilterActive) && (

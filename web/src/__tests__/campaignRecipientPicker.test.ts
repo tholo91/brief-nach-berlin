@@ -10,6 +10,7 @@ const direct = {
   firstName: "Mahmut",
   lastName: "Özdemir",
   party: "SPD",
+  wahlkreisId: 115,
   wahlkreisName: "Duisburg II",
   isDirect: true,
   committees: ["Ausschuss für Arbeit und Soziales"],
@@ -20,6 +21,7 @@ const list = {
   firstName: "Anna",
   lastName: "Beispiel",
   party: "Bündnis 90/Die Grünen",
+  wahlkreisId: 54,
   wahlkreisName: "Bremen I",
   isDirect: false,
   committees: ["Ausschuss für Umwelt und Klimaschutz"],
@@ -28,7 +30,7 @@ const list = {
 describe("campaign recipient picker", () => {
   it("preselects a local direct mandate and a sole local list mandate", () => {
     expect(
-      initialPoliticianId([list, direct], {
+      initialPoliticianId([{ ...list, wahlkreisId: direct.wahlkreisId }, direct], {
         ambiguousLand: false,
         campaignRestricted: true,
         campaignRestrictedNoLocalMatch: false,
@@ -41,6 +43,18 @@ describe("campaign recipient picker", () => {
         campaignRestrictedNoLocalMatch: false,
       })
     ).toBe(list.id);
+  });
+
+  it("does not guess a direct mandate when several constituencies are possible", () => {
+    for (const campaignRestricted of [false, true]) {
+      expect(
+        initialPoliticianId([direct, list], {
+          ambiguousLand: false,
+          campaignRestricted,
+          campaignRestrictedNoLocalMatch: false,
+        })
+      ).toBeNull();
+    }
   });
 
   it("does not make an arbitrary selection without a local campaign match", () => {

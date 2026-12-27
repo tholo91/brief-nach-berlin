@@ -1,6 +1,6 @@
 # Verzeichnis von Verarbeitungstätigkeiten (Art. 30 DSGVO)
 
-**Verantwortlicher:** Thomas Lorenz, Zur Plangemühle 5, 47198 Duisburg, Deutschland
+**Verantwortlicher:** Thomas Lorenz, c/o WE AID gGmbH, Anna-Louisa-Karsch-Str. 2, 10178 Berlin, Deutschland
 **Kontakt:** Brief-nach-Berlin@posteo.de
 **Dienst:** Brief-nach-Berlin (brief-nach-berlin.de)
 **Stand:** 2026-12-01

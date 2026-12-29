@@ -104,9 +104,13 @@ function dataPolicyFor(data: SendLetterEmailParams): string {
 
 export function buildLetterEmailText(data: SendLetterEmailParams): string {
   const copy = getEmailCopy(data.locale);
+  const stepsText = showsHandwritingHint(data)
+    ? [HANDWRITING_STEP, ...copy.stepsText.slice(1)]
+    : copy.stepsText;
+  const hintLine = showsHandwritingHint(data) ? `${HANDWRITING_HINT}\n` : "";
   const parts = [
     normalizeLetterClosing(data.letterText),
-    ...(data.recipientKind === "mdb_later" ? [] : [`${copy.nextSteps}:\n${copy.stepsText.map((step, index) => `${index + 1}. ${step}`).join("\n")}`]),
+    ...(data.recipientKind === "mdb_later" ? [] : [`${copy.nextSteps}:\n${hintLine}${stepsText.map((step, index) => `${index + 1}. ${step}`).join("\n")}`]),
     `${copy.greeting}\n\nThomas\n${copy.initiative} ${FOUNDER_INITIATIVE_URL}`,
   ];
   if (data.recipientKind === "landesregierung" && data.governmentSource?.addressee === "head" && data.governmentSource.addressLines) {
@@ -117,7 +121,7 @@ export function buildLetterEmailText(data: SendLetterEmailParams): string {
   }
   if (data.recipientKind === "mdb_later") {
     parts.push(
-      "Vor dem Schreiben:\n1. Wähle ein Mitglied in der Abgeordnetensuche: https://www.bundestag.de/abgeordnete\n2. Ersetze Name, Anschrift und Anrede im Entwurf.\n3. Prüfe den Brief und schreibe ihn erst dann von Hand."
+      `Vor dem Schreiben:\n${hintLine}1. Wähle ein Mitglied in der Abgeordnetensuche: https://www.bundestag.de/abgeordnete\n2. Ersetze Name, Anschrift und Anrede im Entwurf.\n3. Prüfe den Brief und schreibe ihn erst dann von Hand.`
     );
   }
   parts.push(
@@ -302,7 +306,7 @@ function getEmailIntro(data: SendLetterEmailParams): string {
   return copy.intro.standard;
 }
 
-function getPersonalImpactCopy(data: SendLetterEmailParams): string {
+function getPersonalImpactCopy(data: SendLetterEmailParams): string | null {
   const copy = getEmailCopy(data.locale);
   if (data.recipientKind === "bundeskanzler") {
     return "Ein persönlicher Brief macht dein Anliegen für die Bundesregierung konkret und nachvollziehbar.";
@@ -313,18 +317,34 @@ function getPersonalImpactCopy(data: SendLetterEmailParams): string {
   if (data.recipientKind === "campaign_fixed") {
     return "Ein persönlicher Brief macht dein Anliegen beim festen Kampagnenempfänger konkret und nachvollziehbar.";
   }
-  if (data.recipientKind === "mdl") {
-    return copy.impact.mdl;
-  }
   if (data.recipientKind === "rathaus") {
     return copy.impact.townHall;
   }
-  return copy.impact.mdb;
+  // Der Handschrift-Hinweis bei den Schritten sagt dasselbe schon.
+  if (showsHandwritingHint(data)) return null;
+  return data.recipientKind === "mdl" ? copy.impact.mdl : copy.impact.mdb;
 }
 
 // Jugendmodus gibt es nur auf Deutsch; andere Sprachen behalten ihre Texte.
 function isGermanYouthMail(data: SendLetterEmailParams): boolean {
   return data.audience === "jung" && (!data.locale || data.locale === "de");
+}
+
+// Einwand vorwegnehmen: Ausdrucken und Mailen sind bequemer, helfen dem Anliegen aber weniger.
+const HANDWRITING_STEP = "Brief von Hand schreiben";
+const HANDWRITING_HINT =
+  "Ich weiß, ausdrucken oder mailen ist einfacher 😇 Im Büro wirkt das aber eher wie Spam. Wenn dein Anliegen wichtig ist, am besten per Hand schreiben (ca. 10 Min).";
+
+function mobileHandwritingHint(data: SendLetterEmailParams): string {
+  const kind = data.recipientKind ?? "mdb";
+  const office = kind === "mdb" || kind === "mdb_later" ? "MdB-Büro" : kind === "mdl" ? "MdL-Büro" : "Büro";
+  return HANDWRITING_HINT
+    .replace("ausdrucken oder mailen ist einfacher 😇", "ausdrucken/mailen ist schneller 😉")
+    .replace("Im Büro", `Im ${office}`);
+}
+
+function showsHandwritingHint(data: SendLetterEmailParams): boolean {
+  return resolveEmailLocale(data.locale) === "de" && data.audience !== "jung";
 }
 
 const YOUTH_REVIEW_COPY =
@@ -706,7 +726,14 @@ export function buildEmailHtml(data: SendLetterEmailParams): string {
         "Name, Anschrift und Anrede im Entwurf ersetzen",
         "Brief prüfen, von Hand schreiben und erst dann versenden",
       ]
-    : copy.steps;
+    : showsHandwritingHint(data)
+      ? [HANDWRITING_STEP, ...copy.steps.slice(1)]
+      : copy.steps;
+  const keepMinutesTogether = (text: string) => text.replace("ca. 10 Min", "ca.&nbsp;10&nbsp;Min");
+  const handwritingHint = showsHandwritingHint(data)
+    ? `
+                    <p style="margin:0 0 12px;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#6B6B6B;line-height:1.6;"><span class="bnb-desk">${keepMinutesTogether(HANDWRITING_HINT)}</span><span class="bnb-mob" style="display:none;">${keepMinutesTogether(mobileHandwritingHint(data))}</span></p>`
+    : "";
   const stampLink = (text: string) =>
     `<a href="https://www.deutschepost.de/de/m/mobile-briefmarke.html" target="_blank" rel="noopener noreferrer" style="color:#2D5016;text-decoration:underline;">${text}</a>`;
   const mobileSteps = copy.mobileSteps;
@@ -813,7 +840,7 @@ export function buildEmailHtml(data: SendLetterEmailParams): string {
                 <!-- Naechste Schritte (D-08, section 3) -->
                 <tr>
                   <td colspan="7" class="bnb-pad" style="padding:0 32px 8px;background-color:#ffffff;">
-                    <h2 style="margin:0 0 16px;font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#2D5016;font-weight:bold;">${copy.nextSteps}</h2>
+                    <h2 style="margin:0 0 ${handwritingHint ? "8px" : "16px"};font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#2D5016;font-weight:bold;">${copy.nextSteps}</h2>${handwritingHint}
 
                     <table role="presentation" cellpadding="0" cellspacing="0" width="100%">
                       <tr>
@@ -842,9 +869,9 @@ export function buildEmailHtml(data: SendLetterEmailParams): string {
                 <!-- Personal sign-off from Thomas (handwritten Caveat) -->
                 <tr>
                   <td colspan="7" class="bnb-pad" style="padding:8px 32px 16px;background-color:#ffffff;text-align:left;">
-                    <p style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#4A4A4A;line-height:1.6;">
+                    ${personalImpactCopy ? `<p style="margin:0 0 14px;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#4A4A4A;line-height:1.6;">
                       ${personalImpactCopy}
-                    </p>
+                    </p>` : ""}
                     <p style="margin:0 0 20px;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#4A4A4A;line-height:1.6;">
                       ${copy.engagement} ${copy.greeting}
                     </p>

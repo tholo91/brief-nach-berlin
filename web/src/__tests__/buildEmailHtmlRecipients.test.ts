@@ -64,6 +64,23 @@ describe("buildEmailHtml — Empfänger-Arten", () => {
     expect(html).not.toContain(", MdB (");
   });
 
+  it("Handschrift-Hinweis: einmal in jeder deutschen Erwachsenen-Mail, nicht in Jugend- oder englischen Mails", () => {
+    const hint = "ausdrucken oder mailen ist einfacher 😇";
+    const count = (html: string) => html.split(hint).length - 1;
+    for (const recipientKind of ["mdb", "mdb_later", "mdl", "rathaus"] as const) {
+      const html = buildEmailHtml(baseParams({ recipientKind }));
+      expect(count(html)).toBe(1);
+      expect(html.indexOf(hint)).toBeGreaterThan(html.indexOf("Nächste Schritte</h2>"));
+      expect(html.indexOf(hint)).toBeLessThan(html.indexOf(">1</span>"));
+    }
+    const mobile = (recipientKind: "mdb" | "mdl" | "rathaus") => buildEmailHtml(baseParams({ recipientKind }));
+    expect(mobile("mdb")).toContain("ausdrucken/mailen ist schneller 😉 Im MdB-Büro wirkt");
+    expect(mobile("mdl")).toContain("ausdrucken/mailen ist schneller 😉 Im MdL-Büro wirkt");
+    expect(mobile("rathaus")).toContain("ausdrucken/mailen ist schneller 😉 Im Büro wirkt");
+    expect(count(buildEmailHtml(baseParams({ audience: "jung" })))).toBe(0);
+    expect(count(buildEmailHtml(baseParams({ locale: "en" })))).toBe(0);
+  });
+
   it("mdl: Landtag-Anschrift ohne Bundestag-Zeile, MdL-Label", () => {
     const params = baseParams({
         recipientKind: "mdl",
@@ -87,7 +104,8 @@ describe("buildEmailHtml — Empfänger-Arten", () => {
     expect(html).not.toContain("/images/email-bundestag-banner.png");
     expect(html).not.toContain("Bundestagsbüros");
     expect(html).not.toContain("im Bundestag");
-    expect(html).toContain("Handgeschriebene Briefe fallen in Abgeordnetenbüros auf.");
+    expect(html).toContain("ausdrucken oder mailen ist einfacher 😇");
+    expect(html).not.toContain("Handgeschriebene Briefe fallen in Abgeordnetenbüros auf.");
   });
 
   it("mdl: verwendet für Hessen die Landeshauptstadt Wiesbaden", () => {

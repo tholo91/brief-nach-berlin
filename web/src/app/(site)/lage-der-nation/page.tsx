@@ -6,9 +6,9 @@ import { APP_URL, DEFAULT_OG_IMAGES } from "@/lib/config";
 
 const TITLE = "Erwähnt in der Lage der Nation";
 const DESCRIPTION =
-  "Im April 2026 wurde Brief-nach-Berlin in Folge 478 der Lage der Nation erwähnt. Seitdem hat sich die Nutzung versechsfacht. Eine kleine Notiz.";
+  "Im Mai 2026 wurde Brief-nach-Berlin in Folge 478 der Lage der Nation erwähnt. Seitdem hat sich die Nutzung versechsfacht. Eine kleine Notiz.";
 const URL_PATH = "/lage-der-nation";
-const PUBLISHED = "2026-04-18";
+const PUBLISHED = "2026-05-15";
 
 export const metadata: Metadata = {
   title: `${TITLE} | Brief-nach-Berlin`,

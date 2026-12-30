@@ -284,6 +284,7 @@ Recent decisions affecting current work:
 | 261220-dqd | Prüfungsverfahren: ?plz= von Kampagnenseite in den Wizard, Hub /pruefungsverfahren mit PLZ-Weiche (ST nur Innenminister-Brief) | 2026-12-20 | 1f29028 | [261220-dqd-pruefungsverfahren-hub-und-plz-uebergabe](./quick/261220-dqd-pruefungsverfahren-hub-und-plz-uebergabe/) |
 | 261220-r9x | Zusatz-Länder für Land-Kampagnen | 2026-12-20 | 54afd67 | [261220-r9x-zusatz-laender-fuer-land-kampagnen](./quick/261220-r9x-zusatz-laender-fuer-land-kampagnen/) |
 | 261221-l6i | AfD-Verbot-Jetzt-Hub mit 2 pausierten Kampagnen der Initiative | 2026-12-21 | ebe779d | [261221-l6i-afd-verbot-jetzt-seite-mit-2-kampagnen-d](./quick/261221-l6i-afd-verbot-jetzt-seite-mit-2-kampagnen-d/) |
+| 261230-ngo | NGO-Seite: vier größte Kampagnen mit Briefzahl oben, Rest darunter | 2026-12-30 | (pending) | [261230-ngo-ergebnis-block](./quick/261230-ngo-ergebnis-block/) |
 
 ## Session Continuity
 

@@ -5,12 +5,14 @@ import { APP_URL, FOUNDER_EMAIL } from "@/lib/config";
 import { FAQAccordion } from "@/components/FAQAccordion";
 import { CampaignBackground } from "@/components/campaigns/CampaignBackground";
 import { CampaignList } from "@/components/campaigns/CampaignList";
+import { CampaignResults } from "@/components/campaigns/CampaignResults";
 import { getRunningCampaigns } from "@/lib/campaigns/repository";
+import { splitTopCampaigns } from "@/lib/campaigns/display";
 import { SPECIAL_CAMPAIGN_SLUG } from "@/lib/campaigns/specialCampaigns";
 
 const URL_PATH = "/ngo-briefkampagne";
 const PUBLISHED = "2026-07-06";
-const MODIFIED = "2026-10-08";
+const MODIFIED = "2026-12-30";
 const TITLE =
   "NGO-Briefkampagne: aus eurem Anliegen viele persönliche Briefe machen | Brief-nach-Berlin";
 const DESCRIPTION =
@@ -135,6 +137,7 @@ export default async function NgoBriefkampagnePage() {
     (sum, campaign) => sum + campaign.letterCount,
     0
   );
+  const { top, rest } = splitTopCampaigns(campaigns);
 
   return (
     <CampaignBackground>
@@ -198,25 +201,32 @@ export default async function NgoBriefkampagnePage() {
         <section className="mx-auto mt-12 max-w-3xl md:mt-14">
           <section id="laufende-kampagnen" className="scroll-mt-28">
             <div className="mb-4">
-              <p className="font-typewriter text-xs font-bold uppercase tracking-widest text-waldgruen/50">
-                Laufende Kampagnen
-              </p>
-              <div className="mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                 <h2 className="font-body text-xl font-bold text-waldgruen-dark">
-                  Aktuell aktiv
+                  Laufende Kampagnen
                 </h2>
                 {campaigns.length > 1 && (
                   <p className="font-body text-sm font-semibold text-warmgrau/60">
-                    {campaigns.length} Kampagnen ·{" "}
-                    {totalLetters.toLocaleString("de-DE")} Briefe
+                    {totalLetters.toLocaleString("de-DE")} Briefe formuliert in{" "}
+                    {campaigns.length} Kampagnen
                   </p>
                 )}
               </div>
             </div>
+            <CampaignResults campaigns={top} />
+            {top.length > 0 && rest.length > 0 && (
+              <h3 className="mb-3 mt-8 font-body text-base font-bold text-waldgruen-dark">
+                Weitere Kampagnen
+              </h3>
+            )}
             <CampaignList
               columns={2}
-              campaigns={campaigns}
-              emptyMessage="Noch keine öffentlichen Kampagnen. Wenn du ein Anliegen testen willst, kannst du hier die erste Kampagne starten."
+              campaigns={rest}
+              emptyMessage={
+                top.length === 0
+                  ? "Noch keine öffentlichen Kampagnen. Wenn du ein Anliegen testen willst, kannst du hier die erste Kampagne starten."
+                  : undefined
+              }
             />
           </section>
 

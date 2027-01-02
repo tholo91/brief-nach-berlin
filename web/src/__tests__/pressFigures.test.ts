@@ -228,7 +228,7 @@ describe("Zeitraum-Label", () => {
     expect(outcomePeriodLabel([OUTCOME_ROUNDS[2]])).toBe("Briefe aus Oktober 2026 · nachgefragt im Dezember 2026");
     expect(outcomePeriodLabel([OUTCOME_ROUNDS[1]])).toBe("Briefe aus August bis September 2026 · nachgefragt im November 2026");
     expect(outcomePeriodLabel([OUTCOME_ROUNDS[0]])).toBe("Briefe aus April bis August 2026 · nachgefragt im Oktober 2026");
-    expect(outcomePeriodLabel(sentOutcomeRounds())).toBe("Briefe aus April bis Oktober 2026 · nachgefragt von Oktober bis Dezember 2026");
+    expect(outcomePeriodLabel(sentOutcomeRounds())).toBe("Briefe aus April bis November 2026 · nachgefragt von Oktober 2026 bis Januar 2027");
     expect(outcomePeriodLabel([])).toBeNull();
     expect(pressRoundLabel("Runde Oktober 2026")).toBe("Nachbefragung Oktober 2026");
   });

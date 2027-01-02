@@ -75,10 +75,10 @@ export const OUTCOME_ROUNDS: readonly OutcomeRound[] = [
   {
     cohort: LASTCALL_COHORT_2027_01,
     label: "Runde Januar 2027",
-    // Noch nicht versendet: sentAt, sentCount und deliveredCount gibt es erst nach dem Versand.
-    sentAt: "",
-    sentCount: 0,
-    deliveredCount: 0,
+    // Versendet am 02.01.2027, 10:22 Europe/Berlin (09:22 UTC).
+    sentAt: "2027-01-02T09:22:00.000Z",
+    sentCount: 50,
+    deliveredCount: 47, // laut Brevo-Bericht kurz nach dem Versand, 0 Bounces
     letterWindowLabel: "01.11. bis 30.11.2026",
   },
 ];

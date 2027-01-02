@@ -14,6 +14,7 @@ import {
   LASTCALL_COHORT,
   LASTCALL_COHORT_2026_11,
   LASTCALL_COHORT_2026_12,
+  LASTCALL_COHORT_2027_01,
   LASTCALL_TEST_EMAILS,
   OUTCOME_ROUNDS,
   sentOutcomeRounds,
@@ -447,7 +448,7 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
     expect(select.split(",")).toContain("letter_levels");
     expect(select.split(",")).toContain("id");
     expect(select.split(",")).toContain("reply_feeling");
-    expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]]);
+    expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12, LASTCALL_COHORT_2027_01]]);
     expect(calls.order[0]).toEqual(["id"]);
     expect(calls.range[0]).toEqual([0, 999]);
     const [column, operator, list] = calls.not[0] as [string, string, string];
@@ -457,7 +458,7 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
     for (const email of LASTCALL_TEST_EMAILS) {
       expect(list).toContain(`"${email}"`);
     }
-    expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]);
+    expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12, LASTCALL_COHORT_2027_01]);
     expect(result.outcomes[0].respondentCount).toBe(1);
   });
 
@@ -470,8 +471,8 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
     const select = String(calls.select[0][0]);
 
     expect(select).not.toMatch(/\b(?:body|display_name|consent|id|email|letter_levels)\b/);
-    expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]]);
-    expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]);
+    expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12, LASTCALL_COHORT_2027_01]]);
+    expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12, LASTCALL_COHORT_2027_01]);
     expect(result.keyFigures.writeAgain.base).toBe(result.outcomes.reduce((sum, o) => sum + o.writeAgainBase, 0));
     expect(result.outcomes[0].freeTexts).toEqual([]);
   });

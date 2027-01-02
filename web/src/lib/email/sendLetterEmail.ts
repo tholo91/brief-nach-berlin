@@ -15,9 +15,9 @@ const apiKey = process.env.BREVO_API_KEY;
 if (!apiKey) {
   throw new Error("[brief-nach-berlin] BREVO_API_KEY environment variable is not set");
 }
-// DSGVO: Open- und Click-Tracking muss im Brevo-Account deaktiviert sein
-// (Senders, Domains & Dedicated IPs → Tracking). Andernfalls würde Brevo einen
-// Tracking-Pixel in jede Mail einbetten und Consent wäre erforderlich.
+// DSGVO: Brevo misst Öffnungen und Klicks (Stand 02.01.2027, Summen im Report).
+// Im Brevo-UI gibt es dafür keinen Aus-Schalter, nur "Anonymes E-Mail-Tracking".
+// Abschalten geht nur über den Support. So steht es auch in /datenschutz.
 const brevo = new BrevoClient({ apiKey });
 
 export interface LetterDebugPayload {

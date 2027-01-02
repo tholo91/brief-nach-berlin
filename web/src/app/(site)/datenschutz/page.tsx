@@ -383,9 +383,11 @@ export default function Datenschutz() {
               Brevo kann Versandereignisse
               und – abhängig von der Account-Einstellung – E-Mail-Previews
               speichern. Der Anbieter sieht standardmäßig eine unbegrenzte
-              Log-Aufbewahrung vor. Vor Aktivierung der freiwilligen
-              Themenauswertung werden die Logs auf einen Monat begrenzt,
-              E-Mail-Previews deaktiviert und Open-/Click-Tracking geprüft.
+              Log-Aufbewahrung vor; ich habe sie auf einen Monat begrenzt und
+              E-Mail-Previews deaktiviert. Brevo misst außerdem, ob E-Mails
+              geöffnet und Links darin angeklickt werden. Dafür enthalten die
+              E-Mails ein unsichtbares Zählbild, und Links laufen über eine
+              Adresse von Brevo. Ich werte davon nur Gesamtzahlen aus.
               Brevo handelt als
               Auftragsverarbeiter im Sinne des Art. 28 DSGVO.
               Auftragsverarbeitungsvertrag:{" "}
@@ -463,7 +465,8 @@ export default function Datenschutz() {
             </h2>
             <p>
               Ich nutze Vercel Web Analytics, um zu sehen, wie viele Menschen
-              die Seite besuchen und wo technische Fehler auftreten. Der Dienst
+              die Seite besuchen, an welcher Stelle sie beim Briefschreiben
+              aussteigen und wo technische Fehler auftreten. Der Dienst
               arbeitet <strong>cookielos</strong>, erstellt keine
               Nutzerprofile und verarbeitet keine Brief-Inhalte.
               Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO. Details:{" "}
@@ -479,11 +482,27 @@ export default function Datenschutz() {
             </p>
             <p className="mt-2">
               Diese Reichweitenmessung dient ausschließlich dazu,
-              Brief-nach-Berlin in der Anfangsphase zu verbessern (Reichweite
-              verstehen, Fehler erkennen, Performance-Probleme finden). Die
+              Brief-nach-Berlin zu verbessern (Reichweite verstehen, Abbrüche
+              und Fehler erkennen, Performance-Probleme finden). Die
               Daten werden nie an Dritte verkauft, nie zur Profilbildung
-              verwendet und nie mit Werbenetzwerken geteilt. Sobald die
-              Plattform stabil läuft, wird die Reichweitenmessung deaktiviert.
+              verwendet und nie mit Werbenetzwerken geteilt.
+            </p>
+            <p className="mt-2">
+              Beim Briefschreiben erhält Vercel Web Analytics die Ereignisse{" "}
+              <code>wizard_start</code>, <code>wizard_anliegen</code>,{" "}
+              <code>wizard_kontakt</code>, <code>wizard_auswahl</code>,{" "}
+              <code>wizard_erzeugen</code> und <code>wizard_ergebnis</code>. Sie
+              enthalten nur feste Angaben: ob es ein freier Brief, ein
+              Kampagnenbrief oder ein Brief im Jugendmodus ist, mit welchem
+              Schritt Sie begonnen haben, ob die Erstellung geklappt hat und
+              eine grobe Herkunft wie „google“, „instagram“ oder „ohne“. Die
+              Herkunft leitet Ihr Browser aus der zuvor besuchten Seite und dem
+              aufgerufenen Link ab. Die Ereignisse enthalten keine
+              E-Mail-Adresse, keine Postleitzahl, kein Anliegen und keinen
+              Brieftext. Dafür wird nichts in Ihrem Browser gespeichert. Wie bei
+              Seitenaufrufen verarbeitet Vercel dazu Zeitpunkt, Seitenadresse,
+              Herkunftsseite, ungefähren Standort, Gerätetyp, Betriebssystem und
+              Browser.
             </p>
             <p className="mt-2">
               Für einen Hinweis auf das Anpassen eines kürzlich erstellten
@@ -1058,13 +1077,16 @@ export default function Datenschutz() {
               Für die Statistik erfasst Vercel Web Analytics (Abschnitt 13) ein
               anonymes Ereignis „Brief im Jugendmodus erstellt“. Es enthält nur
               die Klassenstufe und die Angabe, ob ein Klassenlink genutzt wurde,
-              und keine E-Mail-Adresse, keine Postleitzahl und keinen Text. Der
+              und keine E-Mail-Adresse, keine Postleitzahl und keinen Text.
+              Zusätzlich werden die in Abschnitt 13 genannten Schritte beim
+              Briefschreiben gezählt, ohne Klassenstufe und mit denselben festen
+              Angaben. Der
               Klassenlink in der Adresszeile wird vor der Reichweitenmessung
               entfernt.
             </p>
           </div>
 
-          <p className="text-sm text-warmgrau/50">Stand: 1. Dezember 2026</p>
+          <p className="text-sm text-warmgrau/50">Stand: 2. Januar 2027</p>
         </div>
       </div>
     </div>

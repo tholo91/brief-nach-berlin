@@ -43,6 +43,7 @@ import {
   visibleLocalCampaignRecipients,
 } from "@/lib/campaign-recipient-picker";
 import { track } from "@vercel/analytics";
+import type { FunnelReporter } from "@/lib/analytics/wizardFunnel";
 import {
   browserStorage,
   setMarker,
@@ -215,6 +216,8 @@ interface Step3SuccessProps {
   pdfDelivery?: boolean;
   /** Schulmodus: der Server hat den Empfänger gewählt. Keine Ebenen- oder Personenwahl. */
   schoolRecipient?: SchoolRecipientPayload;
+  /** Anonymer Wizard-Trichter, nur feste Werte. */
+  onFunnel?: FunnelReporter;
 }
 
 export function Step3Success({
@@ -228,6 +231,7 @@ export function Step3Success({
   onChangeLevel,
   pdfDelivery = false,
   schoolRecipient,
+  onFunnel,
 }: Step3SuccessProps) {
   const uiCopy = useUiCopy();
   const youthCopy = uiCopy.youth;
@@ -762,12 +766,14 @@ export function Step3Success({
         }
 
         if ("error" in selectResult) {
+          onFunnel?.({ event: "wizard_ergebnis", ergebnis: "fehler_pruefung" });
           setGenerationError(selectResult.message);
           setIsGenerating(false);
           return;
         }
 
         if ("preCheckOk" in selectResult && selectResult.preCheckOk) {
+          onFunnel?.({ event: "wizard_erzeugen" });
           await minDisplayTimer;
           setGenerationComplete(true);
           setGeneratedSelection(currentSelection);
@@ -775,12 +781,13 @@ export function Step3Success({
           // letterText arrives async via /api/generate-letter (see useEffect below)
         }
       } catch {
+        onFunnel?.({ event: "wizard_ergebnis", ergebnis: "fehler_pruefung" });
         setGenerationError(wizardCopy.success.genericError);
       } finally {
         setIsGenerating(false);
       }
     },
-    [currentSelection, wizardData, routingToken, wizardCopy.success.genericError]
+    [currentSelection, wizardData, routingToken, wizardCopy.success.genericError, onFunnel]
   );
 
   // Klassenlink: Der Server hat den Empfänger gewählt, es gibt nichts zu bestätigen.
@@ -895,6 +902,7 @@ export function Step3Success({
         if (data.letterText) {
           setLetterText(data.letterText);
           setLetterReady(true);
+          onFunnel?.({ event: "wizard_ergebnis", ergebnis: "ok" });
           // Nur ein Zeitstempel, nie Inhalt: Basis für den Wiederholer-Hinweis im Wizard.
           if (
             shouldRecordRepeatLetterMarker({
@@ -945,11 +953,13 @@ export function Step3Success({
             clientErrorKind === "failed_to_fetch" ||
             clientErrorKind === "network_error";
           if (!pdfDelivery && isNetworkError && (wasHidden || elapsedMs >= 3000)) {
+            onFunnel?.({ event: "wizard_ergebnis", ergebnis: "unbestaetigt" });
             setConnectionLost(true);
             return;
           }
           setGenerationMayHaveSucceeded(!pdfDelivery);
         }
+        onFunnel?.({ event: "wizard_ergebnis", ergebnis: "fehler_erzeugung" });
         // Ohne Mail gibt es keinen zweiten Weg zum Brief: Text bleibt, neuer Versuch per Klick.
         setGenerationFetchError(
           pdfDelivery

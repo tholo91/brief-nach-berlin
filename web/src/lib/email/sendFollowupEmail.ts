@@ -9,8 +9,8 @@ const apiKey = process.env.BREVO_API_KEY;
 if (!apiKey) {
   throw new Error("[brief-nach-berlin] BREVO_API_KEY environment variable is not set");
 }
-// DSGVO: Open- und Click-Tracking ist im Brevo-Account global deaktiviert
-// (siehe sendLetterEmail.ts). Gilt auch für scheduled sends.
+// DSGVO: Brevo misst Öffnungen und Klicks (siehe sendLetterEmail.ts). Gilt auch
+// für scheduled sends.
 const brevo = new BrevoClient({ apiKey });
 
 export interface SendFollowupEmailParams {

@@ -42,6 +42,7 @@ import { StepLevelSelect } from "./StepLevelSelect";
 import { Step3Success } from "./Step3Success";
 import { RepeatLetterHintDialog } from "./RepeatLetterHintDialog";
 import { isYouthWizard } from "./youthMode";
+import { createFunnelReporter } from "@/lib/analytics/wizardFunnel";
 import FadeFooterImage from "../FadeFooterImage";
 import { useLocale, useUiCopy } from "@/components/i18n/LocaleProvider";
 import {
@@ -194,6 +195,8 @@ export function WizardShell() {
     promise: Promise<{ token: string } | null>;
   } | null>(null);
 
+  const [funnel] = useState(createFunnelReporter);
+
   const navigateToStep = useCallback(
     (nextStep: WizardStep) => {
       setStepDirection(wizardStepDirection(step, nextStep));
@@ -272,6 +275,16 @@ export function WizardShell() {
     return () => window.clearTimeout(timer);
   }, [setStepWithoutAnimation]);
 
+  // Trichter: start zählt nur beim ersten Aufruf, die Art bleibt für den Durchlauf fest.
+  useEffect(() => {
+    if (handoffPending || isSuccessPreview) return;
+    funnel.start(
+      isYouthWizard(wizardData) ? "jugend" : wizardData.campaign ? "kampagne" : "frei",
+      step === 2 ? "kontakt" : step === "2b" ? "ton" : "anliegen",
+    );
+    if (step === "level" || step === 3) funnel.report({ event: "wizard_auswahl" });
+  }, [funnel, handoffPending, isSuccessPreview, step, wizardData]);
+
   // Sobald die Empfängerauswahl bereitsteht, ist der Landing-Handoff verbraucht.
   // Ein späterer neuer Start im selben Tab darf deshalb keinen alten Entwurf laden.
   useEffect(() => {
@@ -340,9 +353,10 @@ export function WizardShell() {
         });
       }
       ensureRoutingPrefetch(issueText);
+      funnel.report({ event: "wizard_anliegen" });
       navigateToStep(contactStepSkipped ? "2b" : 2);
     },
-    [contactStepSkipped, ensureRoutingPrefetch, navigateToStep]
+    [contactStepSkipped, ensureRoutingPrefetch, funnel, navigateToStep]
   );
 
   // Step 2: start routing while the visitor chooses tone and length. This also
@@ -352,9 +366,10 @@ export function WizardShell() {
       setWizardData((prev) => ({ ...prev, ...data }));
       ensureRoutingPrefetch(wizardData.issueText ?? "");
       setPlzError(null);
+      funnel.report({ event: "wizard_kontakt" });
       navigateToStep("2b");
     },
-    [ensureRoutingPrefetch, navigateToStep, wizardData.issueText]
+    [ensureRoutingPrefetch, funnel, navigateToStep, wizardData.issueText]
   );
 
   // Wiederholer:innen, die gerade einen normalen Brief geschrieben haben, bekommen
@@ -458,6 +473,7 @@ export function WizardShell() {
 
         if ("error" in result) {
           console.warn("[wizard] server returned error", result);
+          funnel.report({ event: "wizard_ergebnis", ergebnis: "fehler_eingabe" });
           if (result.error === "plz_not_found") {
             setPlzError(result.message);
             setIsSubmitting(false);
@@ -549,12 +565,13 @@ export function WizardShell() {
         }
       } catch (error) {
         console.error("[wizard] submit threw", error);
+        funnel.report({ event: "wizard_ergebnis", ergebnis: "fehler_eingabe" });
         setErrorMessage(copy.wizard.success.genericError);
       } finally {
         setIsSubmitting(false);
       }
     },
-    [locale, navigateToStep, setStepWithoutAnimation, wizardData, copy.wizard.success.genericError]
+    [funnel, locale, navigateToStep, setStepWithoutAnimation, wizardData, copy.wizard.success.genericError]
   );
 
   const handleStep2bComplete = useCallback(
@@ -848,6 +865,7 @@ export function WizardShell() {
             selectedLevel={selectedLevel ?? undefined}
             routingToken={routingToken}
             schoolRecipient={schoolRecipient ?? undefined}
+            onFunnel={funnel.report}
             onChangePlz={
               !schoolRecipient && actionResult && "disambiguationNeeded" in actionResult && actionResult.disambiguationNeeded
                 ? () => {

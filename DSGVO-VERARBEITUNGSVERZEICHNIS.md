@@ -133,6 +133,19 @@ Es ist kein Datenschutzbeauftragter bestellt (keine Pflicht nach § 38 BDSG, da 
 
 ---
 
+## VT-9 - Anonymer Wizard-Trichter
+
+| Punkt | Inhalt |
+|---|---|
+| Zweck | Erkennen, an welchem Schritt Personen das Briefschreiben abbrechen und über welche grobe Quelle Briefe entstehen. |
+| Betroffene Personen | Alle Nutzer:innen des Wizards, auch im Jugendmodus. |
+| Datenkategorien | Ereignisse `wizard_start`, `wizard_anliegen`, `wizard_kontakt`, `wizard_auswahl`, `wizard_erzeugen`, `wizard_ergebnis` mit festen Werten: Art (frei, kampagne, jugend), Startschritt, Ergebnis, grobe Herkunft. Keine E-Mail-Adresse, PLZ, Klassenstufe, Anliegen oder Brieftext. Vercel verarbeitet dazu die üblichen Daten eines Seitenaufrufs. |
+| Rechtsgrundlage | Annahme: Art. 6 Abs. 1 lit. f DSGVO, wie bei der übrigen Reichweitenmessung. Nicht juristisch geprüft, besonders für Minderjährige. |
+| Empfänger / Auftragsverarbeiter | Vercel Inc., siehe VT-3. |
+| Speicherung | Nichts im Browser. Auswertungsfenster bei Vercel: 12 Monate (Tarif Pro). |
+
+---
+
 ## Auftragsverarbeiter im Überblick
 
 | Verarbeiter | Sitz | Zweck | DPA / AVV |

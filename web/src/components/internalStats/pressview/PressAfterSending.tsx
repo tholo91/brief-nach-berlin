@@ -3,13 +3,7 @@ import { formatNumber } from "@/lib/formatNumber";
 import type { OutcomeRoundStats } from "@/lib/internalStats/outcomes";
 import { formatPressDate, type PressFigureEntry } from "@/lib/internalStats/pressCopy";
 import type { PressFigure, PressFigures } from "@/lib/internalStats/pressFigures";
-import { SHARE_PERCENT_MIN_BASE } from "@/lib/internalStats/view";
-import { outcomePeriodLabel, pressRoundLabel } from "@/lib/rueckmeldung/cohort";
 import { bodyClass, entryById, FigureBlock, FIGURE_SCOPE, h2Class, smallClass } from "./shared";
-
-function percentOf(positive: number, base: number): string {
-  return base >= SHARE_PERCENT_MIN_BASE ? `${Math.round((positive / base) * 100)} %` : "k. A.";
-}
 
 /** Direkt beschrifteter horizontaler Balken: Gruppe, Zahl und Anteil an der Zeile, keine Legende. */
 function GroupBar({ label, figure }: { label: string; figure: PressFigure }) {
@@ -38,48 +32,7 @@ function GroupBar({ label, figure }: { label: string; figure: PressFigure }) {
   );
 }
 
-function SurveyTable({ outcomes }: { outcomes: OutcomeRoundStats[] }) {
-  const rows = [...outcomes].reverse();
-  return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[34rem] border-collapse text-left font-body text-sm text-waldgruen-dark">
-        <caption className="sr-only">Einzelne Nachbefragungen</caption>
-        <thead>
-          <tr className="border-b border-waldgruen/20 align-bottom">
-            <th scope="col" className="py-2 pr-3 font-semibold">Nachbefragung</th>
-            <th scope="col" className="py-2 pr-3 font-semibold">Antworten</th>
-            <th scope="col" className="py-2 pr-3 font-semibold">Brief verschickt</th>
-            <th scope="col" className="py-2 pr-3 font-semibold">Reaktion</th>
-            <th scope="col" className="py-2 pr-3 font-semibold">Handlungsfähig mit Antwort</th>
-            <th scope="col" className="py-2 font-semibold">ohne Antwort</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((round) => {
-            const { withReply, withoutReply } = round.efficacyByReply;
-            return (
-              <tr key={round.cohort} className="border-b border-waldgruen/10 align-top tabular-nums">
-                <th scope="row" className="py-3 pr-3 font-normal">
-                  <span className="block font-semibold">{pressRoundLabel(round.label)}</span>
-                  <span className="block text-xs text-warmgrau">{outcomePeriodLabel([round]) ?? ""}</span>
-                  <span className="block text-xs text-warmgrau">Versand der Befragung {formatPressDate(round.sentAt)}</span>
-                </th>
-                <td className="py-3 pr-3">{formatNumber(round.path.responded)}</td>
-                <td className="py-3 pr-3">{formatNumber(round.path.sent)} von {formatNumber(round.path.responded)} ({percentOf(round.path.sent, round.path.responded)})</td>
-                <td className="py-3 pr-3">{formatNumber(round.path.replied)} von {formatNumber(round.path.sent)} ({percentOf(round.path.replied, round.path.sent)})</td>
-                <td className="py-3 pr-3">{formatNumber(withReply.positive)} von {formatNumber(withReply.base)} ({percentOf(withReply.positive, withReply.base)})</td>
-                <td className="py-3">{formatNumber(withoutReply.positive)} von {formatNumber(withoutReply.base)} ({percentOf(withoutReply.positive, withoutReply.base)})</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      <p className={`mt-3 ${smallClass}`}>„k. A.“: weniger als {SHARE_PERCENT_MIN_BASE} Antworten, deshalb keine Prozentzahl.</p>
-    </div>
-  );
-}
-
-/** Abschnitt 5: Versand, Reaktion, Handlungsfähigkeit mit und ohne Antwort. Zuerst Gesamtergebnis, Einzelwerte aufklappbar. */
+/** Abschnitt 5: Versand, Reaktion, Handlungsfähigkeit mit und ohne Antwort. Nur Gesamtergebnis, einzelne Runden stehen auf /stats/intern. */
 export function PressAfterSending({
   figures,
   outcomes,
@@ -146,19 +99,9 @@ export function PressAfterSending({
             </div>
           </div>
 
-          <details className="group mt-8 rounded-xl border border-waldgruen/15 bg-white/70">
-            <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-4 py-3 font-body font-semibold text-waldgruen-dark focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-waldgruen sm:px-5 [&::-webkit-details-marker]:hidden">
-              <span className="text-base">Einzelne Nachbefragungen</span>
-              <span aria-hidden="true" className="shrink-0 text-lg leading-none group-open:rotate-180">⌄</span>
-            </summary>
-            <div className="space-y-3 border-t border-waldgruen/10 px-4 py-4 sm:px-5">
-              <p className={bodyClass}>
-                Jede Nachbefragung hat einen eigenen Briefzeitraum.
-                Rücklauf der Befragung: {responseRate.percent !== null ? `${responseRate.percent} %` : "noch zu wenige Daten"} ({formatNumber(responseRate.positive)} Antworten auf {formatNumber(responseRate.base)} zugestellte Mails).
-              </p>
-              <SurveyTable outcomes={outcomes} />
-            </div>
-          </details>
+          <p className={`mt-6 ${smallClass}`}>
+            Rücklauf der Nachbefragungen: {responseRate.percent !== null ? `${responseRate.percent} %` : "noch zu wenige Daten"} ({formatNumber(responseRate.positive)} Antworten auf {formatNumber(responseRate.base)} zugestellte Mails).
+          </p>
         </>
       ) : (
         <p className={`mt-4 ${bodyClass}`}>Es liegen noch keine Nachbefragungen vor.</p>

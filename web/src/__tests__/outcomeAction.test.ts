@@ -11,7 +11,7 @@ import { checkRateLimit } from "@/lib/rateLimit";
 import { submitOutcomeAction } from "@/lib/actions/submitOutcome";
 import { createHmac } from "node:crypto";
 import { createRueckmeldungToken, RUECKMELDUNG_COHORT } from "@/lib/rueckmeldung/token";
-import { LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12 } from "@/lib/rueckmeldung/cohort";
+import { LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12, LASTCALL_COHORT_2027_01 } from "@/lib/rueckmeldung/cohort";
 
 const b64url = (value: Buffer) => value.toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const forgeToken = (payload: object) => {
@@ -62,6 +62,12 @@ describe("submitOutcomeAction", () => {
     const result = await submitOutcomeAction({ mode: "initial", token, entryChoice: "yes" });
     expect(result).toEqual({ success: true });
     expect(rpc).toHaveBeenCalledWith("submit_letter_outcome", expect.objectContaining({ p_cohort: "lastcall_2026_12" }));
+  });
+  it("stores a January token with its own cohort", async () => {
+    const token = createRueckmeldungToken("writer@example.org", LASTCALL_COHORT_2027_01);
+    const result = await submitOutcomeAction({ mode: "initial", token, entryChoice: "yes" });
+    expect(result).toEqual({ success: true });
+    expect(rpc).toHaveBeenCalledWith("submit_letter_outcome", expect.objectContaining({ p_cohort: "lastcall_2027_01" }));
   });
   it("keeps October tokens on the October cohort", async () => {
     await submitOutcomeAction({ mode: "initial", token: createRueckmeldungToken("writer@example.org", RUECKMELDUNG_COHORT), entryChoice: "yes" });

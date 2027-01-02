@@ -5,7 +5,7 @@ import { pressFigureEntries, pressFigureLines } from "@/lib/internalStats/pressC
 import { buildPressStatsCsv } from "@/lib/internalStats/csvExport";
 import { buildCumulativeWeeklyPoints } from "@/lib/internalStats/weeklyDrafts";
 import { DEFAULT_STATS_FILTER } from "@/lib/internalStats/aggregate";
-import { OUTCOME_ROUNDS, outcomePeriodLabel, pressRoundLabel } from "@/lib/rueckmeldung/cohort";
+import { OUTCOME_ROUNDS, outcomePeriodLabel, pressRoundLabel, sentOutcomeRounds } from "@/lib/rueckmeldung/cohort";
 import { buildKeyFigures } from "@/lib/internalStats/keyFigures";
 import { figureBasisLine, publicFigureFallback } from "@/lib/presse/content";
 
@@ -228,7 +228,7 @@ describe("Zeitraum-Label", () => {
     expect(outcomePeriodLabel([OUTCOME_ROUNDS[2]])).toBe("Briefe aus Oktober 2026 · nachgefragt im Dezember 2026");
     expect(outcomePeriodLabel([OUTCOME_ROUNDS[1]])).toBe("Briefe aus August bis September 2026 · nachgefragt im November 2026");
     expect(outcomePeriodLabel([OUTCOME_ROUNDS[0]])).toBe("Briefe aus April bis August 2026 · nachgefragt im Oktober 2026");
-    expect(outcomePeriodLabel(OUTCOME_ROUNDS)).toBe("Briefe aus April bis Oktober 2026 · nachgefragt von Oktober bis Dezember 2026");
+    expect(outcomePeriodLabel(sentOutcomeRounds())).toBe("Briefe aus April bis Oktober 2026 · nachgefragt von Oktober bis Dezember 2026");
     expect(outcomePeriodLabel([])).toBeNull();
     expect(pressRoundLabel("Runde Oktober 2026")).toBe("Nachbefragung Oktober 2026");
   });

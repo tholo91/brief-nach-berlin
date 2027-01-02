@@ -16,7 +16,6 @@ import {
 } from "@/lib/internalStats/aggregate";
 import type { WeeklyDraftsResult } from "@/lib/internalStats/getWeeklyDrafts";
 import type { KeyFigures } from "@/lib/internalStats/keyFigures";
-import { pressRoundLabel } from "@/lib/rueckmeldung/cohort";
 import { OUTCOME_LABELS, type OutcomeRoundStats } from "@/lib/internalStats/outcomes";
 import { formatPressDate, pressFigureEntries, SEND_SIGNAL_LABEL } from "@/lib/internalStats/pressCopy";
 import type { PressFigures } from "@/lib/internalStats/pressFigures";
@@ -247,11 +246,7 @@ function keyFigureRows(figures: KeyFigures): CsvRow[] {
     }),
     share("Schreiben nach eigener Angabe zum ersten Mal an Politiker:innen", figures.firstTimers),
     share("Fühlen sich durch den Brief eher politisch handlungsfähig", figures.efficacy),
-    share(
-      "Würden wieder schreiben oder haben es schon getan",
-      figures.writeAgain,
-      figures.writeAgain.roundLabel ? pressRoundLabel(figures.writeAgain.roundLabel) : "",
-    ),
+    share("Würden wieder schreiben oder haben es schon getan", figures.writeAgain),
   ];
   if (figures.rating.average !== null) {
     rows.push(
@@ -292,29 +287,6 @@ function pressFigureRows(figures: PressFigures): CsvRow[] {
       wert: `Stand ${formatPressDate(figures.letterDrafts.asOf)}`,
     }),
   );
-  return rows;
-}
-
-function pressOutcomeRows(outcomes: OutcomeRoundStats[]): CsvRow[] {
-  const rows: CsvRow[] = [];
-  for (const round of [...outcomes].reverse()) {
-    const bereich = `Nachbefragung: ${pressRoundLabel(round.label).replace(/^Nachbefragung /, "")}`;
-    rows.push(...efficacyByReplyRows(bereich, round));
-    for (const [kennzahl, count] of [
-      ["Bereits erneut geschrieben", round.writeAgainCounts.already_did],
-      ["Würde wieder schreiben", round.writeAgainCounts.yes],
-    ] as const) {
-      rows.push(
-        csvRow({
-          bereich,
-          kennzahl,
-          anzahl: count,
-          basis: round.writeAgainBase,
-          anteil: shareText(count, round.writeAgainBase),
-        }),
-      );
-    }
-  }
   return rows;
 }
 
@@ -375,7 +347,6 @@ export function buildPressStatsCsv({
     }
   }
 
-  rows.push(...pressOutcomeRows(press.outcomes));
 
   return serialize({
     title: "Brief-nach-Berlin, Zahlen für Presse und Partner",

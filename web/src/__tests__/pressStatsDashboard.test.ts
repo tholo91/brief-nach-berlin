@@ -191,7 +191,8 @@ describe("PressStatsDashboard", () => {
     const html = render();
     expect(html).not.toMatch(/Runde/i);
     expect(html).not.toMatch(/lokaler und konkreter/i);
-    expect(html).toContain("Nachbefragung Oktober 2026");
+    expect(html).not.toContain("Nachbefragung Oktober 2026");
+    expect(html).not.toContain("Einzelne Nachbefragungen");
     expect(html).toContain("Briefe aus ");
   });
 

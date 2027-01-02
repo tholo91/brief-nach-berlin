@@ -6,6 +6,7 @@ import {
   LASTCALL_COHORT,
   LASTCALL_COHORT_2026_11,
   LASTCALL_COHORT_2026_12,
+  LASTCALL_COHORT_2027_01,
   LASTCALL_CUTOFF_UTC,
   OUTCOME_COHORTS,
   LASTCALL_ROUND_CONFIG,
@@ -124,12 +125,20 @@ describe("round config invariants", () => {
     expect(berlin(december.reviewsFromUtc!)).toBe("01.10.2026, 00:00");
     expect(berlin(december.reviewsBeforeUtc)).toBe("01.11.2026, 00:00");
   });
-  it("uses no May list and its own file names for December, and it is the active round", () => {
+  it("uses no May list and its own file names for December", () => {
     const december = LASTCALL_ROUND_CONFIG[LASTCALL_COHORT_2026_12];
     expect(december.includeMayList).toBe(false);
     expect(december.csvFile).toBe(".lastcall-cohort-2026-12.csv");
     expect(december.journalFile).toBe(".lastcall-send-journal-2026-12.json");
-    expect(ACTIVE_LASTCALL_COHORT).toBe(LASTCALL_COHORT_2026_12);
+  });
+  it("covers exactly 01.11. to 30.11.2026 Berlin time for January, and it is the active round", () => {
+    const january = LASTCALL_ROUND_CONFIG[LASTCALL_COHORT_2027_01];
+    expect(berlin(january.reviewsFromUtc!)).toBe("01.11.2026, 00:00");
+    expect(berlin(january.reviewsBeforeUtc)).toBe("01.12.2026, 00:00");
+    expect(january.includeMayList).toBe(false);
+    expect(january.csvFile).toBe(".lastcall-cohort-2027-01.csv");
+    expect(january.journalFile).toBe(".lastcall-send-journal-2027-01.json");
+    expect(ACTIVE_LASTCALL_COHORT).toBe(LASTCALL_COHORT_2027_01);
   });
   it("chains every round to the previous one without gap, overlap or double mailing", () => {
     OUTCOME_COHORTS.forEach((cohort, index) => {

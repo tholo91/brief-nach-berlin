@@ -285,6 +285,7 @@ Recent decisions affecting current work:
 | 261220-r9x | Zusatz-Länder für Land-Kampagnen | 2026-12-20 | 54afd67 | [261220-r9x-zusatz-laender-fuer-land-kampagnen](./quick/261220-r9x-zusatz-laender-fuer-land-kampagnen/) |
 | 261221-l6i | AfD-Verbot-Jetzt-Hub mit 2 pausierten Kampagnen der Initiative | 2026-12-21 | ebe779d | [261221-l6i-afd-verbot-jetzt-seite-mit-2-kampagnen-d](./quick/261221-l6i-afd-verbot-jetzt-seite-mit-2-kampagnen-d/) |
 | 261230-ngo | NGO-Seite: vier größte Kampagnen mit Briefzahl oben, Rest darunter | 2026-12-30 | (pending) | [261230-ngo-ergebnis-block](./quick/261230-ngo-ergebnis-block/) |
+| 270102-j1w | Rückmelde-Welle lastcall_2027_01 (Briefe November), Migration 050, /stats nur mit Gesamtwerten | 2027-01-02 | (dieser Commit) | [270102-j1w-rueckmelde-welle-januar-und-stats-gesamt](./quick/270102-j1w-rueckmelde-welle-januar-und-stats-gesamt/) |
 
 ## Session Continuity
 

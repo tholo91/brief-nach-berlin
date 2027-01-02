@@ -1,10 +1,12 @@
 export const LASTCALL_COHORT = "lastcall_2026_10";
 export const LASTCALL_COHORT_2026_11 = "lastcall_2026_11";
 export const LASTCALL_COHORT_2026_12 = "lastcall_2026_12";
+export const LASTCALL_COHORT_2027_01 = "lastcall_2027_01";
 export const OUTCOME_COHORTS = [
   LASTCALL_COHORT,
   LASTCALL_COHORT_2026_11,
   LASTCALL_COHORT_2026_12,
+  LASTCALL_COHORT_2027_01,
 ] as const;
 export type OutcomeCohort = (typeof OUTCOME_COHORTS)[number];
 // 13 Aug 2026 00:00 in Europe/Berlin, expressed as UTC for Supabase filtering.
@@ -33,13 +35,13 @@ export type OutcomeRound = {
   letterWindowLabel: string;
 };
 
-// Checkliste für eine weitere Runde (z. B. lastcall_2027_01):
+// Checkliste für eine weitere Runde (z. B. lastcall_2027_02):
 // 1. Eintrag in OUTCOME_COHORTS und OUTCOME_ROUNDS, dazu ein Eintrag in LASTCALL_ROUND_CONFIG
 //    (excludeJournalFiles listet die Journale aller früheren Runden) und ACTIVE_LASTCALL_COHORT umstellen.
 // 2. Migration mit der nächsten freien Nummer, die den Cohort-CHECK und die Allowlist in
 //    submit_letter_outcome erweitert (Funktionskörper aus der Migration der Vorrunde kopieren).
 //    Dieselbe Migration ersetzt auch public.letter_outcome_levels (aus der neuesten Migration kopieren,
-//    die sie definiert, derzeit 047) um eine Fensterzeile für die neue Runde, gleich ihrem
+//    die sie definiert, derzeit 050) um eine Fensterzeile für die neue Runde, gleich ihrem
 //    LASTCALL_ROUND_CONFIG-Eintrag.
 // 3. Nach dem Versand sentAt (ISO), sentCount und deliveredCount der Runde eintragen
 //    (deliveredCount per `npm exec -- tsx scripts/brevo-lastcall-stats.ts JJJJ-MM-TT`), erst dann zeigt /stats sie.
@@ -69,6 +71,15 @@ export const OUTCOME_ROUNDS: readonly OutcomeRound[] = [
     sentCount: 850,
     deliveredCount: 836, // laut Brevo-Bericht am Versandtag: 13 blockiert, 1 Soft Bounce
     letterWindowLabel: "01.10. bis 31.10.2026",
+  },
+  {
+    cohort: LASTCALL_COHORT_2027_01,
+    label: "Runde Januar 2027",
+    // Noch nicht versendet: sentAt, sentCount und deliveredCount gibt es erst nach dem Versand.
+    sentAt: "",
+    sentCount: 0,
+    deliveredCount: 0,
+    letterWindowLabel: "01.11. bis 30.11.2026",
   },
 ];
 
@@ -128,10 +139,23 @@ export const LASTCALL_ROUND_CONFIG: Record<OutcomeCohort, LastcallRoundConfig> =
     includeMayList: false,
     excludeJournalFiles: [".lastcall-send-journal.json", ".lastcall-send-journal-2026-11.json"],
   },
+  [LASTCALL_COHORT_2027_01]: {
+    csvFile: ".lastcall-cohort-2027-01.csv",
+    journalFile: ".lastcall-send-journal-2027-01.json",
+    // 01.11.2026 00:00 bis 30.11.2026 24:00 Europe/Berlin (Winterzeit, UTC+1).
+    reviewsFromUtc: "2026-10-31T23:00:00.000Z",
+    reviewsBeforeUtc: "2026-11-30T23:00:00.000Z",
+    includeMayList: false,
+    excludeJournalFiles: [
+      ".lastcall-send-journal.json",
+      ".lastcall-send-journal-2026-11.json",
+      ".lastcall-send-journal-2026-12.json",
+    ],
+  },
 };
 
 /** Einziger Schalter für Export und Versand: welche Runde gerade vorbereitet wird. */
-export const ACTIVE_LASTCALL_COHORT: OutcomeCohort = LASTCALL_COHORT_2026_12;
+export const ACTIVE_LASTCALL_COHORT: OutcomeCohort = LASTCALL_COHORT_2027_01;
 
 export function buildLastcallCohort(
   reviewEmails: string[],

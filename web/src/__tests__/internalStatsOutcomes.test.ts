@@ -472,7 +472,7 @@ describe("getInternalStatsWithBaseline outcomes query", () => {
     expect(select).not.toMatch(/\b(?:body|display_name|consent|id|email|letter_levels)\b/);
     expect(calls.in[0]).toEqual(["cohort", [LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]]);
     expect(result.outcomes.map((o) => o.cohort)).toEqual([LASTCALL_COHORT, LASTCALL_COHORT_2026_11, LASTCALL_COHORT_2026_12]);
-    expect(result.keyFigures.writeAgain.roundLabel).toBe("Runde Dezember 2026");
+    expect(result.keyFigures.writeAgain.base).toBe(result.outcomes.reduce((sum, o) => sum + o.writeAgainBase, 0));
     expect(result.outcomes[0].freeTexts).toEqual([]);
   });
 

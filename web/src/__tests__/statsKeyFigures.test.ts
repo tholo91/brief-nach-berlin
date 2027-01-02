@@ -85,15 +85,14 @@ describe("buildKeyFigures", () => {
     expect(figures.efficacy).toEqual({ positive: 18, base: 30, percent: 60 });
   });
 
-  it("nimmt für Wieder-Schreiben die letzte Nachbefragungsrunde", () => {
+  it("summiert Wieder-Schreiben über alle Nachbefragungen", () => {
     const first = outcomeRound(1, 2, 10, "Runde alt");
     const last = outcomeRound(5, 25, 40, "Runde neu");
     const figures = buildKeyFigures(statsFrom([]), [first, last], RATING);
     expect(figures.writeAgain).toEqual({
-      positive: 30,
-      base: 40,
-      percent: 75,
-      roundLabel: "Runde neu",
+      positive: 33,
+      base: 50,
+      percent: 66,
     });
   });
 
@@ -111,7 +110,7 @@ describe("buildKeyFigures", () => {
 
   it("liefert ohne Nachbefragung eine leere Wieder-Schreiben-Zahl", () => {
     const figures = buildKeyFigures(statsFrom([]), [], RATING);
-    expect(figures.writeAgain).toEqual({ positive: 0, base: 0, percent: null, roundLabel: null });
+    expect(figures.writeAgain).toEqual({ positive: 0, base: 0, percent: null });
   });
 
   it("übernimmt Bewertung, Briefzahl und Stand", () => {
@@ -206,7 +205,7 @@ describe("keyFigureQuoteLines", () => {
     expect(lines[1]).toContain("18 von 30");
     expect(lines[2]).toContain("75 %");
     expect(lines[2]).toContain("30 von 40");
-    expect(lines[2]).toContain("Nachbefragung Test");
+    expect(lines[2]).toContain("freiwillige Nachbefragungen per E-Mail");
     expect(lines[2]).not.toContain("Runde");
     expect(lines[3]).toContain("4,5 von 5 Sternen");
     for (const line of lines) {

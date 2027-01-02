@@ -2,7 +2,6 @@ import { formatDecimal, formatNumber } from "@/lib/formatNumber";
 import type { InternalStats } from "@/lib/internalStats/aggregate";
 import type { OutcomeRoundStats } from "@/lib/internalStats/outcomes";
 import { SHARE_PERCENT_MIN_BASE } from "@/lib/internalStats/view";
-import { pressRoundLabel } from "@/lib/rueckmeldung/cohort";
 
 export type KeyShare = {
   positive: number;
@@ -18,8 +17,8 @@ export type KeyFigures = {
   firstTimers: KeyShare;
   /** efficacy: Feedback direkt nach dem Brief, "Ja, deutlich" + "Eher ja"; Basis inklusive "unsicher". */
   efficacy: KeyShare;
-  /** writeAgain: neueste versendete Nachbefragung, "Hab ich schon" + "Ja, gern"; Basis inklusive "Vielleicht" und "Eher nicht". */
-  writeAgain: KeyShare & { roundLabel: string | null };
+  /** writeAgain: Summe aller Nachbefragungen, "Hab ich schon" + "Ja, gern"; Basis inklusive "Vielleicht" und "Eher nicht". */
+  writeAgain: KeyShare;
   /** rating: getReviewStats() seit MIN_PUBLIC_REVIEW_DATE, dieselbe Zahl wie auf /stimmen. */
   rating: { average: number | null; count: number };
   fetchedAt: string;
@@ -41,16 +40,16 @@ export function buildKeyFigures(
 ): KeyFigures {
   const { letterHistory, politicalActivation } = stats;
   const efficacy = politicalActivation.selfEfficacyDistribution;
-  const latest = outcomes.length > 0 ? outcomes[outcomes.length - 1] : null;
-  const writeAgain = latest
-    ? share(latest.writeAgainCounts.already_did + latest.writeAgainCounts.yes, latest.writeAgainBase)
-    : share(0, 0);
+  const writeAgain = share(
+    outcomes.reduce((sum, round) => sum + round.writeAgainCounts.already_did + round.writeAgainCounts.yes, 0),
+    outcomes.reduce((sum, round) => sum + round.writeAgainBase, 0),
+  );
 
   return {
     letterCount: stats.letterCount,
     firstTimers: share(letterHistory.distribution.first, letterHistory.answerCount),
     efficacy: share(efficacy.clearly_yes + efficacy.rather_yes, politicalActivation.selfEfficacyAnswerCount),
-    writeAgain: { ...writeAgain, roundLabel: latest ? latest.label : null },
+    writeAgain,
     rating: {
       average: rating.totalCount >= SHARE_PERCENT_MIN_BASE ? rating.averageRating : null,
       count: rating.totalCount,
@@ -79,11 +78,8 @@ export function keyFigureQuoteLines(figures: KeyFigures): string[] {
     );
   }
   if (writeAgain.percent !== null) {
-    const source = writeAgain.roundLabel
-      ? `freiwillige Nachbefragung, ${pressRoundLabel(writeAgain.roundLabel)}`
-      : "freiwillige Nachbefragung";
     lines.push(
-      `${writeAgain.percent} % würden wieder einen Brief schreiben oder haben es schon getan (${countText(writeAgain)} Antworten, ${source}).`,
+      `${writeAgain.percent} % würden wieder einen Brief schreiben oder haben es schon getan (${countText(writeAgain)} Antworten, freiwillige Nachbefragungen per E-Mail).`,
     );
   }
   if (rating.average !== null) {

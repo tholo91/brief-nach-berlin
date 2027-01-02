@@ -385,6 +385,12 @@ function installWrapper(mistral: MistralClient, target: TaggedComplete, st: Runt
       delete params.reasoningEffort;
       if (effort) params.reasoningEffort = effort;
       if (cfg.maxTokens !== undefined) params.maxTokens = cfg.maxTokens;
+      // Mistral 5 denkt immer und lehnt diese Parameter mit 400 ab (reasoning_effort steuert sie).
+      if (/^mistral-5-/.test(cfg.id)) {
+        delete params.temperature;
+        delete params.presencePenalty;
+        delete params.frequencyPenalty;
+      }
       const t0 = Date.now();
       try {
         const res = await target(params as ChatRequest, opts);
@@ -408,6 +414,7 @@ function installWrapper(mistral: MistralClient, target: TaggedComplete, st: Runt
           completionTokens: null,
           status: status ?? "error",
           errorClass: errClass(err),
+          preview: errBody(err).trim().slice(0, 400),
         };
         cur.calls.push(log);
         // reasoningEffort vom Modell abgelehnt: einmalig ohne Parameter wiederholen, im Report vermerken.
